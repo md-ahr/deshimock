@@ -1,11 +1,8 @@
 export function securityHeaders(
   supabaseOrigin: string,
-  options?: { nonce?: string; dev?: boolean },
+  options?: { dev?: boolean },
 ): { key: string; value: string }[] {
-  const scriptSrc = ["'self'"];
-  if (options?.nonce) {
-    scriptSrc.push(`'nonce-${options.nonce}'`, "'strict-dynamic'");
-  }
+  const scriptSrc = ["'self'", "'unsafe-inline'"];
   if (options?.dev) {
     scriptSrc.push("'unsafe-eval'");
   }

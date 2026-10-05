@@ -26,14 +26,22 @@ it("sets browser headers that omit the Gemini host", () => {
   );
 });
 
-it("allows one nonce and dev eval for next scripts", () => {
+it("allows next inline scripts from a fixed policy", () => {
   const headers = Object.fromEntries(
-    securityHeaders("https://example.supabase.co", {
-      nonce: "abc",
-      dev: true,
-    }).map((header) => [header.key, header.value]),
+    securityHeaders("https://example.supabase.co").map((header) => [
+      header.key,
+      header.value,
+    ]),
   );
-  expect(headers["Content-Security-Policy"]).toContain("'nonce-abc'");
-  expect(headers["Content-Security-Policy"]).toContain("'unsafe-eval'");
-  expect(headers["Content-Security-Policy"]).not.toContain("googleapis.com");
+  const devHeaders = Object.fromEntries(
+    securityHeaders("https://example.supabase.co", { dev: true }).map(
+      (header) => [header.key, header.value],
+    ),
+  );
+  expect(headers["Content-Security-Policy"]).toContain(
+    "script-src 'self' 'unsafe-inline'",
+  );
+  expect(headers["Content-Security-Policy"]).not.toContain("nonce-");
+  expect(devHeaders["Content-Security-Policy"]).toContain("'unsafe-eval'");
+  expect(devHeaders["Content-Security-Policy"]).not.toContain("nonce-");
 });
