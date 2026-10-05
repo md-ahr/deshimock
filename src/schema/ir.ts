@@ -12,3 +12,7 @@ export type TableIr = {
 };
 
 export type SchemaIr = { tables: TableIr[] };
+
+export type Cell = string | number | boolean | null;
+export type Row = Record<string, Cell>;
+export type RowSet = Record<string, Row[]>;

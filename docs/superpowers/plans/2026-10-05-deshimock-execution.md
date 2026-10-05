@@ -1081,7 +1081,7 @@ git commit -m "feat: check Bangladesh phone, NID, and district values"
 
 `orderTables` lists a table after every table it references. `assignKeys` writes sequential integer primary keys starting at 1 per table, then sets each foreign key to a parent primary key from the same `RowSet`. It throws if a child row would point at a missing parent.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```ts
 import { expect, it } from "vitest";
@@ -1107,23 +1107,23 @@ it("places employees before payroll_items and copies a real parent id", () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm test -- src/relations/keys.test.ts`
 
 Expected: FAIL with `assignKeys` not defined.
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 Topological sort on `references`. Then, for each table in that order, assign `column = index + 1` on the primary key. For each foreign key, set the cell to `rows[references.table][index % parentLength][references.column]`.
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pnpm test -- src/relations/keys.test.ts`
 
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/relations/keys.ts src/relations/keys.test.ts
