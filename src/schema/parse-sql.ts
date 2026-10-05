@@ -37,6 +37,16 @@ function dataType(raw: string): ColumnIr["dataType"] {
   return "text";
 }
 
+function references(definition: string): ColumnIr["references"] {
+  const match = definition.match(/references\s+(\w+)\s*\(\s*(\w+)\s*\)/i);
+  const table = match?.[1];
+  const column = match?.[2];
+  if (!table || !column) {
+    return null;
+  }
+  return { table, column };
+}
+
 function parseColumn(definition: string): ColumnIr {
   const [name = "", rawType = ""] = definition.trim().split(/\s+/);
   const upper = definition.toUpperCase();
@@ -47,7 +57,7 @@ function parseColumn(definition: string): ColumnIr {
     dataType: dataType(rawType),
     nullable: !(upper.includes("NOT NULL") || primaryKey),
     primaryKey,
-    references: null,
+    references: references(definition),
   };
 }
 

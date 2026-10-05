@@ -38,3 +38,19 @@ it("reads employees columns, nullability, and the primary key", () => {
     },
   ]);
 });
+
+it("keeps a column-level REFERENCES target", () => {
+  const ir = parseSql(`
+    CREATE TABLE employees (id INTEGER PRIMARY KEY);
+    CREATE TABLE payroll_items (
+      id INTEGER PRIMARY KEY,
+      employee_id INTEGER NOT NULL REFERENCES employees(id)
+    );
+  `);
+  const payroll = ir.tables[1]!;
+  expect(payroll.columns[1]).toMatchObject({
+    name: "employee_id",
+    nullable: false,
+    references: { table: "employees", column: "id" },
+  });
+});

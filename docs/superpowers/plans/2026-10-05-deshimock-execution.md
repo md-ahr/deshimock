@@ -900,7 +900,7 @@ git commit -m "feat: parse a CREATE TABLE into compact IR"
 - Consumes: `parseSql`
 - Produces: `references: { table: "employees", column: "id" }` on `payroll_items.employee_id`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```ts
 it("keeps a column-level REFERENCES target", () => {
@@ -920,23 +920,23 @@ it("keeps a column-level REFERENCES target", () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm test -- src/schema/parse-sql.test.ts`
 
 Expected: FAIL because `references` is null.
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 On each column, match `/references\s+(\w+)\s*\(\s*(\w+)\s*\)/i` and set `references`.
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pnpm test -- src/schema/parse-sql.test.ts`
 
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/schema/parse-sql.ts src/schema/parse-sql.test.ts
