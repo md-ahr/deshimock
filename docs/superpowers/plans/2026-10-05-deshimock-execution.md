@@ -725,7 +725,7 @@ git commit -m "feat: set the dark English DeshiMock shell"
 
 Count a table when the text matches `/create\s+table\s+/i` or `/^\s*model\s+\w+/im`.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```ts
 import { expect, it } from "vitest";
@@ -748,23 +748,23 @@ it("accepts one table under the byte cap", () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm test -- src/schema/validate-paste.test.ts`
 
 Expected: FAIL with `validatePaste` not defined.
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 Byte length is `Buffer.byteLength(source, "utf8")`. Table count is the sum of the two match counts. Return `{ ok: true }` only when both caps hold.
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pnpm test -- src/schema/validate-paste.test.ts`
 
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/schema/validate-paste.ts src/schema/validate-paste.test.ts
