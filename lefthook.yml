@@ -1,0 +1,34 @@
+min_version: 2.0.0
+
+pre-commit:
+  parallel: false
+  jobs:
+    - name: prettier
+      glob: "*.{js,jsx,ts,tsx,mjs,cjs,json,css,md,yml,yaml}"
+      exclude:
+        - pnpm-lock.yaml
+      run: pnpm exec prettier --write {staged_files}
+      stage_fixed: true
+    - name: eslint
+      glob: "*.{js,jsx,ts,tsx,mjs,cjs}"
+      run: pnpm exec eslint --fix --max-warnings 0 {staged_files}
+      stage_fixed: true
+
+commit-msg:
+  jobs:
+    - name: commitlint
+      run: pnpm exec commitlint --edit {1}
+
+pre-push:
+  parallel: true
+  jobs:
+    - name: typecheck
+      run: pnpm typecheck
+    - name: lint
+      run: pnpm lint
+    - name: format
+      run: pnpm format:check
+    - name: test
+      run: pnpm test
+    - name: build
+      run: pnpm build
