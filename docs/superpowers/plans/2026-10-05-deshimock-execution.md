@@ -435,7 +435,7 @@ git commit -m "feat: keep workbench sentences in one module"
 
 `tokens.input` is the textarea edge. `#27272a` on `#111111` is about 1.3:1, so the field edge uses `#8a8a93`, which clears 3:1 on `#111111`. Panel separators keep `tokens.border`.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```ts
 import { expect, it } from "vitest";
@@ -450,25 +450,25 @@ it("meets the screen-exit contrast pairs", () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm test -- src/config/tokens.test.ts`
 
 Expected: FAIL with cannot find module `./contrast`.
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 `contrastRatio` parses `#rrggbb`, converts sRGB to linear (`c/12.92` when `c <= 0.04045`, else `((c + 0.055) / 1.055) ** 2.4`), computes relative luminance with `0.2126 R + 0.7152 G + 0.0722 B`, then `(lighter + 0.05) / (darker + 0.05)`.
 
 `tokens` is the object in Interfaces.
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pnpm test -- src/config/tokens.test.ts`
 
 Expected: PASS. If `primaryForeground` on `primary` is under 4.5, darken `primaryForeground` until this test passes. Do not change `background`, `card`, or `foreground`.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/config/contrast.ts src/config/tokens.ts src/config/tokens.test.ts
