@@ -219,7 +219,7 @@ git commit -m "feat: fail closed when server configuration is missing"
 - Consumes: `readServerEnv`
 - Produces: `readServerEnv` also throws `ConfigError` when `NEXT_PUBLIC_GEMINI_API_KEY` or `NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY` is non-empty. `missing` lists that public name.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```ts
 it("rejects a secret placed on a NEXT_PUBLIC name", () => {
@@ -240,23 +240,23 @@ it("rejects a secret placed on a NEXT_PUBLIC name", () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm test -- src/config/env.test.ts`
 
 Expected: FAIL because `readServerEnv(complete + public secret)` returns.
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 After the missing-name check, collect any non-empty `NEXT_PUBLIC_GEMINI_API_KEY` or `NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY` and throw `ConfigError` with those names.
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pnpm test -- src/config/env.test.ts`
 
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/config/env.ts src/config/env.test.ts
