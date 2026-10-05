@@ -956,7 +956,7 @@ git commit -m "feat: keep foreign keys in the schema IR"
 - Consumes: `SchemaIr`
 - Produces: `parsePrisma(source: string): SchemaIr`, `parseSchema(source: string): SchemaIr` which uses `parsePrisma` when the text contains a line matching `/^\s*model\s+/m`, otherwise `parseSql`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```ts
 import { expect, it } from "vitest";
@@ -982,23 +982,23 @@ it("marks String? nullable and reads a relation", () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm test -- src/schema/parse-prisma.test.ts`
 
 Expected: FAIL with `parsePrisma` not defined.
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 Parse each `model Name { ... }`. A field ending in `?` is nullable. `@id` sets `primaryKey` and `nullable: false`. Map `Int` to `int`, `String` to `text`. A field line that contains `@relation(fields:` does not become its own column; it sets `references` on the field named inside `fields: [name]`. `parseSchema` switches on the model regex.
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pnpm test -- src/schema/parse-prisma.test.ts`
 
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/schema/parse-prisma.ts src/schema/parse.ts src/schema/parse-prisma.test.ts
