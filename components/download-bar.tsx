@@ -1,9 +1,14 @@
 "use client";
 
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+
 import { Button } from "@/components/ui/button";
+import { copy } from "@/src/config/copy";
 import { downloadName } from "@/src/export/format";
 import { zipCsvs } from "@/src/export/zip";
 import { downloadPlan } from "@/src/ui/downloads";
+import { defaultSchemaName } from "@/src/ui/saved-schemas";
 
 function bytesToArrayBuffer(bytes: Uint8Array): ArrayBuffer {
   const copy = new ArrayBuffer(bytes.byteLength);
@@ -68,6 +73,92 @@ export function DownloadBar(props: {
       </Button>
       <Button type="button" variant="outline" onClick={downloadCsv}>
         {plan.csv.name}
+      </Button>
+    </div>
+  );
+}
+
+export function RunAgain(props: {
+  source: string;
+  rowsPerTable: number;
+  tables: string[];
+}) {
+  const router = useRouter();
+  const [pending, setPending] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
+
+  async function onClick() {
+    if (pending) {
+      return;
+    }
+    setPending(true);
+    setFailure(null);
+    try {
+      const generated = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          source: props.source,
+          rowsPerTable: props.rowsPerTable,
+        }),
+      });
+      const body = (await generated.json()) as {
+        message?: string;
+        sql?: string;
+        json?: string;
+        csv?: Record<string, string>;
+      };
+      if (!generated.ok || !body.sql || !body.json || !body.csv) {
+        setFailure(body.message ?? copy.runFailure);
+        setPending(false);
+        return;
+      }
+
+      const saved = await fetch("/api/history", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          schemaName: defaultSchemaName(props.tables),
+          source: props.source,
+          rowsPerTable: props.rowsPerTable,
+          sql: body.sql,
+          json: body.json,
+          csv: body.csv,
+        }),
+      });
+      const savedBody = (await saved.json()) as {
+        id?: string;
+        message?: string;
+      };
+      if (!saved.ok || typeof savedBody.id !== "string") {
+        setFailure(savedBody.message ?? copy.runFailure);
+        setPending(false);
+        return;
+      }
+      router.push(`/history/${savedBody.id}`);
+    } catch {
+      setFailure(copy.runFailure);
+      setPending(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-col items-start gap-2">
+      {failure ? (
+        <p role="alert" className="text-destructive text-sm">
+          {failure}
+        </p>
+      ) : null}
+      <Button
+        type="button"
+        variant="outline"
+        disabled={pending}
+        aria-busy={pending}
+        onClick={() => {
+          void onClick();
+        }}
+      >
+        {copy.runAgain}
       </Button>
     </div>
   );

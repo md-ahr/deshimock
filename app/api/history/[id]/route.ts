@@ -18,5 +18,6 @@ export async function GET(
     csv: result.run.csv,
     rowsPerTable: result.run.rowsPerTable,
     rows: result.run.rows,
+    source: result.run.source,
   });
 }

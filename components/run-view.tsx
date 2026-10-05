@@ -1,8 +1,9 @@
 import { AppHeader } from "@/components/app-header";
-import { DownloadBar } from "@/components/download-bar";
+import { DownloadBar, RunAgain } from "@/components/download-bar";
 import { PreviewPanel } from "@/components/preview-panel";
 import { historyBanner, readHistory } from "@/src/ui/history";
 import type { RowSet, SchemaIr } from "@/src/schema/ir";
+import { parseSchema } from "@/src/schema/parse";
 
 function irFromRows(rows: RowSet): SchemaIr {
   return {
@@ -33,11 +34,19 @@ export async function RunView({ id }: { id: string }) {
   }
 
   const tables = Object.keys(result.run.rows);
+  const namedTables = parseSchema(result.run.source).tables.map(
+    (table) => table.name,
+  );
 
   return (
     <main className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-8">
       <AppHeader />
       <p className="text-sm">{historyBanner()}</p>
+      <RunAgain
+        source={result.run.source}
+        rowsPerTable={result.run.rowsPerTable}
+        tables={namedTables.length > 0 ? namedTables : tables}
+      />
       <PreviewPanel ir={irFromRows(result.run.rows)} rows={result.run.rows} />
       <DownloadBar
         tables={tables}

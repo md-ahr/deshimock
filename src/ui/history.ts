@@ -24,6 +24,16 @@ export type SavedRun = {
   csv: Record<string, string>;
   rowsPerTable: number;
   rows: RowSet;
+  source: string;
+};
+
+export type SaveHistoryInput = {
+  schemaName: string;
+  source: string;
+  rowsPerTable: number;
+  sql: string;
+  json: string;
+  csv: Record<string, string>;
 };
 
 type HistoryListRecord = {
@@ -38,6 +48,7 @@ type HistoryDetailRecord = {
   json_export: string;
   csv_export: string;
   rows_per_table: number;
+  user_schemas: { raw_sql: string } | { raw_sql: string }[] | null;
 };
 
 async function supabaseServer() {
@@ -74,6 +85,60 @@ function schemaName(value: HistoryListRecord["user_schemas"]): string {
     return value[0]?.schema_name ?? "";
   }
   return value?.schema_name ?? "";
+}
+
+function rawSql(value: HistoryDetailRecord["user_schemas"]): string {
+  if (Array.isArray(value)) {
+    return value[0]?.raw_sql ?? "";
+  }
+  return value?.raw_sql ?? "";
+}
+
+export async function saveHistory(
+  input: SaveHistoryInput,
+): Promise<{ ok: true; id: string } | { ok: false; status: 401 | 502 }> {
+  const supabase = await supabaseServer();
+  if (!supabase) {
+    return { ok: false, status: 401 };
+  }
+
+  const { data: userData } = await supabase.auth.getUser();
+  if (!userData.user) {
+    return { ok: false, status: 401 };
+  }
+
+  const { data: schema, error: schemaError } = await supabase
+    .from("user_schemas")
+    .insert({
+      user_id: userData.user.id,
+      schema_name: input.schemaName,
+      raw_sql: input.source,
+    })
+    .select("id")
+    .single();
+
+  if (schemaError || !schema) {
+    return { ok: false, status: 502 };
+  }
+
+  const { data: history, error: historyError } = await supabase
+    .from("generation_history")
+    .insert({
+      user_id: userData.user.id,
+      user_schema_id: (schema as { id: string }).id,
+      rows_per_table: input.rowsPerTable,
+      sql_export: input.sql,
+      json_export: input.json,
+      csv_export: JSON.stringify(input.csv),
+    })
+    .select("id")
+    .single();
+
+  if (historyError || !history) {
+    return { ok: false, status: 502 };
+  }
+
+  return { ok: true, id: (history as { id: string }).id };
 }
 
 export async function listHistory(): Promise<
@@ -145,7 +210,9 @@ export async function readHistory(
 
   const { data } = await supabase
     .from("generation_history")
-    .select("sql_export, json_export, csv_export, rows_per_table")
+    .select(
+      "sql_export, json_export, csv_export, rows_per_table, user_schemas(raw_sql)",
+    )
     .eq("id", id)
     .eq("user_id", userData.user.id)
     .maybeSingle();
@@ -164,6 +231,7 @@ export async function readHistory(
         csv: parseCsv(record.csv_export),
         rowsPerTable: record.rows_per_table,
         rows: parseRows(record.json_export),
+        source: rawSql(record.user_schemas),
       },
     };
   } catch {
