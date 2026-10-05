@@ -7,6 +7,8 @@ const REQUIRED = [
 
 export type ServerEnv = Record<(typeof REQUIRED)[number], string>;
 
+export type EnvSource = { readonly [name: string]: string | undefined };
+
 export class ConfigError extends Error {
   readonly missing: string[];
 
@@ -17,7 +19,7 @@ export class ConfigError extends Error {
   }
 }
 
-export function readServerEnv(source: NodeJS.ProcessEnv): ServerEnv {
+export function readServerEnv(source: EnvSource): ServerEnv {
   const missing = REQUIRED.filter((name) => (source[name] ?? "").trim() === "");
   if (missing.length > 0) throw new ConfigError([...missing]);
   return {

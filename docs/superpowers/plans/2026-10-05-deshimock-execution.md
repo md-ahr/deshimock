@@ -114,7 +114,7 @@ export type RowSet = Record<string, Row[]>;
 - Consumes: nothing
 - Produces: `ConfigError`, `readServerEnv(source: NodeJS.ProcessEnv): ServerEnv`, `ServerEnv` with `GEMINI_API_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```ts
 import { describe, expect, it } from "vitest";
@@ -152,13 +152,13 @@ describe("readServerEnv", () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm test -- src/config/env.test.ts`
 
 Expected: FAIL with `readServerEnv` not defined.
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 ```ts
 const REQUIRED = [
@@ -194,13 +194,13 @@ export function readServerEnv(source: NodeJS.ProcessEnv): ServerEnv {
 
 `.env.example` contains the four names, each with an empty value, plus comments that `GEMINI_API_KEY` and `SUPABASE_SERVICE_ROLE_KEY` are server-only.
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pnpm test -- src/config/env.test.ts`
 
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/config/env.ts src/config/env.test.ts .env.example
