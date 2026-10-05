@@ -783,7 +783,7 @@ git commit -m "feat: reject oversized schemas before a model call"
 - Consumes: `limits.maxRows`, `copy.badRowCount`
 - Produces: `validateRows(value: number): { ok: true; rows: number } | { ok: false; message: string }`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```ts
 import { expect, it } from "vitest";
@@ -802,23 +802,23 @@ it("accepts 20 and 100", () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm test -- src/schema/validate-rows.test.ts`
 
 Expected: FAIL with `validateRows` not defined.
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 `ok` when `Number.isInteger(value) && value >= 1 && value <= limits.maxRows`.
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pnpm test -- src/schema/validate-rows.test.ts`
 
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/schema/validate-rows.ts src/schema/validate-rows.test.ts
