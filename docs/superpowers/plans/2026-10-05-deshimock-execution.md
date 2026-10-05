@@ -1370,7 +1370,7 @@ export async function generateRun(input: {
 }): Promise<{ rows: RowSet; sql: string; json: string; csv: Record<string, string> }>;
 ```
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```ts
 import { expect, it } from "vitest";
@@ -1410,25 +1410,25 @@ it("calls once per table with IR and overwrites the foreign key", async () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm test -- src/generate/run.test.ts`
 
 Expected: FAIL with `generateRun` not defined.
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 `validatePaste` then `validateRows`. `parseSchema`. Build parent-key lists from `assignKeys` on empty placeholder rows of length `rowsPerTable` so children receive the ids this run will use. `Promise.all` over `orderTables`, each `callModel` receiving that table's IR only (`JSON.stringify` of one `TableIr` plus `rows` and `parentKeys`). `acceptModelJson` each body. Run `repairRow` per column. `assignKeys` on the combined `RowSet`. Return exports from the repaired rows.
 
 Do not import `@google/genai` in this file.
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pnpm test -- src/generate/run.test.ts`
 
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/generate/run.ts src/generate/run.test.ts
