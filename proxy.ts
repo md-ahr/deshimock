@@ -3,17 +3,13 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { gateDecision } from "@/src/auth/gate";
 import { securityHeaders } from "@/src/config/headers";
+import { supabaseHttpUrl } from "@/src/config/supabase-url";
 
 function supabaseOrigin(): string {
-  const configured = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() ?? "";
-  if (!configured.startsWith("http")) {
-    return "https://*.supabase.co";
-  }
-  try {
-    return new URL(configured).origin;
-  } catch {
-    return "https://*.supabase.co";
-  }
+  return (
+    supabaseHttpUrl(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "") ??
+    "https://*.supabase.co"
+  );
 }
 
 function contentSecurityPolicy(): { nonce: string; policy: string } {
@@ -40,11 +36,14 @@ export async function proxy(request: NextRequest) {
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", policy);
   let response = nextWithPolicy(requestHeaders, policy);
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
-  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
+  const supabaseUrl = supabaseHttpUrl(
+    process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
+  );
+  const supabaseKey =
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim() ?? "";
   let hasSession = false;
 
-  if (supabaseUrl !== "" && supabaseKey !== "") {
+  if (supabaseUrl !== null && supabaseKey !== "") {
     const supabase = createServerClient(supabaseUrl, supabaseKey, {
       cookies: {
         getAll() {

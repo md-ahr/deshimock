@@ -2139,7 +2139,7 @@ git commit -m "feat: enforce session, quota, and IR-only generation on POST"
 
 `POST /api/history` inserts `user_schemas` and `generation_history` and returns `{ id: string }`. It does not call Gemini. `GET /api/history/[id]` also returns `source` and `rowsPerTable` so Run again can call `POST /api/generate`. That call counts against the daily 20.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```ts
 import { readFileSync } from "node:fs";
@@ -2163,13 +2163,13 @@ it("defaults the name from the first table and lists saved schemas newest first"
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm test -- src/ui/saved-schemas.test.ts`
 
 Expected: FAIL with `defaultSchemaName` not defined.
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 Implement the two functions. `POST /api/history` reads `{ schemaName: string; source: string; rowsPerTable: number; sql: string; json: string; csv: Record<string, string> }`. Require a session. Insert `user_schemas` (`schema_name`, `raw_sql`) then `generation_history` (`user_schema_id`, `rows_per_table`, `sql_export`, `json_export`, `csv_export` as `JSON.stringify(csv)`). Return the history id. RLS has no update policy. Save is an insert.
 
@@ -2177,13 +2177,13 @@ After a successful generate, `SchemaForm` shows a name field labeled `copy.schem
 
 `RunView` renders a `copy.runAgain` button. The click POSTs `/api/generate` with the stored source and row count, then POSTs `/api/history` with `defaultSchemaName` and the new exports, then navigates to `/history/` plus the new id. The original history row still shows `copy.savedRun`.
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pnpm test -- src/ui/saved-schemas.test.ts && pnpm test`
 
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/ui/saved-schemas.ts src/ui/saved-schemas.test.ts app/api/history/route.ts app/api/history/[id]/route.ts components/schema-form.tsx components/run-view.tsx src/generate/route-policy.test.ts
