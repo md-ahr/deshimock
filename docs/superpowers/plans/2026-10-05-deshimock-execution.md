@@ -2076,7 +2076,7 @@ git commit -m "feat: reopen a saved run without calling Gemini"
 - Consumes: `readServerEnv`, `generateRun`, `generateTable`, `createInflight`, `runsLeft`, `redact`, `copy`
 - Produces: `POST` returning `Response.json`. Status `401` when there is no session. Status `429` when `runsLeft` is `0` or `tryStart` is false, with body `{ message: copy.oneRun }` or `{ message: copy.quota(0) }`. Status `400` with the `validatePaste` or `validateRows` message. Status `200` with `{ rows, sql, json, csv, runsLeft }`.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```ts
 import { readFileSync } from "node:fs";
@@ -2093,25 +2093,25 @@ it("keeps the key and the raw paste out of the route's model call site", () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm test -- src/generate/route-policy.test.ts`
 
 Expected: FAIL because the route file does not exist.
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 `POST` reads JSON `{ source: string; rowsPerTable: number }`. Session user required. Count successful `generation_history` rows for that user whose `created_at` falls on `pacificDay(new Date())`. If `runsLeft` is 0, return `429` with `{ message: copy.quota(0) }`. If `inflight.tryStart(userId)` is false, return `429` with `{ message: copy.oneRun }`. Call `generateRun` with `callModel` bound to `generateTable` and `readServerEnv(process.env).GEMINI_API_KEY`. `finish` the in-flight gate in `finally`. Return `{ rows, sql, json, csv, runsLeft }`. `AppHeader` shows `copy.quota(runsLeft)` and `copy.quotaReset`. Do not insert `user_schemas` or `generation_history` here. The user names the schema after the rows are on screen (Task 33). `SchemaForm` POSTs `{ source, rowsPerTable }` and sets `phase` from the response. Catch errors, `redact` anything written to the server log, and return `copy.runFailure` with status `502`. Do not return the prompt or the raw model body.
 
 Read `node_modules/next/dist/docs/01-app/02-guides/backend-for-frontend.md` or the route-handler guide in that docs tree before exporting `POST`.
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pnpm test -- src/generate/route-policy.test.ts && pnpm test`
 
 Expected: PASS, including the earlier unit tests.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add app/api/generate/route.ts src/generate/route-policy.test.ts components/app-header.tsx components/schema-form.tsx

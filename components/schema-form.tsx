@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,12 +8,15 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { copy } from "@/src/config/copy";
 import { limits } from "@/src/config/limits";
-import { getSession, subscribeSession } from "@/src/ui/session";
+import type { RowSet } from "@/src/schema/ir";
+import { parseSchema } from "@/src/schema/parse";
+import { getSession, subscribeSession, updateSession } from "@/src/ui/session";
 import { workbenchState } from "@/src/ui/workbench-state";
 
 export function SchemaForm() {
   const [schema, setSchema] = useState("");
   const [rows, setRows] = useState(String(limits.defaultRows));
+  const [failure, setFailure] = useState<string | null>(null);
   const session = useSyncExternalStore(
     subscribeSession,
     getSession,
@@ -32,16 +35,56 @@ export function SchemaForm() {
   const rowMessage = state.message === copy.badRowCount ? state.message : null;
   const running = session.phase === "running";
 
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (running || state.generateDisabled) {
+      return;
+    }
+
+    setFailure(null);
+    updateSession({ phase: "running", step: { kind: "reading" } });
+    try {
+      const response = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ source: schema, rowsPerTable: parsedRows }),
+      });
+      const body = (await response.json()) as {
+        message?: string;
+        rows?: RowSet;
+        sql?: string;
+        json?: string;
+        csv?: Record<string, string>;
+        runsLeft?: number;
+      };
+      if (!response.ok || !body.rows || !body.sql || !body.json || !body.csv) {
+        updateSession({ phase: "error" });
+        setFailure(body.message ?? copy.runFailure);
+        return;
+      }
+
+      updateSession({
+        phase: "ready",
+        ir: parseSchema(schema),
+        rows: body.rows,
+        exports: { sql: body.sql, json: body.json, csv: body.csv },
+      });
+    } catch {
+      updateSession({ phase: "error" });
+      setFailure(copy.runFailure);
+    }
+  }
+
   return (
     <form
       className="flex flex-col gap-6"
-      onSubmit={(event) => {
-        event.preventDefault();
-        if (running || state.generateDisabled) {
-          return;
-        }
-      }}
+      onSubmit={(event) => void onSubmit(event)}
     >
+      {failure ? (
+        <p role="alert" className="text-destructive text-sm">
+          {failure}
+        </p>
+      ) : null}
       <div className="flex flex-col gap-2">
         <Label htmlFor="schema" className="font-semibold">
           Schema

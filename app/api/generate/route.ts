@@ -1,0 +1,140 @@
+import { createServerClient } from "@supabase/ssr";
+import { cookies } from "next/headers";
+
+import { copy } from "@/src/config/copy";
+import { readServerEnv } from "@/src/config/env";
+import { redact } from "@/src/config/redact";
+import { generateTable } from "@/src/gemini/client";
+import { generateRun } from "@/src/generate/run";
+import { createInflight } from "@/src/quota/inflight";
+import { pacificDay, runsLeft } from "@/src/quota/pacific";
+
+const inflight = createInflight();
+
+const validationMessages = new Set<string>([
+  copy.pasteTooLarge,
+  copy.tooManyTables,
+  copy.badRowCount,
+]);
+
+async function supabaseServer() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
+  if (url === "" || key === "") {
+    return null;
+  }
+
+  const cookieStore = await cookies();
+  return createServerClient(url, key, {
+    cookies: {
+      getAll() {
+        return cookieStore.getAll();
+      },
+      setAll(cookiesToSet) {
+        for (const { name, value, options } of cookiesToSet) {
+          cookieStore.set(name, value, options);
+        }
+      },
+    },
+  });
+}
+
+async function sessionUserId(): Promise<string | null> {
+  const supabase = await supabaseServer();
+  if (!supabase) {
+    return null;
+  }
+  const { data } = await supabase.auth.getUser();
+  return data.user?.id ?? null;
+}
+
+async function runsUsedToday(userId: string): Promise<number> {
+  const supabase = await supabaseServer();
+  if (!supabase) {
+    return 0;
+  }
+
+  const { data, error } = await supabase
+    .from("generation_history")
+    .select("created_at")
+    .eq("user_id", userId);
+  if (error) {
+    throw new Error(copy.runFailure);
+  }
+
+  const today = pacificDay(new Date());
+  const rows = (data ?? []) as { created_at: string }[];
+  return rows.filter((row) => pacificDay(new Date(row.created_at)) === today)
+    .length;
+}
+
+export async function POST(request: Request) {
+  let source = "";
+  let userId: string | null = null;
+  let started = false;
+
+  try {
+    const body = (await request.json()) as {
+      source?: unknown;
+      rowsPerTable?: unknown;
+    };
+    if (
+      typeof body.source !== "string" ||
+      typeof body.rowsPerTable !== "number"
+    ) {
+      return Response.json({ message: copy.badRowCount }, { status: 400 });
+    }
+
+    source = body.source;
+    userId = await sessionUserId();
+    if (!userId) {
+      return Response.json({ message: "Sign in" }, { status: 401 });
+    }
+
+    const left = runsLeft(await runsUsedToday(userId));
+    if (left === 0) {
+      return Response.json({ message: copy.quota(0) }, { status: 429 });
+    }
+    if (!inflight.tryStart(userId)) {
+      return Response.json({ message: copy.oneRun }, { status: 429 });
+    }
+    started = true;
+
+    const env = readServerEnv(process.env);
+    const result = await generateRun({
+      source,
+      rowsPerTable: body.rowsPerTable,
+      callModel: (call) =>
+        generateTable({
+          apiKey: env.GEMINI_API_KEY,
+          irJson: call.irJson,
+          fetchImpl: fetch,
+        }),
+    });
+
+    return Response.json({
+      rows: result.rows,
+      sql: result.sql,
+      json: result.json,
+      csv: result.csv,
+      runsLeft: left,
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    if (validationMessages.has(message)) {
+      return Response.json({ message }, { status: 400 });
+    }
+
+    process.stderr.write(
+      `${redact(message.length > 0 ? message : copy.runFailure, [
+        process.env.GEMINI_API_KEY ?? "",
+        source,
+      ])}\n`,
+    );
+    return Response.json({ message: copy.runFailure }, { status: 502 });
+  } finally {
+    if (started && userId) {
+      inflight.finish(userId);
+    }
+  }
+}
