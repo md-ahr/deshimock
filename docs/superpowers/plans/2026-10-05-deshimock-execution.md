@@ -1766,7 +1766,7 @@ git commit -m "feat: show schema and row-count errors on the field"
 - Consumes: `copy.generating`
 - Produces: `progressLabel(step: { kind: "reading" } | { kind: "table"; table: string }): string`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```ts
 import { expect, it } from "vitest";
@@ -1778,23 +1778,23 @@ it("names reading and then the real table", () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm test -- src/ui/progress.test.ts`
 
 Expected: FAIL with `progressLabel` not defined.
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 Return those two strings. `SchemaForm` sets the button label to `copy.generating` and `aria-busy="true"` while `phase` is `running`, and ignores a second submit. `PreviewPanel` shows a skeleton and the progress label inside `aria-live="polite"`. Skeleton animation is disabled under `prefers-reduced-motion: reduce`. Add the shadcn `skeleton` primitive before using it.
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pnpm test -- src/ui/progress.test.ts`
 
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/ui/progress.ts src/ui/progress.test.ts components/schema-form.tsx components/preview-panel.tsx components/ui/skeleton.tsx
