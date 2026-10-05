@@ -1652,7 +1652,7 @@ git commit -m "feat: add owner-only schema and history tables"
 
 shadcn: if `components.json` is missing, run `pnpm dlx shadcn@latest init` for the existing Tailwind 4 App Router project, then put the Task 9 token values back into `app/globals.css`. Add `button`, `label`, `textarea`, `input`, and `card` with the shadcn MCP (`search_items_in_registries`, then `get_add_command_for_items`) before the product components import them. Pages do not import `components/ui`.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```ts
 import { expect, it } from "vitest";
@@ -1670,19 +1670,19 @@ it("disables Generate on an empty schema and hides downloads", () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm test -- src/ui/workbench-state.test.ts`
 
 Expected: FAIL with `workbenchState` not defined.
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 `generateDisabled` is true when `schema.trim()` is empty, `validateRows` fails, `validatePaste` fails, or `phase` is `running`. `message` is the validation message when present. `showDownloads` is true only when `phase` is `ready`.
 
 `app/page.tsx` imports `AppHeader`, `SchemaForm`, and `PreviewPanel` only. `AppHeader` shows `copy.productName`, `copy.quota(20)`, `copy.quotaReset`, and `copy.signOut`. `SchemaForm` is a client component with label `Schema`, `copy.schemaHelper`, a textarea, label `Rows per table`, default `20`, and a Generate button that uses `workbenchState`. `PreviewPanel` shows `copy.emptyPreview` when there are no tables. Desktop layout is two columns at `1280px`. At `390px` the column stacks and Generate stays in document order.
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pnpm test -- src/ui/workbench-state.test.ts`
 
@@ -1690,7 +1690,7 @@ Expected: PASS
 
 Then open `/` in the browser after signing in is possible. Until Task 23 has a real session, confirm the empty state on the component render used by the page: helper text, disabled Generate, empty preview sentence.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/ui/workbench-state.ts src/ui/workbench-state.test.ts components/app-header.tsx components/schema-form.tsx components/preview-panel.tsx app/page.tsx app/globals.css components.json components/ui
