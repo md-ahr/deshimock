@@ -333,7 +333,7 @@ git commit -m "feat: share generation caps between the UI and the API"
 - Consumes: nothing
 - Produces: `copy` with the sentences below. UI tasks import `copy`. They do not retype these strings.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```ts
 import { expect, it } from "vitest";
@@ -365,13 +365,13 @@ it("uses the workbench sentences", () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm test -- src/config/copy.test.ts`
 
 Expected: FAIL with cannot find module `./copy`.
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 ```ts
 export const copy = {
@@ -407,13 +407,13 @@ export const copy = {
 };
 ```
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pnpm test -- src/config/copy.test.ts`
 
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/config/copy.ts src/config/copy.test.ts
