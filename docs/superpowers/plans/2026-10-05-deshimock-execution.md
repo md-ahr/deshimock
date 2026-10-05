@@ -614,7 +614,7 @@ git commit -m "feat: redact secrets and schema text from logs"
 - Consumes: `copy.configFailure`, `copy.runFailure`
 - Produces: `publicErrorMessage(kind: "config" | "run"): string`. `app/error.tsx` renders that sentence plus a button that calls `reset`. It does not render `error.message` or `error.stack`.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```ts
 import { expect, it } from "vitest";
@@ -629,13 +629,13 @@ it("returns a sentence and hides the thrown message", () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm test -- src/config/public-error.test.ts`
 
 Expected: FAIL with `publicErrorMessage` not defined.
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 ```ts
 import { copy } from "./copy";
@@ -647,13 +647,13 @@ export function publicErrorMessage(kind: "config" | "run"): string {
 
 `app/error.tsx` is a client component because Next.js 16 requires it. Read `node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/error.md`. Props are `error: Error & { digest?: string }` and `reset: () => void`. Render `publicErrorMessage("run")` in an `h1` and a button labeled `copy.tryAgain` whose `onClick` is `reset`. Do not pass `error.message` into the tree. `console.error` may log `error.digest` only.
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pnpm test -- src/config/public-error.test.ts`
 
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/config/public-error.ts src/config/public-error.test.ts app/error.tsx
