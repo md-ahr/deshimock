@@ -1877,7 +1877,7 @@ git commit -m "feat: preview parent tables before child tables"
 - Consumes: `downloadName`, `toCsvByTable`
 - Produces: `zipCsvs(files: Record<string, string>): Uint8Array` and `downloadPlan(tables: string[]): { sql: string; json: string; csv: { kind: "file"; name: string } | { kind: "zip"; name: string } }`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```ts
 import { expect, it } from "vitest";
@@ -1915,23 +1915,23 @@ it("packs both CSV names into the archive", () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm test -- src/ui/downloads.test.ts`
 
 Expected: FAIL with `downloadPlan` not defined.
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 Add dependency `fflate`. `zipCsvs` uses `zipSync` and `strToU8`. `sql` and `json` use `downloadName` of the first table, or `deshimock-tables.sql` / `.json` when there are two or more tables. One table uses `kind: "file"`. Two or more use `kind: "zip"` and `deshimock-tables.zip`. `DownloadBar` is a client component that builds the files from the `generateRun` result already in memory. A failed `phase` renders no `DownloadBar`.
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pnpm test -- src/ui/downloads.test.ts src/export/zip.test.ts`
 
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/ui/downloads.ts src/ui/downloads.test.ts src/export/zip.ts src/export/zip.test.ts components/download-bar.tsx components/preview-panel.tsx package.json pnpm-lock.yaml

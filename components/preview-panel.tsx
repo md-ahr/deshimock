@@ -5,6 +5,7 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { DownloadBar } from "@/components/download-bar";
 import { copy } from "@/src/config/copy";
 import { previewTabs } from "@/src/ui/preview";
 import { progressLabel } from "@/src/ui/progress";
@@ -112,6 +113,14 @@ export function PreviewPanel() {
           );
         })}
       </Tabs>
+      {session.exports ? (
+        <DownloadBar
+          tables={tabs.map((tab) => tab.table)}
+          sql={session.exports.sql}
+          json={session.exports.json}
+          csv={session.exports.csv}
+        />
+      ) : null}
     </Card>
   );
 }

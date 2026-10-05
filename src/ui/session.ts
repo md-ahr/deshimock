@@ -9,6 +9,7 @@ export type RunSession = {
   step: RunStep;
   ir: SchemaIr | null;
   rows: RowSet;
+  exports: { sql: string; json: string; csv: Record<string, string> } | null;
 };
 
 let session: RunSession = {
@@ -16,6 +17,7 @@ let session: RunSession = {
   step: { kind: "reading" },
   ir: null,
   rows: {},
+  exports: null,
 };
 const listeners = new Set<() => void>();
 
