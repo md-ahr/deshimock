@@ -561,7 +561,7 @@ git commit -m "feat: send security headers that keep Gemini off the browser"
 - Consumes: `ServerEnv` field names
 - Produces: `redact(message: string, secrets: string[]): string`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```ts
 import { expect, it } from "vitest";
@@ -578,23 +578,23 @@ it("replaces secret values and CREATE TABLE text", () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm test -- src/config/redact.test.ts`
 
 Expected: FAIL with `redact` not defined.
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 Replace each non-empty secret with `[redacted]`. Replace `/create\s+table[\s\S]*/i` and `/model\s+\w+[\s\S]*/i` with `[redacted]`.
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pnpm test -- src/config/redact.test.ts`
 
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/config/redact.ts src/config/redact.test.ts
