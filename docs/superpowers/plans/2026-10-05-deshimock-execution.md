@@ -1582,7 +1582,7 @@ git commit -m "feat: gate signed-in routes in proxy"
 - Consumes: the table shapes in `docs/PRD.md` section 7
 - Produces: a migration file. This task does not connect to Postgres and does not run the SQL.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```ts
 import { readFileSync } from "node:fs";
@@ -1602,13 +1602,13 @@ it("enables RLS, limits writes to insert, and copies new auth users", () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm test -- src/auth/migration.test.ts`
 
 Expected: FAIL because the file does not exist.
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 Write the three `CREATE TABLE` statements from `docs/PRD.md` section 7. `csv_export` is `TEXT NOT NULL`. Enable RLS on `users`, `user_schemas`, and `generation_history`.
 
@@ -1619,7 +1619,7 @@ Policies, owner only:
 
 Add a `security definer` function `handle_new_user` that inserts `new.id, new.email` into `public.users`, and an `AFTER INSERT` trigger on `auth.users`. Set `search_path` to empty inside the function. Do not add an update or delete policy. Do not call `execute_sql`.
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pnpm test -- src/auth/migration.test.ts`
 
@@ -1627,7 +1627,7 @@ Expected: PASS
 
 Applying the file to the live Supabase project is a separate operator step with `apply_migration` after the user signs in to the Supabase MCP. Do not run this SQL against a database in the test.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add supabase/migrations/0001_deshimock.sql src/auth/migration.test.ts
