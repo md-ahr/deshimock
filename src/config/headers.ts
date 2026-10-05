@@ -1,6 +1,15 @@
 export function securityHeaders(
   supabaseOrigin: string,
+  options?: { nonce?: string; dev?: boolean },
 ): { key: string; value: string }[] {
+  const scriptSrc = ["'self'"];
+  if (options?.nonce) {
+    scriptSrc.push(`'nonce-${options.nonce}'`, "'strict-dynamic'");
+  }
+  if (options?.dev) {
+    scriptSrc.push("'unsafe-eval'");
+  }
+
   const contentSecurityPolicy = [
     "default-src 'self'",
     "base-uri 'self'",
@@ -10,7 +19,7 @@ export function securityHeaders(
     "img-src 'self' data: blob:",
     "font-src 'self'",
     "style-src 'self' 'unsafe-inline'",
-    "script-src 'self'",
+    `script-src ${scriptSrc.join(" ")}`,
     `connect-src 'self' ${supabaseOrigin}`,
   ].join("; ");
 

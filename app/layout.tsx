@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { connection } from "next/server";
 
 import { shell } from "@/src/config/shell";
 
@@ -21,11 +22,13 @@ export const metadata: Metadata = {
     "Paste SQL or Prisma and download Bangladesh relational mock data.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  await connection();
+
   return (
     <html
       lang={shell.lang}

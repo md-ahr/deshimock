@@ -25,3 +25,15 @@ it("sets browser headers that omit the Gemini host", () => {
     "generativelanguage",
   );
 });
+
+it("allows one nonce and dev eval for next scripts", () => {
+  const headers = Object.fromEntries(
+    securityHeaders("https://example.supabase.co", {
+      nonce: "abc",
+      dev: true,
+    }).map((header) => [header.key, header.value]),
+  );
+  expect(headers["Content-Security-Policy"]).toContain("'nonce-abc'");
+  expect(headers["Content-Security-Policy"]).toContain("'unsafe-eval'");
+  expect(headers["Content-Security-Policy"]).not.toContain("googleapis.com");
+});
