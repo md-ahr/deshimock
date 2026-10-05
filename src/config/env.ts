@@ -5,6 +5,11 @@ const REQUIRED = [
   "SUPABASE_SERVICE_ROLE_KEY",
 ] as const;
 
+const PUBLIC_SECRET_NAMES = [
+  "NEXT_PUBLIC_GEMINI_API_KEY",
+  "NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY",
+] as const;
+
 export type ServerEnv = Record<(typeof REQUIRED)[number], string>;
 
 export type EnvSource = { readonly [name: string]: string | undefined };
@@ -22,6 +27,11 @@ export class ConfigError extends Error {
 export function readServerEnv(source: EnvSource): ServerEnv {
   const missing = REQUIRED.filter((name) => (source[name] ?? "").trim() === "");
   if (missing.length > 0) throw new ConfigError([...missing]);
+
+  const exposed = PUBLIC_SECRET_NAMES.filter(
+    (name) => (source[name] ?? "").trim() !== "",
+  );
+  if (exposed.length > 0) throw new ConfigError([...exposed]);
   return {
     GEMINI_API_KEY: source.GEMINI_API_KEY!.trim(),
     NEXT_PUBLIC_SUPABASE_URL: source.NEXT_PUBLIC_SUPABASE_URL!.trim(),

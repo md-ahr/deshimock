@@ -36,4 +36,24 @@ describe("readServerEnv", () => {
       expect((error as Error).message).not.toContain("service-role");
     }
   });
+
+  it("rejects a secret placed on a NEXT_PUBLIC name", () => {
+    expect(() =>
+      readServerEnv({
+        ...complete,
+        NEXT_PUBLIC_GEMINI_API_KEY: "leaked",
+      }),
+    ).toThrow(ConfigError);
+    try {
+      readServerEnv({
+        ...complete,
+        NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY: "leaked",
+      });
+    } catch (error) {
+      expect((error as ConfigError).missing).toContain(
+        "NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY",
+      );
+      expect((error as Error).message).not.toContain("leaked");
+    }
+  });
 });
