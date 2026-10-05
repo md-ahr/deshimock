@@ -1,8 +1,20 @@
 import type { NextConfig } from "next";
 
+import { securityHeaders } from "./src/config/headers";
+
 const nextConfig: NextConfig = {
-  /* config options here */
   reactCompiler: true,
+  poweredByHeader: false,
+  headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: securityHeaders(
+          process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://*.supabase.co",
+        ),
+      },
+    ];
+  },
 };
 
 export default nextConfig;

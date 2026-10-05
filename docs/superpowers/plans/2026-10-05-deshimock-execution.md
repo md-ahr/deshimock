@@ -488,7 +488,7 @@ git commit -m "feat: lock color tokens to WCAG contrast pairs"
 - Consumes: nothing
 - Produces: `securityHeaders(supabaseOrigin: string): { key: string; value: string }[]`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```ts
 import { expect, it } from "vitest";
@@ -509,13 +509,13 @@ it("sets browser headers that omit the Gemini host", () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm test -- src/config/headers.test.ts`
 
 Expected: FAIL with cannot find module `./headers`.
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 `securityHeaders` returns those five headers. CSP value:
 
@@ -536,13 +536,13 @@ Expected: FAIL with cannot find module `./headers`.
 
 `next.config.ts` keeps `reactCompiler: true`, sets `poweredByHeader: false`, and `headers()` returns `[{ source: "/:path*", headers: securityHeaders(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://*.supabase.co") }]`. Read `node_modules/next/dist/docs/01-app/03-api-reference/05-config/01-next-config-js/headers.md` before editing `headers()`.
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pnpm test -- src/config/headers.test.ts`
 
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/config/headers.ts src/config/headers.test.ts next.config.ts
