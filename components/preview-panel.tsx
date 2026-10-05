@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DownloadBar } from "@/components/download-bar";
 import { copy } from "@/src/config/copy";
+import type { RowSet, SchemaIr } from "@/src/schema/ir";
 import { previewTabs } from "@/src/ui/preview";
 import { progressLabel } from "@/src/ui/progress";
 import { getSession, subscribeSession } from "@/src/ui/session";
@@ -18,22 +19,26 @@ function cellText(value: string | number | boolean | null | undefined): string {
   return String(value);
 }
 
-export function PreviewPanel() {
+export function PreviewPanel(props: { ir?: SchemaIr; rows?: RowSet } = {}) {
   const session = useSyncExternalStore(
     subscribeSession,
     getSession,
     getSession,
   );
+  const saved = props.ir !== undefined && props.rows !== undefined;
+  const ir = saved ? props.ir : session.ir;
+  const rows = saved ? props.rows : session.rows;
+  const phase = saved ? "ready" : session.phase;
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const tabs = session.ir ? previewTabs(session.ir, session.rows) : [];
+  const tabs = ir ? previewTabs(ir, rows ?? {}) : [];
 
   useEffect(() => {
-    if (session.phase === "ready") {
+    if (phase === "ready") {
       headingRef.current?.focus();
     }
-  }, [session.phase]);
+  }, [phase]);
 
-  if (session.phase === "running") {
+  if (phase === "running") {
     return (
       <Card className="min-h-80 p-6">
         <div className="flex flex-col gap-4">
@@ -48,7 +53,7 @@ export function PreviewPanel() {
     );
   }
 
-  if (session.phase !== "ready" || tabs.length === 0) {
+  if (phase !== "ready" || tabs.length === 0) {
     return (
       <Card className="min-h-80 p-6">
         <p className="text-sm">{copy.emptyPreview}</p>
@@ -113,7 +118,7 @@ export function PreviewPanel() {
           );
         })}
       </Tabs>
-      {session.exports ? (
+      {!saved && session.exports ? (
         <DownloadBar
           tables={tabs.map((tab) => tab.table)}
           sql={session.exports.sql}

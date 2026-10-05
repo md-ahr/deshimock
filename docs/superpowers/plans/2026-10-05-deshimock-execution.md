@@ -2015,7 +2015,7 @@ git commit -m "feat: add email and password auth screens"
 
 `GET /api/history` returns the session user's rows, newest first: `id`, `schemaName`, `rowsPerTable`, `createdAt`. `GET /api/history/[id]` returns the stored `sql`, `json`, `csv`, and `rowsPerTable` for `auth.uid()`. Neither route file imports `src/gemini/client.ts`. `POST` is Task 33.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```ts
 import { readFileSync } from "node:fs";
@@ -2039,23 +2039,23 @@ it("sorts newest first and does not call Gemini on reopen", () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm test -- src/ui/history.test.ts`
 
 Expected: FAIL because the module and route do not exist.
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 `sortHistory` sorts by `createdAt` descending. `historyBanner` returns `copy.savedRun`. `GET /api/history` selects the session user's rows and returns them through `sortHistory`. `GET /api/history/[id]` selects `sql_export`, `json_export`, `csv_export`, and `rows_per_table` where `id` matches and `user_id` is the session user. Parse `csv_export` with `JSON.parse`. Rebuild preview rows from `json_export`. `app/history/page.tsx` imports `HistoryTable` only. Columns: schema name, rows per table, time, and an Open link to `/history/[id]`. The `h1` is `copy.historyTitle`. `app/history/[id]/page.tsx` imports `RunView` only. `RunView` composes `PreviewPanel` and `DownloadBar` and shows the banner. Generate is absent on that page. Add shadcn `table` before `HistoryTable` uses it. `params` is a Promise: `const { id } = await params`.
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pnpm test -- src/ui/history.test.ts`
 
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/ui/history.ts src/ui/history.test.ts components/history-table.tsx components/run-view.tsx app/history/page.tsx app/history/[id]/page.tsx app/api/history/route.ts app/api/history/[id]/route.ts components/ui/table.tsx

@@ -1,0 +1,19 @@
+import { readFileSync } from "node:fs";
+import { expect, it } from "vitest";
+import { historyBanner, sortHistory } from "./history";
+
+it("sorts newest first and does not call Gemini on reopen", () => {
+  expect(historyBanner()).toBe("Saved run. No new generation.");
+  expect(
+    sortHistory([
+      { createdAt: "2026-10-05T00:00:00.000Z", id: "old" },
+      { createdAt: "2026-10-05T01:00:00.000Z", id: "new" },
+    ]).map((row) => row.id),
+  ).toEqual(["new", "old"]);
+  const detail = readFileSync("app/api/history/[id]/route.ts", "utf8");
+  const list = readFileSync("app/api/history/route.ts", "utf8");
+  expect(detail).not.toContain("gemini");
+  expect(detail).not.toContain("generateTable");
+  expect(list).not.toContain("gemini");
+  expect(list).not.toContain("generateTable");
+});
