@@ -18,7 +18,11 @@ export const metadata: Metadata = {
     "Paste SQL or Prisma and download Bangladesh relational mock data.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html
       lang="en"
