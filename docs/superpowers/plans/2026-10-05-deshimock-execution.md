@@ -1449,7 +1449,7 @@ git commit -m "feat: generate each table from IR and repair keys locally"
 
 Before editing the SDK call, query Context7 library `/websites/ai_google_dev_gemini-api` for `generateContent` JSON schema and thinking level. The HTTP test below does not import the SDK. The production function may call `fetch` against `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent` with header `x-goog-api-key`. Body includes `generationConfig.responseMimeType` `application/json`, `temperature` 0, `maxOutputTokens` 8192, and thinking config at `minimal` with thoughts excluded. Abort via `AbortSignal.timeout(limits.geminiAbortMs)`.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```ts
 import { expect, it } from "vitest";
@@ -1487,23 +1487,23 @@ it("retries one 429 and returns the JSON text", async () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm test -- src/gemini/client.test.ts`
 
 Expected: FAIL with `generateTable` not defined.
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 POST the IR as `contents`. On 429 or 503, wait `Retry-After` seconds when present (treat `0` as no wait) and try once more. Read non-thought `parts[].text`. Pass that text through `acceptModelJson` and return the original text only when accept succeeds. A second failure throws `Error` `model request failed`. Do not log `apiKey`, `irJson`, or the response body.
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pnpm test -- src/gemini/client.test.ts`
 
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/gemini/client.ts src/gemini/client.test.ts
