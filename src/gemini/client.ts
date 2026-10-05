@@ -5,6 +5,91 @@ const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${limi
 
 type ModelPart = { text?: string; thought?: boolean };
 
+type IrColumn = {
+  name?: unknown;
+  dataType?: unknown;
+  nullable?: unknown;
+};
+
+function geminiType(dataType: string): string {
+  if (dataType === "int") {
+    return "INTEGER";
+  }
+  if (dataType === "numeric") {
+    return "NUMBER";
+  }
+  if (dataType === "bool") {
+    return "BOOLEAN";
+  }
+  return "STRING";
+}
+
+function responseSchema(irJson: string): {
+  type: "OBJECT";
+  properties: {
+    table: { type: "STRING" };
+    rows: Record<string, unknown>;
+  };
+  required: ["table", "rows"];
+} {
+  let columns: IrColumn[] = [];
+  let rowCount: number | null = null;
+
+  try {
+    const parsed = JSON.parse(irJson) as { columns?: unknown; rows?: unknown };
+    if (Array.isArray(parsed.columns)) {
+      columns = parsed.columns as IrColumn[];
+    }
+    if (
+      typeof parsed.rows === "number" &&
+      Number.isInteger(parsed.rows) &&
+      parsed.rows > 0
+    ) {
+      rowCount = parsed.rows;
+    }
+  } catch {
+    columns = [];
+  }
+
+  const properties: Record<string, { type: string }> = {};
+  const required: string[] = [];
+  for (const column of columns) {
+    if (
+      typeof column.name !== "string" ||
+      typeof column.dataType !== "string"
+    ) {
+      continue;
+    }
+    properties[column.name] = { type: geminiType(column.dataType) };
+    if (column.nullable !== true) {
+      required.push(column.name);
+    }
+  }
+
+  const items: Record<string, unknown> = { type: "OBJECT" };
+  if (Object.keys(properties).length > 0) {
+    items.properties = properties;
+    if (required.length > 0) {
+      items.required = required;
+    }
+  }
+
+  const rows: Record<string, unknown> = { type: "ARRAY", items };
+  if (rowCount !== null) {
+    rows.minItems = rowCount;
+    rows.maxItems = rowCount;
+  }
+
+  return {
+    type: "OBJECT",
+    properties: {
+      table: { type: "STRING" },
+      rows,
+    },
+    required: ["table", "rows"],
+  };
+}
+
 function requestBody(irJson: string): string {
   return JSON.stringify({
     systemInstruction: {
@@ -15,14 +100,7 @@ function requestBody(irJson: string): string {
       responseMimeType: "application/json",
       temperature: limits.temperature,
       maxOutputTokens: limits.maxOutputTokens,
-      responseSchema: {
-        type: "OBJECT",
-        properties: {
-          table: { type: "STRING" },
-          rows: { type: "ARRAY", items: { type: "OBJECT" } },
-        },
-        required: ["table", "rows"],
-      },
+      responseSchema: responseSchema(irJson),
       thinkingConfig: {
         thinkingLevel: limits.thinkingLevel,
         includeThoughts: false,
@@ -52,16 +130,53 @@ function modelText(payload: unknown): string {
     .join("");
 }
 
-function retryDelayMs(response: Response): number {
-  const header = response.headers.get("retry-after");
+function headerDelayMs(header: string | null): number | null {
   if (header === null) {
-    return 0;
+    return null;
   }
   const seconds = Number(header);
   if (!Number.isFinite(seconds) || seconds <= 0) {
     return 0;
   }
   return seconds * 1000;
+}
+
+function delaySeconds(value: string): number | null {
+  const match = /^(\d+(?:\.\d+)?)s$/.exec(value.trim());
+  if (!match) {
+    return null;
+  }
+  const seconds = Number(match[1]);
+  if (!Number.isFinite(seconds) || seconds <= 0) {
+    return null;
+  }
+  return seconds * 1000;
+}
+
+export function retryDelayMs(header: string | null, body: string): number {
+  const fromHeader = headerDelayMs(header);
+  if (fromHeader !== null) {
+    return fromHeader;
+  }
+
+  try {
+    const parsed = JSON.parse(body) as {
+      error?: { details?: { retryDelay?: unknown }[] };
+    };
+    const details = parsed.error?.details ?? [];
+    for (const detail of details) {
+      if (typeof detail.retryDelay === "string") {
+        const delay = delaySeconds(detail.retryDelay);
+        if (delay !== null) {
+          return delay;
+        }
+      }
+    }
+  } catch {
+    return 0;
+  }
+
+  return 0;
 }
 
 async function postTable(
@@ -88,7 +203,10 @@ export async function generateTable(input: {
   let response = await postTable(input.apiKey, input.irJson, input.fetchImpl);
 
   if (response.status === 429 || response.status === 503) {
-    const delay = retryDelayMs(response);
+    const delay = retryDelayMs(
+      response.headers.get("retry-after"),
+      await response.text(),
+    );
     if (delay > 0) {
       await new Promise((resolve) => {
         setTimeout(resolve, delay);

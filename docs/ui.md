@@ -8,7 +8,10 @@ Dark only. English chrome (`lang="en"`). Data locale is Bangladesh. No marketing
 
 | Route | Access | Contents |
 | --- | --- | --- |
-| `/login`, `/signup` | Public | Email, password, field error, link to the other form |
+| `/login` | Public | Email, password, field error, forgot-password link, link to signup |
+| `/signup` | Public | Name, email, password, field error, link to login |
+| `/forgot-password` | Public | Email, reset-link confirmation, link to login |
+| `/reset-password` | Signed in, from the email link | New password, confirmation, field error |
 | `/` | Signed in | Schema, row count, Generate, preview, downloads |
 | `/history` | Signed in | Newest first: schema name, rows per table, time, Open |
 | `/history/[id]` | Signed in | Same preview and downloads as a fresh run |
@@ -39,7 +42,7 @@ One `h1` per page: `Generate mock data`, `History`, or `Sign in`.
 | `app/layout.tsx` | Geist, Geist Mono, `lang="en"`, `class="dark"` on `html`, title `DeshiMock` |
 | `app/globals.css` | Tokens below. After `shadcn init`, put these values back. |
 | `app/page.tsx` | Imports the workbench components. No control markup. |
-| Login and signup routes | Import `AuthForm` only |
+| Login, signup, forgot-password, and reset-password routes | Import `AuthForm` only |
 | `app/history/page.tsx` | Imports `HistoryTable` only |
 | `app/history/[id]/page.tsx` | Imports `RunView` only |
 | `components/ui/*` | shadcn primitives, registry only |
@@ -139,6 +142,9 @@ Nulls only on nullable columns. Primary keys and `NOT NULL` stay filled.
 - Quota: `n of 20 runs left today`
 - Limits, shown before the user hits them: `Default 20 rows, maximum 100.` `Maximum 8 tables.` `One run at a time.`
 - Download names: `deshimock-employees.sql` (table or schema slug, lowercase). One table downloads that CSV. Two or more tables download a zip of CSVs.
+- Sign-in footer: `Need an account?` then the `Sign up` link. Sign-up and forgot-password footer: `Already have an account?` then the `Sign in` link.
+- Forgot password: `Enter the email on your account. We will send a reset link.` After a request: `Check your email for a reset link.` An invalid link: `This reset link is invalid or expired. Request a new one.` A security wait counts down as `Try again in n seconds.` and the send button stays disabled until it reaches zero.
+- New password: both fields required, at least 6 characters, and the same value. `Enter the same password in both fields.`
 
 Do not say the schema is discarded. Do not offer a repair prompt.
 

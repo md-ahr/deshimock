@@ -6,8 +6,9 @@ import { readServerEnv } from "@/src/config/env";
 import { redact } from "@/src/config/redact";
 import { generateTable } from "@/src/gemini/client";
 import { generateRun } from "@/src/generate/run";
+import { runsToday } from "@/src/quota/history-count";
 import { createInflight } from "@/src/quota/inflight";
-import { pacificDay, runsLeft } from "@/src/quota/pacific";
+import { runsLeft } from "@/src/quota/pacific";
 
 const inflight = createInflight();
 
@@ -58,14 +59,15 @@ async function runsUsedToday(userId: string): Promise<number> {
     .from("generation_history")
     .select("created_at")
     .eq("user_id", userId);
-  if (error) {
+  const count = runsToday({
+    rows: (data ?? null) as { created_at: string }[] | null,
+    errorCode: error?.code ?? (error ? "unknown" : null),
+    now: new Date(),
+  });
+  if (!count.ok) {
     throw new Error(copy.runFailure);
   }
-
-  const today = pacificDay(new Date());
-  const rows = (data ?? []) as { created_at: string }[];
-  return rows.filter((row) => pacificDay(new Date(row.created_at)) === today)
-    .length;
+  return count.count;
 }
 
 export async function POST(request: Request) {

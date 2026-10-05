@@ -2,43 +2,182 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createSupabaseBrowserClient } from "@/src/auth/browser";
+import { recoveryRedirect } from "@/src/auth/recovery";
 import { copy } from "@/src/config/copy";
-import { authFieldError } from "@/src/ui/auth-state";
+import {
+  authFieldError,
+  resetCooldownSeconds,
+  resetPasswordError,
+  signUpCredentials,
+} from "@/src/ui/auth-state";
 
-export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
+type AuthMode = "sign-in" | "sign-up" | "forgot-password" | "reset-password";
+
+function formTitle(mode: AuthMode): string {
+  if (mode === "sign-up") return copy.signUpTitle;
+  if (mode === "forgot-password") return copy.resetPasswordTitle;
+  if (mode === "reset-password") return copy.newPasswordTitle;
+  return copy.signInTitle;
+}
+
+function submitLabel(mode: AuthMode, title: string): string {
+  if (mode === "forgot-password") return copy.sendResetLink;
+  if (mode === "reset-password") return copy.updatePassword;
+  return title;
+}
+
+export function AuthForm({
+  mode,
+  expiredLink = false,
+}: {
+  mode: AuthMode;
+  expiredLink?: boolean;
+}) {
   const router = useRouter();
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
   const [errors, setErrors] = useState<{
+    name: string | null;
     email: string | null;
     password: string | null;
-  }>({ email: null, password: null });
+    confirm: string | null;
+  }>({ name: null, email: null, password: null, confirm: null });
   const [formError, setFormError] = useState<string | null>(null);
-  const title = mode === "sign-in" ? copy.signInTitle : copy.signUpTitle;
+  const [sent, setSent] = useState(false);
+  const [cooldown, setCooldown] = useState<number | null>(null);
+  const title = formTitle(mode);
+  const footer =
+    mode === "reset-password"
+      ? null
+      : mode === "sign-in"
+        ? {
+            href: "/signup",
+            prompt: copy.needAccount,
+            link: copy.signUpTitle,
+          }
+        : {
+            href: "/login",
+            prompt: copy.hasAccount,
+            link: copy.signInTitle,
+          };
+
+  useEffect(() => {
+    if (cooldown === null) {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setCooldown((current) =>
+        current === null || current <= 1 ? null : current - 1,
+      );
+    }, 1000);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [cooldown]);
+
+  function noteResetError(message: string) {
+    const wait = resetCooldownSeconds(message);
+    if (wait !== null) {
+      setCooldown(wait);
+      setFormError(null);
+      return;
+    }
+    setCooldown(null);
+    setFormError(message.trim() || title);
+  }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const fieldErrors = authFieldError({ email, password });
-    setErrors(fieldErrors);
-    if (fieldErrors.email || fieldErrors.password) {
+    if (mode === "forgot-password") {
+      if (cooldown !== null) {
+        return;
+      }
+      const fieldErrors = authFieldError({ mode, email, password });
+      setErrors((current) => ({ ...current, ...fieldErrors, confirm: null }));
+      if (fieldErrors.email) {
+        return;
+      }
+
+      setFormError(null);
+      setSent(false);
+      try {
+        const supabase = createSupabaseBrowserClient();
+        const { error } = await supabase.auth.resetPasswordForEmail(
+          email.trim(),
+          { redirectTo: recoveryRedirect(window.location.origin) },
+        );
+        if (error) {
+          noteResetError(error.message);
+          return;
+        }
+      } catch (error) {
+        const message = error instanceof Error ? error.message : title;
+        noteResetError(message);
+        return;
+      }
+
+      setSent(true);
+      return;
+    }
+
+    if (mode === "reset-password") {
+      const fieldErrors = resetPasswordError({ password, confirm });
+      setErrors((current) => ({
+        ...current,
+        password: fieldErrors.password,
+        confirm: fieldErrors.confirm,
+      }));
+      if (fieldErrors.password || fieldErrors.confirm) {
+        return;
+      }
+
+      setFormError(null);
+      try {
+        const supabase = createSupabaseBrowserClient();
+        const { error } = await supabase.auth.updateUser({ password });
+        if (error) {
+          const message = error.message.replaceAll(password, "").trim();
+          setFormError(message.length > 0 ? message : title);
+          return;
+        }
+      } catch (error) {
+        const message = error instanceof Error ? error.message : title;
+        setFormError(message.replaceAll(password, "").trim() || title);
+        return;
+      }
+
+      router.push("/");
+      router.refresh();
+      return;
+    }
+
+    const fieldErrors = authFieldError({ mode, name, email, password });
+    setErrors((current) => ({ ...current, ...fieldErrors, confirm: null }));
+    if (fieldErrors.name || fieldErrors.email || fieldErrors.password) {
       return;
     }
 
     setFormError(null);
     try {
       const supabase = createSupabaseBrowserClient();
-      const credentials = { email: email.trim(), password };
       const result =
         mode === "sign-in"
-          ? await supabase.auth.signInWithPassword(credentials)
-          : await supabase.auth.signUp(credentials);
+          ? await supabase.auth.signInWithPassword({
+              email: email.trim(),
+              password,
+            })
+          : await supabase.auth.signUp(
+              signUpCredentials({ name, email, password }),
+            );
 
       if (result.error) {
         const message = result.error.message.replaceAll(password, "").trim();
@@ -56,70 +195,151 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   }
 
   return (
-    <main className="mx-auto flex min-h-full w-full max-w-md flex-col justify-center px-4 py-8">
+    <main className="mx-auto flex min-h-svh w-full max-w-md flex-col justify-center px-4 py-8">
       <Card className="gap-6 p-6">
         <h1 className="text-xl font-semibold">{title}</h1>
+        {mode === "forgot-password" ? (
+          <p className="text-muted-foreground text-base">
+            {copy.resetPasswordHelp}
+          </p>
+        ) : null}
+        {expiredLink && !sent ? (
+          <p role="alert" className="text-destructive text-sm">
+            {copy.resetExpired}
+          </p>
+        ) : null}
         <form
           className="flex flex-col gap-4"
           onSubmit={(event) => void onSubmit(event)}
         >
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="email" className="font-semibold">
-              Email
-            </Label>
-            <Input
-              id="email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              value={email}
-              aria-invalid={errors.email !== null}
-              onChange={(event) => {
-                setEmail(event.target.value);
-              }}
-            />
-            {errors.email ? (
-              <p role="alert" className="text-destructive text-sm">
-                {errors.email}
-              </p>
-            ) : null}
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="password" className="font-semibold">
-              Password
-            </Label>
-            <Input
-              id="password"
-              name="password"
-              type="password"
-              autoComplete={
-                mode === "sign-in" ? "current-password" : "new-password"
-              }
-              value={password}
-              aria-invalid={errors.password !== null}
-              onChange={(event) => {
-                setPassword(event.target.value);
-              }}
-            />
-            {errors.password ? (
-              <p role="alert" className="text-destructive text-sm">
-                {errors.password}
-              </p>
-            ) : null}
-          </div>
+          {mode === "sign-up" ? (
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="name" className="font-semibold">
+                Name
+              </Label>
+              <Input
+                id="name"
+                name="name"
+                type="text"
+                autoComplete="name"
+                value={name}
+                aria-invalid={errors.name !== null}
+                onChange={(event) => {
+                  setName(event.target.value);
+                }}
+              />
+              {errors.name ? (
+                <p role="alert" className="text-destructive text-sm">
+                  {errors.name}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+          {mode === "reset-password" ? null : (
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="email" className="font-semibold">
+                Email
+              </Label>
+              <Input
+                id="email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                value={email}
+                aria-invalid={errors.email !== null}
+                onChange={(event) => {
+                  setEmail(event.target.value);
+                }}
+              />
+              {errors.email ? (
+                <p role="alert" className="text-destructive text-sm">
+                  {errors.email}
+                </p>
+              ) : null}
+            </div>
+          )}
+          {mode === "forgot-password" ? null : (
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="password" className="font-semibold">
+                {mode === "reset-password" ? "New password" : "Password"}
+              </Label>
+              <Input
+                id="password"
+                name="password"
+                type="password"
+                autoComplete={
+                  mode === "sign-in" ? "current-password" : "new-password"
+                }
+                value={password}
+                aria-invalid={errors.password !== null}
+                onChange={(event) => {
+                  setPassword(event.target.value);
+                }}
+              />
+              {errors.password ? (
+                <p role="alert" className="text-destructive text-sm">
+                  {errors.password}
+                </p>
+              ) : null}
+            </div>
+          )}
+          {mode === "reset-password" ? (
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="confirm-password" className="font-semibold">
+                Confirm password
+              </Label>
+              <Input
+                id="confirm-password"
+                name="confirm"
+                type="password"
+                autoComplete="new-password"
+                value={confirm}
+                aria-invalid={errors.confirm !== null}
+                onChange={(event) => {
+                  setConfirm(event.target.value);
+                }}
+              />
+              {errors.confirm ? (
+                <p role="alert" className="text-destructive text-sm">
+                  {errors.confirm}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
           {formError ? (
             <p role="alert" className="text-destructive text-sm">
               {formError}
             </p>
           ) : null}
-          <Button type="submit">{title}</Button>
+          {cooldown !== null ? (
+            <p className="text-center text-sm">
+              {copy.resetCooldown(cooldown)}
+            </p>
+          ) : null}
+          {sent ? (
+            <p aria-live="polite" className="text-center text-sm">
+              {copy.resetSent}
+            </p>
+          ) : null}
+          <Button type="submit" disabled={cooldown !== null}>
+            {submitLabel(mode, title)}
+          </Button>
         </form>
-        <Link
-          href={mode === "sign-in" ? "/signup" : "/login"}
-          className="text-foreground text-sm underline"
-        >
-          {mode === "sign-in" ? copy.signUpTitle : copy.signInTitle}
-        </Link>
+        {mode === "sign-in" ? (
+          <p className="text-center text-sm">
+            <Link href="/forgot-password" className="text-foreground underline">
+              {copy.forgotPassword}
+            </Link>
+          </p>
+        ) : null}
+        {footer ? (
+          <p className="text-muted-foreground text-center text-sm">
+            {footer.prompt}{" "}
+            <Link href={footer.href} className="text-foreground underline">
+              {footer.link}
+            </Link>
+          </p>
+        ) : null}
       </Card>
     </main>
   );

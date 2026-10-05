@@ -19,9 +19,16 @@ it("uses the workbench sentences", () => {
   expect(copy.historyTitle).toBe("History");
   expect(copy.signInTitle).toBe("Sign in");
   expect(copy.signUpTitle).toBe("Sign up");
+  expect(copy.needAccount).toBe("Need an account?");
+  expect(copy.hasAccount).toBe("Already have an account?");
+  expect(copy.forgotPassword).toBe("Forgot password?");
+  expect(copy.resetSent).toBe("Check your email for a reset link.");
+  expect(copy.passwordMismatch).toBe("Enter the same password in both fields.");
+  expect(copy.passwordTooShort).toBe("Use at least 6 characters.");
   expect(copy.productName).toBe("DeshiMock");
   expect(copy.emailRequired).toBe("Enter an email address.");
   expect(copy.passwordRequired).toBe("Enter a password.");
+  expect(copy.nameRequired).toBe("Enter your name.");
   expect(copy.schemaNameLabel).toBe("Schema name");
   expect(copy.saveSchema).toBe("Save");
   expect(copy.runAgain).toBe("Run again");

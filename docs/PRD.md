@@ -85,6 +85,7 @@ The schema stores two different things for a signed-in user:
 CREATE TABLE users (
   id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
   email TEXT UNIQUE NOT NULL,
+  name TEXT NOT NULL,
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 

@@ -9,6 +9,7 @@ it("enables RLS, limits writes to insert, and copies new auth users", () => {
   expect(sql).toContain("auth.uid() = user_id");
   expect(sql).toContain("auth.uid() = id");
   expect(sql).toContain("handle_new_user");
+  expect(sql).toContain("raw_user_meta_data->>'name'");
   expect(sql.toLowerCase()).not.toContain("for update");
   expect(sql.toLowerCase()).not.toContain("for delete");
   expect(sql.toLowerCase()).not.toContain("execute_sql");

@@ -22,4 +22,24 @@ it("sends an unsigned user to login and a signed-in user away from it", () => {
   expect(gateDecision({ pathname: "/history", hasSession: true })).toEqual({
     type: "next",
   });
+  expect(
+    gateDecision({ pathname: "/forgot-password", hasSession: false }),
+  ).toEqual({ type: "next" });
+  expect(
+    gateDecision({ pathname: "/forgot-password", hasSession: true }),
+  ).toEqual({ type: "redirect", pathname: "/" });
+  expect(
+    gateDecision({ pathname: "/auth/confirm", hasSession: false }),
+  ).toEqual({ type: "next" });
+  expect(gateDecision({ pathname: "/auth/confirm", hasSession: true })).toEqual(
+    {
+      type: "next",
+    },
+  );
+  expect(
+    gateDecision({ pathname: "/reset-password", hasSession: false }),
+  ).toEqual({ type: "redirect", pathname: "/login" });
+  expect(
+    gateDecision({ pathname: "/reset-password", hasSession: true }),
+  ).toEqual({ type: "next" });
 });

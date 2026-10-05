@@ -14,6 +14,24 @@ export const copy = {
   historyTitle: "History",
   signInTitle: "Sign in",
   signUpTitle: "Sign up",
+  needAccount: "Need an account?",
+  hasAccount: "Already have an account?",
+  forgotPassword: "Forgot password?",
+  resetPasswordTitle: "Reset password",
+  resetPasswordHelp:
+    "Enter the email on your account. We will send a reset link.",
+  sendResetLink: "Send reset link",
+  resetSent: "Check your email for a reset link.",
+  resetCooldown: (seconds: number) =>
+    seconds === 1
+      ? "Try again in 1 second."
+      : `Try again in ${seconds} seconds.`,
+  resetExpired: "This reset link is invalid or expired. Request a new one.",
+  newPasswordTitle: "Choose a new password",
+  updatePassword: "Update password",
+  passwordMismatch: "Enter the same password in both fields.",
+  confirmPasswordRequired: "Enter the password again.",
+  passwordTooShort: "Use at least 6 characters.",
   productName: "DeshiMock",
   pasteTooLarge: "Schema is over 100 KB. Shorten it and try again.",
   tooManyTables: "This schema has more than 8 tables.",
@@ -25,6 +43,7 @@ export const copy = {
   runAgain: "Run again",
   emailRequired: "Enter an email address.",
   passwordRequired: "Enter a password.",
+  nameRequired: "Enter your name.",
   tryAgain: "Try again",
   configFailure:
     "DeshiMock is not available right now. Try again in a few minutes.",
