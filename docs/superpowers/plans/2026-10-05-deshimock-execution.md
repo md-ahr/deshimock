@@ -1024,7 +1024,7 @@ git commit -m "feat: parse a Prisma model into the same IR"
 
 `repairRow` leaves a valid mobile, a valid NID, and a district that is in `DISTRICTS`. It replaces an invalid mobile with `01712345678`, an invalid NID with `1234567890`, and an unknown district with `Dhaka`. A null stays null only when `nullable` is true. A null on a required column becomes `Fatema Akter` when the column name includes `name`, otherwise `Dhaka`.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```ts
 import { expect, it } from "vitest";
@@ -1044,23 +1044,23 @@ it("accepts local mobiles and rejects a US number", () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm test -- src/locale/bd.test.ts`
 
 Expected: FAIL with `isBdMobile` not defined.
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 `districts.ts` exports the 64 official names from the Bangladesh government list (Dhaka, Faridpur, Gazipur, Gopalganj, Kishoreganj, Madaripur, Manikganj, Munshiganj, Narayanganj, Narsingdi, Rajbari, Shariatpur, Tangail, Bandarban, Brahmanbaria, Chandpur, Chattogram, Cumilla, Cox's Bazar, Feni, Khagrachhari, Lakshmipur, Noakhali, Rangamati, Bagerhat, Chuadanga, Jashore, Jhenaidah, Khulna, Kushtia, Magura, Meherpur, Narail, Satkhira, Jamalpur, Mymensingh, Netrokona, Sherpur, Bogura, Joypurhat, Naogaon, Natore, Chapainawabganj, Pabna, Rajshahi, Sirajganj, Dinajpur, Gaibandha, Kurigram, Lalmonirhat, Nilphamari, Panchagarh, Rangpur, Thakurgaon, Habiganj, Moulvibazar, Sunamganj, Sylhet, Barguna, Barishal, Bhola, Jhalokati, Patuakhali, Pirojpur). `bd.ts` re-exports `DISTRICTS` and implements the three functions. Mobile regex: `/^(?:\+8801|01)[789]\d{8}$/`.
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pnpm test -- src/locale/bd.test.ts`
 
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/locale/districts.ts src/locale/bd.ts src/locale/bd.test.ts
