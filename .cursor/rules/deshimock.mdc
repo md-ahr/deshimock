@@ -1,0 +1,20 @@
+---
+description: DeshiMock constraints and token budget
+alwaysApply: true
+---
+
+# DeshiMock
+
+Paste SQL or Prisma, return Bangladesh relational mock data. Never execute pasted SQL.
+
+- Stack: Next.js 16 App Router, Tailwind 4, route handlers, Gemini 3 Flash server-side only, Supabase Auth + Postgres. Free tiers only.
+- MVP: FR-01 ingest, FR-02 parse, FR-03 BD data, FR-04 real foreign keys, FR-05 `.sql` INSERT + `.json` + `.csv`, FR-06 email/password history.
+- UI: `docs/ui.md`. Pages import `components/*`. Add a missing component, then use it. No page-level markup.
+- Behavior changes: one failing Vitest, then the minimum code. The stop hook re-runs related tests.
+- Implement `docs/superpowers/plans/2026-10-05-deshimock-execution.md` Tasks 1–33 in order. The feature plan is an index of those tasks, not a second sequence.
+
+Tokens:
+
+- Short replies. Do not restate this rule or `docs/PRD.md`.
+- Open `docs/PRD.md` only to check one requirement you are unsure of.
+- Gemini calls use compact JSON in and out. One call per table, in parallel. No prose, echoed schema, raw paste, or markdown fences.

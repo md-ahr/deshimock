@@ -10,8 +10,14 @@
 !.yarn/releases
 !.yarn/versions
 
+# pnpm
+.pnpm-store
+
 # testing
 /coverage
+.vitest/
+.cursor/hooks/state/
+.cursor/skip-test-loop
 
 # next.js
 /.next/
@@ -32,6 +38,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel

@@ -1,0 +1,13 @@
+---
+description: shadcn/ui usage for DeshiMock screens
+globs: app/**/*.tsx,components/**/*.tsx
+alwaysApply: false
+---
+
+# shadcn
+
+Tailwind 4 is already loaded from `app/globals.css`. Add primitives with the shadcn MCP, then the command it returns. Do not hand-write `components/ui` copies.
+
+Add a primitive only when a product component in `docs/ui.md` is about to import it and `components/ui/<name>` is missing. Search one component at a time. After adding, run the shadcn audit checklist. After `shadcn init`, put the tokens from `docs/ui.md` back into `app/globals.css`.
+
+Pages do not import primitives directly. Product components in `components/` do. Do not add a second component library.

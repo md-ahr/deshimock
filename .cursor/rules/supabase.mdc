@@ -1,0 +1,12 @@
+---
+description: Supabase Auth and history schema for DeshiMock. Use when adding login, saved schemas, or the Supabase client.
+alwaysApply: false
+---
+
+# Supabase
+
+- Email/password via Supabase Auth. Passwords stay in `auth.users`. `users.id` references `auth.users(id)`.
+- `user_schemas` stores `schema_name` and `raw_sql`. `generation_history` stores `user_schema_id`, `rows_per_table`, `sql_export`, `json_export`, and `csv_export`. `csv_export` is JSON mapping each table name to its CSV text.
+- Both tables reference `users(id)` and cascade on delete. RLS: owner select and insert only.
+- Browser client uses the publishable key. Service role is server-only.
+- Pasted SQL is stored text. Never run it with `execute_sql` or against Postgres.

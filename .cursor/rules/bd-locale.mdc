@@ -1,0 +1,20 @@
+---
+description: Bangladesh mock-data formats and foreign-key rules. Use when generating names, phones, NID, districts, BDT, or related rows.
+alwaysApply: false
+---
+
+# BD locale
+
+- Names: Latin-script Bengali (`Fatema Akter`). No Western names. Bengali script only if the column asks for it.
+- Mobile national: 11 digits, prefix `017`, `018`, or `019` (`01712345678`). International: `+8801712345678`.
+- NID: digits only, length 10, 13, or 17.
+- Districts: the 64 official names, from one module. Do not invent districts or put the full list in a prompt.
+- Addresses: house, road, area, thana or upazila, and one of those districts. No Western street names.
+- Money: numeric BDT in numeric columns. `৳` only on display text.
+- Nulls only on nullable columns. Primary keys and `NOT NULL` stay filled. Include a few long names for QA.
+- Parents before children. Every foreign key is a generated parent key.
+
+```ts
+// bad: "+1 202 555 0147", district "Springfield", order.user_id = 999
+// good: "+8801812345678", district "Sylhet", order.user_id copied from users.id
+```

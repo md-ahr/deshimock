@@ -1,0 +1,23 @@
+---
+description: DeshiMock workbench tokens, copy, and accessibility
+globs: app/**/*.tsx,app/**/*.css,components/**/*.tsx
+alwaysApply: false
+---
+
+# UI
+
+Follow `docs/ui.md`. Dark workbench only. No marketing page.
+
+Pages import `components/*`. No control markup in `app/**/page.tsx`. Missing `components/ui` primitive: add it from the registry first. Missing product component: create that file, then import it.
+
+Client components are `SchemaForm`, `PreviewPanel`, `DownloadBar`, `AuthForm`, and `AppHeader`. `app/error.tsx` is also a client component. Its button calls `reset`.
+
+- Page `#0a0a0a`, panels `#111111`, borders `#27272a` at 1px. No shadows, glass, or illustrations.
+- Emerald is `--primary` only: Generate, the focus ring, and the word Ready. The button label is near-black. Errors use destructive color plus a sentence.
+- UI font is Geist. Code font is Geist Mono with ligatures off. Do not add Inter, Fira Code, or JetBrains Mono.
+- Scale: 12 meta, 14 UI, 16 helper, 20 page title. Space: 4, 8, 12, 16, 24, 32. Generate is a rectangle in document order.
+- One `h1` per page. Helper text is at least 4.5:1 on `#111111`.
+- Previews use Bangladesh rows from `docs/ui.md`. No lorem, Western names, or Western streets.
+- Copy comes from `src/config/copy.ts`. It includes `Saved to your account. Not executed.` A failed run has no download. History re-download does not call Gemini.
+- Saved schemas are a select above the textarea. Ask for a name after a successful run. `Run again` spends one of the daily 20. `POST /api/generate` does not insert history.
+- Progress is `aria-live="polite"`. Errors are `assertive`. Focus the alert on error and the preview heading on success. Honor `prefers-reduced-motion`.

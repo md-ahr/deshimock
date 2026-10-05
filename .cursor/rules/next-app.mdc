@@ -1,0 +1,15 @@
+---
+description: Next.js 16 App Router constraints for DeshiMock
+globs: app/**/*.ts,app/**/*.tsx
+alwaysApply: false
+---
+
+# Next.js 16
+
+Read one file under `node_modules/next/dist/docs/01-app/` before using an API. Do not use the pages router or `middleware.ts`.
+
+- Server Components by default. `use client` only inside `SchemaForm`, `PreviewPanel`, `DownloadBar`, `AuthForm`, `AppHeader`, and `app/error.tsx`. Pages import `components/*` and do not contain control markup. `app/error.tsx` receives `reset`, not a renamed retry prop.
+- Generation UI uses `loading.tsx` (skeleton) plus a progress state.
+- Route handlers export `POST` and return `Response.json`. `params` is a Promise: `const { id } = await params`.
+- Auth redirects belong in `proxy.ts` at the project root.
+- With `pnpm dev` running, check errors with `nextjs_index` then `nextjs_call`. Do not paste the log.
