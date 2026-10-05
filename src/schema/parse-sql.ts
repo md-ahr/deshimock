@@ -1,0 +1,66 @@
+import type { ColumnIr, SchemaIr } from "./ir";
+
+function splitColumns(body: string): string[] {
+  const columns: string[] = [];
+  let current = "";
+  let depth = 0;
+
+  for (const char of body) {
+    if (char === "(") {
+      depth += 1;
+    } else if (char === ")") {
+      depth -= 1;
+    }
+
+    if (char === "," && depth === 0) {
+      columns.push(current.trim());
+      current = "";
+      continue;
+    }
+
+    current += char;
+  }
+
+  const last = current.trim();
+  if (last.length > 0) {
+    columns.push(last);
+  }
+
+  return columns;
+}
+
+function dataType(raw: string): ColumnIr["dataType"] {
+  const type = raw.toUpperCase();
+  if (type === "INTEGER" || type === "INT") {
+    return "int";
+  }
+  return "text";
+}
+
+function parseColumn(definition: string): ColumnIr {
+  const [name = "", rawType = ""] = definition.trim().split(/\s+/);
+  const upper = definition.toUpperCase();
+  const primaryKey = upper.includes("PRIMARY KEY");
+
+  return {
+    name,
+    dataType: dataType(rawType),
+    nullable: !(upper.includes("NOT NULL") || primaryKey),
+    primaryKey,
+    references: null,
+  };
+}
+
+export function parseSql(source: string): SchemaIr {
+  const tables: SchemaIr["tables"] = [];
+
+  for (const match of source.matchAll(
+    /create\s+table\s+(\w+)\s*\(([\s\S]*?)\)\s*;/gi,
+  )) {
+    const name = match[1] ?? "";
+    const body = match[2] ?? "";
+    tables.push({ name, columns: splitColumns(body).map(parseColumn) });
+  }
+
+  return { tables };
+}

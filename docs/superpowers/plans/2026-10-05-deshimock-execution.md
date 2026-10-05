@@ -838,7 +838,7 @@ git commit -m "feat: bound rows per table to 1 through 100"
 - Consumes: `ColumnIr`, `TableIr`, `SchemaIr` from the file map. Put those types in `src/schema/ir.ts`.
 - Produces: `parseSql(source: string): SchemaIr`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```ts
 import { expect, it } from "vitest";
@@ -865,23 +865,23 @@ it("reads employees columns, nullability, and the primary key", () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm test -- src/schema/parse-sql.test.ts`
 
 Expected: FAIL with `parseSql` not defined.
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 Match each `CREATE TABLE name ( ... )`. Split columns on commas that are not inside parentheses. Map `INTEGER`/`INT` to `int`, `TEXT`/`VARCHAR` to `text`. `nullable` is false when the column contains `NOT NULL` or `PRIMARY KEY`. `primaryKey` is true when the column contains `PRIMARY KEY`. `references` is null in this task.
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pnpm test -- src/schema/parse-sql.test.ts`
 
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/schema/ir.ts src/schema/parse-sql.ts src/schema/parse-sql.test.ts
