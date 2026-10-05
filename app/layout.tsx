@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+
+import { shell } from "@/src/config/shell";
+
 import "./globals.css";
 
 const geistSans = Geist({
@@ -13,7 +16,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "DeshiMock",
+  title: shell.title,
   description:
     "Paste SQL or Prisma and download Bangladesh relational mock data.",
 };
@@ -25,10 +28,14 @@ export default function RootLayout({
 }) {
   return (
     <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} dark h-full antialiased`}
+      lang={shell.lang}
+      className={`${geistSans.variable} ${geistMono.variable} ${shell.htmlClass} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body
+        className={`${geistSans.variable} flex min-h-full flex-col font-normal`}
+      >
+        {children}
+      </body>
     </html>
   );
 }

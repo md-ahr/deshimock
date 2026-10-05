@@ -675,7 +675,7 @@ git commit -m "feat: show a single sentence when a page throws"
 - Consumes: `copy.productName`, `tokens`
 - Produces: `shell` with `title: "DeshiMock"`, `lang: "en"`, `htmlClass: "dark"`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```ts
 import { expect, it } from "vitest";
@@ -686,25 +686,25 @@ it("sets the document contract", () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm test -- src/config/shell.test.ts`
 
 Expected: FAIL with cannot find module `./shell`.
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 `shell` exports that object.
 
 `app/layout.tsx` uses Geist and Geist Mono from `next/font/google` on CSS variables `--font-geist-sans` and `--font-geist-mono`. `html` has `lang={shell.lang}` and `className` including `shell.htmlClass`. Metadata title is `shell.title`. Body uses the sans variable, weight 400. Remove the starter marketing page: `app/page.tsx` returns `null` until Task 25 mounts the workbench. Delete the `prefers-color-scheme` light block from `app/globals.css`. Set `--background`, `--card`, `--border`, `--foreground`, `--muted-foreground`, `--primary`, `--primary-foreground`, and `--input` from `tokens`. `body` background is `var(--background)`, color is `var(--foreground)`, font-family is `var(--font-geist-sans)`.
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pnpm test -- src/config/shell.test.ts`
 
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/config/shell.ts src/config/shell.test.ts app/layout.tsx app/globals.css app/page.tsx
