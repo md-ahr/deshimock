@@ -1710,7 +1710,7 @@ git commit -m "feat: show an empty workbench with Generate disabled"
 - Consumes: `validatePaste`, `validateRows`, `copy`
 - Produces: `workbenchState` `message` is `copy.pasteTooLarge`, `copy.tooManyTables`, or `copy.badRowCount`, and `generateDisabled` is true. Schema text is unchanged by the state function.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```ts
 import { limits } from "../config/limits";
@@ -1729,23 +1729,23 @@ it("reports a ninth table and a bad row count without clearing the schema", () =
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm test -- src/ui/workbench-state.test.ts`
 
 Expected: FAIL because `message` is null.
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 Set `message` from the first failing check: paste bytes, table count, then row count. `SchemaForm` renders `message` on the related field with `role="alert"`. The textarea value stays the user's text.
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pnpm test -- src/ui/workbench-state.test.ts`
 
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/ui/workbench-state.ts src/ui/workbench-state.test.ts components/schema-form.tsx

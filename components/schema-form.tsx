@@ -19,6 +19,11 @@ export function SchemaForm() {
     rows: Number.isFinite(parsedRows) ? parsedRows : Number.NaN,
     phase: "idle",
   });
+  const schemaMessage =
+    state.message === copy.pasteTooLarge || state.message === copy.tooManyTables
+      ? state.message
+      : null;
+  const rowMessage = state.message === copy.badRowCount ? state.message : null;
 
   return (
     <form
@@ -37,11 +42,17 @@ export function SchemaForm() {
           name="schema"
           value={schema}
           spellCheck={false}
+          aria-invalid={schemaMessage !== null}
           className="min-h-80 font-mono text-[13px] leading-normal"
           onChange={(event) => {
             setSchema(event.target.value);
           }}
         />
+        {schemaMessage ? (
+          <p role="alert" className="text-destructive text-sm">
+            {schemaMessage}
+          </p>
+        ) : null}
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="rows" className="font-semibold">
@@ -55,10 +66,16 @@ export function SchemaForm() {
           min={1}
           max={limits.maxRows}
           value={rows}
+          aria-invalid={rowMessage !== null}
           onChange={(event) => {
             setRows(event.target.value);
           }}
         />
+        {rowMessage ? (
+          <p role="alert" className="text-destructive text-sm">
+            {rowMessage}
+          </p>
+        ) : null}
         <p className="text-muted-foreground text-base">{copy.rowHint}</p>
       </div>
       <Button type="submit" disabled={state.generateDisabled} className="w-fit">
