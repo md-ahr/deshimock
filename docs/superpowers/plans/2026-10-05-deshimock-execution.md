@@ -1142,7 +1142,7 @@ git commit -m "feat: copy foreign keys from generated parent rows"
 - Consumes: `SchemaIr`, `RowSet`
 - Produces: `toSqlInserts(ir: SchemaIr, rows: RowSet): string`, `toJsonExport(rows: RowSet): string`, `toCsvByTable(rows: RowSet): Record<string, string>`, `downloadName(table: string, ext: "sql" | "json" | "csv"): string`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```ts
 import { expect, it } from "vitest";
@@ -1161,23 +1161,23 @@ it("quotes a comma and names the file from the table", () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm test -- src/export/format.test.ts`
 
 Expected: FAIL with `toCsvByTable` not defined.
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 SQL strings escape `'` as `''`. CSV wraps a field in double quotes when it contains a comma, quote, or newline, and doubles inner quotes. JSON is `JSON.stringify(rows)`. `downloadName` lowercases the table, replaces non-alphanumerics with `-`, and prefixes `deshimock-`.
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pnpm test -- src/export/format.test.ts`
 
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/export/format.ts src/export/format.test.ts
@@ -1196,7 +1196,7 @@ git commit -m "feat: format SQL, JSON, and quoted CSV from generated rows"
 - Consumes: `limits.runsPerPacificDay`, `copy.quota`
 - Produces: `pacificDay(date: Date): string` as `YYYY-MM-DD` in `America/Los_Angeles`. `runsLeft(successfulToday: number): number`.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```ts
 import { expect, it } from "vitest";
@@ -1213,23 +1213,23 @@ it("rolls the day at Pacific midnight and counts down from 20", () => {
 
 `2026-10-06T07:00:00.000Z` is 2026-10-06 00:00 in Pacific daylight time (UTC-7). Confirm the zone with `Intl.DateTimeFormat` using `timeZone: "America/Los_Angeles"`. If the assertion hour is wrong for that date, fix the expected UTC instant in the test so it still sits on each side of Pacific midnight. Do not hardcode a fixed offset.
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm test -- src/quota/pacific.test.ts`
 
 Expected: FAIL with `pacificDay` not defined.
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 Format the date with `en-CA` and `timeZone: "America/Los_Angeles"`. `runsLeft` is `Math.max(0, limits.runsPerPacificDay - successfulToday)`.
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pnpm test -- src/quota/pacific.test.ts`
 
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/quota/pacific.ts src/quota/pacific.test.ts
@@ -1248,7 +1248,7 @@ git commit -m "feat: count daily runs on the Pacific calendar"
 - Consumes: nothing
 - Produces: `createInflight(): { tryStart(userId: string): boolean; finish(userId: string): void }`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```ts
 import { expect, it } from "vitest";
@@ -1264,23 +1264,23 @@ it("blocks a second start until finish", () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm test -- src/quota/inflight.test.ts`
 
 Expected: FAIL with `createInflight` not defined.
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 Hold a `Set<string>`. `tryStart` returns false when the id is present, otherwise adds it and returns true. `finish` deletes the id.
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pnpm test -- src/quota/inflight.test.ts`
 
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/quota/inflight.ts src/quota/inflight.test.ts
@@ -1299,7 +1299,7 @@ git commit -m "feat: allow one in-flight generation per user"
 - Consumes: `Row`
 - Produces: `acceptModelJson(text: string): { table: string; rows: Row[] }` throws `Error` with message `invalid model json` when the text has a fence, a thought marker, or trailing characters.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```ts
 import { expect, it } from "vitest";
@@ -1320,23 +1320,23 @@ it("parses one JSON value and rejects extra text", () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm test -- src/gemini/accept.test.ts`
 
 Expected: FAIL with `acceptModelJson` not defined.
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 `JSON.parse` the trimmed text. Require `table` to be a string and `rows` to be an array. `JSON.stringify` the parsed value and require it to equal the trimmed input, so extra text and fences fail.
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pnpm test -- src/gemini/accept.test.ts`
 
 Expected: PASS. If key order makes `JSON.stringify` differ from the input, compare with a reviver-free parse and reject when `text.trim()` includes a fence or fails `JSON.parse`, and reject when `text.trim().length` is greater than the slice that parsed. The fence and trailing cases must still throw.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/gemini/accept.ts src/gemini/accept.test.ts
