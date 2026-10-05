@@ -275,7 +275,7 @@ git commit -m "feat: reject secrets stored in public environment names"
 - Consumes: nothing
 - Produces: `limits` object with `maxSchemaBytes: 102_400`, `maxTables: 8`, `defaultRows: 20`, `maxRows: 100`, `runsPerPacificDay: 20`, `geminiAbortMs: 6_000`, `runBudgetMs: 8_000`, `maxOutputTokens: 8192`, `model: "gemini-3-flash-preview"`, `temperature: 0`, `thinkingLevel: "minimal"`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```ts
 import { expect, it } from "vitest";
@@ -298,23 +298,23 @@ it("matches the production caps a user is told about", () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm test -- src/config/limits.test.ts`
 
 Expected: FAIL with cannot find module `./limits`.
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 Export `limits` as a `as const` object with those exact fields. No other model string in this file.
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pnpm test -- src/config/limits.test.ts`
 
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/config/limits.ts src/config/limits.test.ts
