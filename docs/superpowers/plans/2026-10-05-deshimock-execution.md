@@ -1953,7 +1953,7 @@ git commit -m "feat: download SQL, JSON, and per-table CSV"
 - Consumes: `copy.signInTitle`, `copy.signUpTitle`, `copy.emailRequired`, `copy.passwordRequired`
 - Produces: `authFieldError(input: { email: string; password: string }): { email: string | null; password: string | null }`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```ts
 import { expect, it } from "vitest";
@@ -1972,23 +1972,23 @@ it("requires an email and a password", () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm test -- src/ui/auth-state.test.ts`
 
 Expected: FAIL with `authFieldError` not defined.
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 Implement `authFieldError` with `copy.emailRequired` and `copy.passwordRequired`. `AuthForm` is a client component. It renders one card, email, password, the field errors with `role="alert"`, and a submit button. Enter submits the form. The `h1` is `copy.signInTitle` or `copy.signUpTitle`. Login links to `/signup`. Signup links to `/login`. Pages import `AuthForm` only. Submit calls the Supabase browser client (`@supabase/ssr`) `signInWithPassword` or `signUp`. The browser client uses the publishable key from `NEXT_PUBLIC_` names only. Do not log the password. Reuse `card`, `label`, `input`, and `button` from Task 25.
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pnpm test -- src/ui/auth-state.test.ts`
 
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/ui/auth-state.ts src/ui/auth-state.test.ts components/auth-form.tsx app/login/page.tsx app/signup/page.tsx
