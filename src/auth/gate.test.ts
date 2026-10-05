@@ -1,0 +1,25 @@
+import { expect, it } from "vitest";
+import { gateDecision } from "./gate";
+
+it("sends an unsigned user to login and a signed-in user away from it", () => {
+  expect(gateDecision({ pathname: "/", hasSession: false })).toEqual({
+    type: "redirect",
+    pathname: "/login",
+  });
+  expect(gateDecision({ pathname: "/login", hasSession: true })).toEqual({
+    type: "redirect",
+    pathname: "/",
+  });
+  expect(gateDecision({ pathname: "/login", hasSession: false })).toEqual({
+    type: "next",
+  });
+  expect(gateDecision({ pathname: "/signup", hasSession: false })).toEqual({
+    type: "next",
+  });
+  expect(
+    gateDecision({ pathname: "/api/generate", hasSession: false }),
+  ).toEqual({ type: "next" });
+  expect(gateDecision({ pathname: "/history", hasSession: true })).toEqual({
+    type: "next",
+  });
+});

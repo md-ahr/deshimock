@@ -1525,7 +1525,7 @@ git commit -m "feat: call Gemini once per table with a single retry"
 
 Public paths are `/login` and `/signup`. A signed-in user on those paths redirects to `/`. An unsigned user on any other path redirects to `/login`. API paths return `{ type: "next" }` so the route handler can answer `401` JSON. `proxy.ts` calls this function. Read `node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/proxy.md`. Matcher excludes `_next/static`, `_next/image`, and paths with a file extension.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```ts
 import { expect, it } from "vitest";
@@ -1547,23 +1547,23 @@ it("sends an unsigned user to login and a signed-in user away from it", () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm test -- src/auth/gate.test.ts`
 
 Expected: FAIL with `gateDecision` not defined.
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 Implement the decision table above. `proxy.ts` reads the Supabase session with `@supabase/ssr` `createServerClient` using `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` only. Redirect with `NextResponse.redirect`. On `{ type: "next" }`, return `NextResponse.next()` with the cookie updates the SSR client requires.
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pnpm test -- src/auth/gate.test.ts`
 
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/auth/gate.ts src/auth/gate.test.ts proxy.ts
