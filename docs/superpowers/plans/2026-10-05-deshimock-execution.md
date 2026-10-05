@@ -1814,7 +1814,7 @@ git commit -m "feat: announce the in-flight table and block a second generate"
 - Consumes: `orderTables`, `SchemaIr`, `RowSet`
 - Produces: `previewTabs(ir: SchemaIr, rows: RowSet): { table: string; rows: Row[] }[]`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```ts
 import { expect, it } from "vitest";
@@ -1838,23 +1838,23 @@ it("lists employees before payroll_items and keeps the shared id", () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm test -- src/ui/preview.test.ts`
 
 Expected: FAIL with `previewTabs` not defined.
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 Map `orderTables(ir)` to `{ table, rows: rows[table] ?? [] }`. `PreviewPanel` renders one tab per entry. The long name cell truncates visually and keeps the full string in the cell `title`. Add shadcn `tabs` before using them. On `phase === "ready"`, focus the preview heading. Status text includes `copy.ready`.
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pnpm test -- src/ui/preview.test.ts`
 
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/ui/preview.ts src/ui/preview.test.ts components/preview-panel.tsx components/ui/tabs.tsx

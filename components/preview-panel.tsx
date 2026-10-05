@@ -1,12 +1,21 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { copy } from "@/src/config/copy";
+import { previewTabs } from "@/src/ui/preview";
 import { progressLabel } from "@/src/ui/progress";
 import { getSession, subscribeSession } from "@/src/ui/session";
+
+function cellText(value: string | number | boolean | null | undefined): string {
+  if (value === null || value === undefined) {
+    return "";
+  }
+  return String(value);
+}
 
 export function PreviewPanel() {
   const session = useSyncExternalStore(
@@ -14,10 +23,18 @@ export function PreviewPanel() {
     getSession,
     getSession,
   );
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const tabs = session.ir ? previewTabs(session.ir, session.rows) : [];
 
-  return (
-    <Card className="min-h-80 p-6">
-      {session.phase === "running" ? (
+  useEffect(() => {
+    if (session.phase === "ready") {
+      headingRef.current?.focus();
+    }
+  }, [session.phase]);
+
+  if (session.phase === "running") {
+    return (
+      <Card className="min-h-80 p-6">
         <div className="flex flex-col gap-4">
           <p aria-live="polite" className="text-sm">
             {progressLabel(session.step)}
@@ -26,9 +43,75 @@ export function PreviewPanel() {
           <Skeleton className="h-8 w-full motion-reduce:animate-none" />
           <Skeleton className="h-8 w-3/4 motion-reduce:animate-none" />
         </div>
-      ) : (
+      </Card>
+    );
+  }
+
+  if (session.phase !== "ready" || tabs.length === 0) {
+    return (
+      <Card className="min-h-80 p-6">
         <p className="text-sm">{copy.emptyPreview}</p>
-      )}
+      </Card>
+    );
+  }
+
+  return (
+    <Card className="min-h-80 gap-4 p-6">
+      <h2
+        ref={headingRef}
+        tabIndex={-1}
+        className="text-sm font-semibold outline-none"
+      >
+        {copy.ready}
+      </h2>
+      <Tabs defaultValue={tabs[0]?.table}>
+        <TabsList>
+          {tabs.map((tab) => (
+            <TabsTrigger key={tab.table} value={tab.table}>
+              {tab.table}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        {tabs.map((tab) => {
+          const columns = Object.keys(tab.rows[0] ?? {});
+          return (
+            <TabsContent key={tab.table} value={tab.table}>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead>
+                    <tr>
+                      {columns.map((column) => (
+                        <th key={column} className="px-2 py-2 font-semibold">
+                          {column}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {tab.rows.map((row, index) => (
+                      <tr key={index}>
+                        {columns.map((column) => {
+                          const text = cellText(row[column]);
+                          return (
+                            <td key={column} className="px-2 py-2">
+                              <span
+                                title={text}
+                                className="block max-w-48 truncate"
+                              >
+                                {text}
+                              </span>
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </TabsContent>
+          );
+        })}
+      </Tabs>
     </Card>
   );
 }
