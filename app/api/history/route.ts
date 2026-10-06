@@ -1,4 +1,7 @@
+import { revalidatePath, revalidateTag } from "next/cache";
+
 import { copy } from "@/src/config/copy";
+import { historyWriteTargets } from "@/src/ui/cache-tags";
 import { listHistory, saveHistory } from "@/src/ui/history";
 
 export async function GET() {
@@ -56,10 +59,21 @@ export async function POST(request: Request) {
     csv: input.csv,
   });
   if (!result.ok) {
-    return Response.json(
-      { message: result.status === 401 ? "Sign in" : copy.runFailure },
-      { status: result.status },
-    );
+    const message =
+      result.status === 401
+        ? "Sign in"
+        : result.status === 502 &&
+            (process.env.SUPABASE_SERVICE_ROLE_KEY ?? "").trim() === ""
+          ? copy.configFailure
+          : copy.saveFailure;
+    return Response.json({ message }, { status: result.status });
+  }
+  const targets = historyWriteTargets(result.userId);
+  for (const tag of targets.tags) {
+    revalidateTag(tag, { expire: 0 });
+  }
+  for (const path of targets.paths) {
+    revalidatePath(path);
   }
   return Response.json({ id: result.id });
 }

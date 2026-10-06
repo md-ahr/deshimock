@@ -16,6 +16,9 @@ it("sorts newest first and does not call Gemini on reopen", () => {
   expect(detail).not.toContain("generateTable");
   expect(list).not.toContain("gemini");
   expect(list).not.toContain("generateTable");
+  const history = readFileSync("src/ui/history.ts", "utf8");
+  expect(history).toContain("matchingSavedRun");
+  expect(history).toContain("findSavedRun");
 });
 
 it("caches history by user id and keeps time outside the cache", () => {
@@ -32,4 +35,16 @@ it("caches history by user id and keeps time outside the cache", () => {
   expect(
     cacheBlock.slice(0, cacheBlock.indexOf("export async function")),
   ).not.toContain("purgeExpiredHistory");
+});
+
+it("expires history caches from the history route handlers", () => {
+  const list = readFileSync("app/api/history/route.ts", "utf8");
+  const detail = readFileSync("app/api/history/[id]/route.ts", "utf8");
+  expect(list).toContain("revalidateTag");
+  expect(list).toContain("expire: 0");
+  expect(list).toContain("historyWriteTargets");
+  expect(detail).toContain("revalidateTag");
+  expect(detail).toContain("historyWriteTargets");
+  expect(list).not.toContain("updateTag");
+  expect(detail).not.toContain("updateTag");
 });

@@ -10,6 +10,7 @@ import {
   keptHistory,
 } from "./history-retention";
 import { profileRowFromAuth } from "./profile-row";
+import { matchingSavedRun, matchingSavedSchema } from "./schema-match";
 
 export function historyBanner(): string {
   return copy.savedRun;
@@ -125,7 +126,9 @@ async function ensureProfileRow(
 
 export async function saveHistory(
   input: SaveHistoryInput,
-): Promise<{ ok: true; id: string } | { ok: false; status: 401 | 502 }> {
+): Promise<
+  { ok: true; id: string; userId: string } | { ok: false; status: 401 | 502 }
+> {
   const supabase = await supabaseServer();
   if (!supabase) {
     return { ok: false, status: 401 };
@@ -190,7 +193,7 @@ export async function saveHistory(
     if (historyUpdateError) {
       return { ok: false, status: 502 };
     }
-    return { ok: true, id: runMatch.id };
+    return { ok: true, id: runMatch.id, userId };
   }
 
   const schemaMatch = matchingSavedSchema(mapped, input.source, now);
@@ -238,7 +241,7 @@ export async function saveHistory(
     return { ok: false, status: 502 };
   }
 
-  return { ok: true, id: (history as { id: string }).id };
+  return { ok: true, id: (history as { id: string }).id, userId };
 }
 
 export async function purgeExpiredHistory(
@@ -275,7 +278,9 @@ export async function purgeExpiredHistory(
 
 export async function deleteHistory(
   id: string,
-): Promise<{ ok: true } | { ok: false; status: 401 | 404 | 502 }> {
+): Promise<
+  { ok: true; userId: string } | { ok: false; status: 401 | 404 | 502 }
+> {
   const supabase = await supabaseServer();
   if (!supabase) {
     return { ok: false, status: 401 };
@@ -339,7 +344,7 @@ export async function deleteHistory(
     return { ok: false, status: 502 };
   }
 
-  return { ok: true };
+  return { ok: true, userId };
 }
 
 async function signedInUserId(): Promise<string | null> {
