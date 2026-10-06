@@ -20,7 +20,13 @@ function cellText(value: string | number | boolean | null | undefined): string {
   return String(value);
 }
 
-export function PreviewPanel(props: { ir?: SchemaIr; rows?: RowSet } = {}) {
+export function PreviewPanel(
+  props: {
+    ir?: SchemaIr;
+    rows?: RowSet;
+    exports?: { sql: string; json: string; csv: Record<string, string> };
+  } = {},
+) {
   const session = useSyncExternalStore(
     subscribeSession,
     getSession,
@@ -30,6 +36,7 @@ export function PreviewPanel(props: { ir?: SchemaIr; rows?: RowSet } = {}) {
   const ir = saved ? props.ir : session.ir;
   const rows = saved ? props.rows : session.rows;
   const phase = saved ? "ready" : session.phase;
+  const exports = saved ? props.exports : session.exports;
   const headingRef = useRef<HTMLHeadingElement>(null);
   const tabs = ir ? previewTabs(ir, rows ?? {}) : [];
 
@@ -64,13 +71,23 @@ export function PreviewPanel(props: { ir?: SchemaIr; rows?: RowSet } = {}) {
 
   return (
     <Card className="min-h-80 gap-4 p-6">
-      <h2
-        ref={headingRef}
-        tabIndex={-1}
-        className="text-sm font-semibold outline-none"
-      >
-        {copy.ready}
-      </h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2
+          ref={headingRef}
+          tabIndex={-1}
+          className="text-sm font-semibold outline-none"
+        >
+          {copy.ready}
+        </h2>
+        {exports ? (
+          <DownloadBar
+            tables={tabs.map((tab) => tab.table)}
+            sql={exports.sql}
+            json={exports.json}
+            csv={toCsvByTable(rows ?? {})}
+          />
+        ) : null}
+      </div>
       <Tabs defaultValue={tabs[0]?.table}>
         <TabsList>
           {tabs.map((tab) => (
@@ -119,14 +136,6 @@ export function PreviewPanel(props: { ir?: SchemaIr; rows?: RowSet } = {}) {
           );
         })}
       </Tabs>
-      {!saved && session.exports ? (
-        <DownloadBar
-          tables={tabs.map((tab) => tab.table)}
-          sql={session.exports.sql}
-          json={session.exports.json}
-          csv={toCsvByTable(rows ?? {})}
-        />
-      ) : null}
     </Card>
   );
 }

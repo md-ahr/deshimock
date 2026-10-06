@@ -20,3 +20,20 @@ export function downloadPlan(tables: string[]): {
     csv: { kind: "file", name: downloadName(first, "csv") },
   };
 }
+
+export function downloadControls(tables: string[]): {
+  format: "sql" | "json" | "csv";
+  name: string;
+  label: "SQL" | "JSON" | "CSV" | "ZIP";
+}[] {
+  const plan = downloadPlan(tables);
+  return [
+    { format: "sql", name: plan.sql, label: "SQL" },
+    { format: "json", name: plan.json, label: "JSON" },
+    {
+      format: "csv",
+      name: plan.csv.name,
+      label: plan.csv.kind === "zip" ? "ZIP" : "CSV",
+    },
+  ];
+}

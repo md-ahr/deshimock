@@ -1,5 +1,11 @@
 "use client";
 
+import {
+  FileArchiveIcon,
+  FileCodeIcon,
+  FileJsonIcon,
+  FileSpreadsheetIcon,
+} from "lucide-react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -8,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { copy } from "@/src/config/copy";
 import { downloadName } from "@/src/export/format";
 import { zipCsvs } from "@/src/export/zip";
-import { downloadPlan } from "@/src/ui/downloads";
+import { downloadControls } from "@/src/ui/downloads";
 import { defaultSchemaName } from "@/src/ui/saved-schemas";
 import { updateSession } from "@/src/ui/session";
 
@@ -27,18 +33,39 @@ function saveFile(name: string, data: BlobPart, type: string) {
   URL.revokeObjectURL(url);
 }
 
+function DownloadIcon(props: { format: "sql" | "json" | "csv"; zip: boolean }) {
+  if (props.format === "sql") {
+    return <FileCodeIcon data-icon="inline-start" />;
+  }
+  if (props.format === "json") {
+    return <FileJsonIcon data-icon="inline-start" />;
+  }
+  if (props.zip) {
+    return <FileArchiveIcon data-icon="inline-start" />;
+  }
+  return <FileSpreadsheetIcon data-icon="inline-start" />;
+}
+
 export function DownloadBar(props: {
   tables: string[];
   sql: string;
   json: string;
   csv: Record<string, string>;
 }) {
-  const plan = downloadPlan(props.tables);
+  const controls = downloadControls(props.tables);
 
-  function downloadCsv() {
-    if (plan.csv.kind === "file") {
+  function download(format: "sql" | "json" | "csv", name: string) {
+    if (format === "sql") {
+      saveFile(name, props.sql, "application/sql");
+      return;
+    }
+    if (format === "json") {
+      saveFile(name, props.json, "application/json");
+      return;
+    }
+    if (props.tables.length <= 1) {
       const table = props.tables[0] ?? "";
-      saveFile(plan.csv.name, props.csv[table] ?? "", "text/csv;charset=utf-8");
+      saveFile(name, props.csv[table] ?? "", "text/csv;charset=utf-8");
       return;
     }
 
@@ -46,36 +73,27 @@ export function DownloadBar(props: {
     for (const table of props.tables) {
       files[downloadName(table, "csv")] = props.csv[table] ?? "";
     }
-    saveFile(
-      plan.csv.name,
-      bytesToArrayBuffer(zipCsvs(files)),
-      "application/zip",
-    );
+    saveFile(name, bytesToArrayBuffer(zipCsvs(files)), "application/zip");
   }
 
   return (
-    <div className="flex flex-wrap gap-2">
-      <Button
-        type="button"
-        variant="outline"
-        onClick={() => {
-          saveFile(plan.sql, props.sql, "application/sql");
-        }}
-      >
-        {plan.sql}
-      </Button>
-      <Button
-        type="button"
-        variant="outline"
-        onClick={() => {
-          saveFile(plan.json, props.json, "application/json");
-        }}
-      >
-        {plan.json}
-      </Button>
-      <Button type="button" variant="outline" onClick={downloadCsv}>
-        {plan.csv.name}
-      </Button>
+    <div className="flex flex-wrap justify-end gap-2">
+      {controls.map((control) => (
+        <Button
+          key={control.format}
+          type="button"
+          variant="outline"
+          size="sm"
+          title={control.name}
+          aria-label={control.name}
+          onClick={() => {
+            download(control.format, control.name);
+          }}
+        >
+          <DownloadIcon format={control.format} zip={control.label === "ZIP"} />
+          {control.label}
+        </Button>
+      ))}
     </div>
   );
 }

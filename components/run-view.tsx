@@ -6,7 +6,7 @@ import { AppHeader } from "@/components/app-header";
 import { HistoryDeleteButton } from "@/components/history-delete-button";
 import { PageToast } from "@/components/page-toast";
 import { QuotaStatus } from "@/components/quota-status";
-import { DownloadBar, RunAgain } from "@/components/download-bar";
+import { RunAgain } from "@/components/download-bar";
 import { PreviewPanel } from "@/components/preview-panel";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -85,12 +85,14 @@ async function HistoryRunBody({ params }: { params: Promise<{ id: string }> }) {
         rowsPerTable={result.run.rowsPerTable}
         tables={namedTables.length > 0 ? namedTables : tables}
       />
-      <PreviewPanel ir={irFromRows(result.run.rows)} rows={result.run.rows} />
-      <DownloadBar
-        tables={tables}
-        sql={result.run.sql}
-        json={result.run.json}
-        csv={toCsvByTable(result.run.rows)}
+      <PreviewPanel
+        ir={irFromRows(result.run.rows)}
+        rows={result.run.rows}
+        exports={{
+          sql: result.run.sql,
+          json: result.run.json,
+          csv: toCsvByTable(result.run.rows),
+        }}
       />
     </>
   );
