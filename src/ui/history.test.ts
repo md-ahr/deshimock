@@ -48,3 +48,13 @@ it("expires history caches from the history route handlers", () => {
   expect(list).not.toContain("updateTag");
   expect(detail).not.toContain("updateTag");
 });
+
+it("pushes history params and list reads behind Suspense", () => {
+  const page = readFileSync("app/history/[id]/page.tsx", "utf8");
+  const table = readFileSync("components/history-table.tsx", "utf8");
+  const run = readFileSync("components/run-view.tsx", "utf8");
+  expect(page).not.toContain("await params");
+  expect(page).toContain("<RunView");
+  expect(table).toContain("Suspense");
+  expect(run).toContain("Suspense");
+});
