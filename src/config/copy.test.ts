@@ -72,6 +72,42 @@ it("uses the workbench sentences", () => {
   expect(copy.notFoundTitle).toBe("Page not found");
   expect(copy.notFoundHelp).toBe("That URL is not a DeshiMock page.");
   expect(copy.backToHome).toBe("Back to home");
+  expect(copy.marketingTitle).toBe("Bangladesh mock data from SQL or Prisma.");
+  expect(copy.marketingHelp).toBe(
+    "Paste a schema. Get names, phones, districts, and related rows.",
+  );
+  expect(copy.marketingStep1).toBe("Paste SQL or Prisma.");
+  expect(copy.marketingStep2).toBe("Generate Bangladesh rows.");
+  expect(copy.marketingStep3).toBe("Download .sql, .json, and .csv.");
+  expect(copy.marketingHow).toBe("How it works");
+  expect(copy.marketingSchema).toBe("Paste a schema");
+  expect(copy.marketingSchemaHelp).toBe("SQL CREATE TABLE or a Prisma model.");
+  expect(copy.marketingSql).toBe("SQL");
+  expect(copy.marketingPrisma).toBe("Prisma");
+  expect(copy.marketingSample).toBe("Sample employees");
+  expect(copy.marketingRelated).toBe("Sample payroll_items");
+  expect(copy.marketingRelatedHelp).toBe(
+    "employee_id matches an employees.id from the same run.",
+  );
+  expect(copy.marketingDownloads).toBe("Downloads");
+  expect(copy.marketingLimits).toBe("Limits");
+  expect(copy.marketingQuota).toBe("20 runs per Pacific day.");
+  expect(copy.marketingTrust).toBe("We parse it. We do not run it.");
+  expect(copy.openWorkbench).toBe("Open workbench");
+  expect(copy.marketingFooterBlurb).toBe(
+    "Generate Bangladesh mock data from SQL or Prisma.",
+  );
+  expect(copy.marketingFooterProduct).toBe("Product");
+  expect(copy.marketingFooterAccount).toBe("Account");
+  expect(copy.marketingFooterSocial).toBe("Social");
+  expect(copy.facebook).toBe("Facebook");
+  expect(copy.linkedin).toBe("LinkedIn");
+  expect(copy.twitter).toBe("Twitter");
+  expect(copy.marketingCopyright).toBe("© 2026 DeshiMock");
+  expect(copy.marketingWhy).toBe("Why DeshiMock");
+  expect(copy.marketingPointParseTitle).toBe("Parse. Do not run.");
+  expect(copy.copySchema).toBe("Copy schema");
+  expect(copy.copied).toBe("Copied.");
   expect(copy.pageFailure).toBe("Something went wrong.");
   expect(copy.pageFailureHelp).toBe("This page could not be shown. Try again.");
   expect(copy.historyLoadFailureHelp).toBe(

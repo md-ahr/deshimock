@@ -3,12 +3,21 @@ import { gateDecision } from "./gate";
 
 it("sends an unsigned user to login and a signed-in user away from it", () => {
   expect(gateDecision({ pathname: "/", hasSession: false })).toEqual({
+    type: "next",
+  });
+  expect(gateDecision({ pathname: "/", hasSession: true })).toEqual({
+    type: "next",
+  });
+  expect(gateDecision({ pathname: "/generate", hasSession: false })).toEqual({
     type: "redirect",
     pathname: "/login",
   });
+  expect(gateDecision({ pathname: "/generate", hasSession: true })).toEqual({
+    type: "next",
+  });
   expect(gateDecision({ pathname: "/login", hasSession: true })).toEqual({
     type: "redirect",
-    pathname: "/",
+    pathname: "/generate",
   });
   expect(gateDecision({ pathname: "/login", hasSession: false })).toEqual({
     type: "next",
@@ -27,7 +36,7 @@ it("sends an unsigned user to login and a signed-in user away from it", () => {
   ).toEqual({ type: "next" });
   expect(
     gateDecision({ pathname: "/forgot-password", hasSession: true }),
-  ).toEqual({ type: "redirect", pathname: "/" });
+  ).toEqual({ type: "redirect", pathname: "/generate" });
   expect(
     gateDecision({ pathname: "/auth/confirm", hasSession: false }),
   ).toEqual({ type: "next" });

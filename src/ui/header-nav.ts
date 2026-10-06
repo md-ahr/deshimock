@@ -1,4 +1,5 @@
 import { copy } from "../config/copy";
+import { routes } from "../config/routes";
 
 export type HeaderNavItem = {
   href: string;
@@ -7,11 +8,16 @@ export type HeaderNavItem = {
 };
 
 export function headerNavItems(pathname: string): HeaderNavItem[] {
-  const onHistory = pathname === "/history" || pathname.startsWith("/history/");
+  const onHistory =
+    pathname === routes.history || pathname.startsWith(`${routes.history}/`);
   return [
-    { href: "/", label: copy.navGenerate, active: pathname === "/" },
     {
-      href: "/history",
+      href: routes.workbench,
+      label: copy.navGenerate,
+      active: pathname === routes.workbench,
+    },
+    {
+      href: routes.history,
       label: copy.historyTitle,
       active: onHistory,
     },

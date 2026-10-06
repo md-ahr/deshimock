@@ -42,6 +42,7 @@ it("keeps pages and the root layout free of cookies()", () => {
   const blocked = [
     "app/layout.tsx",
     "app/page.tsx",
+    "app/generate/page.tsx",
     "app/login/page.tsx",
     "app/signup/page.tsx",
     "app/forgot-password/page.tsx",

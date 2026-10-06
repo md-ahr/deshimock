@@ -6,6 +6,7 @@ import { routes } from "../config/routes";
 import {
   marketingCtas,
   marketingFooter,
+  marketingLimits,
   marketingPoints,
   marketingSample,
   marketingStats,
@@ -57,8 +58,21 @@ it("uses Bangladesh fixture rows and account CTAs", () => {
     account: [{ href: routes.forgotPassword, label: copy.forgotPassword }],
     social: [
       {
-        href: "https://github.com/md-ahr/deshimock",
-        label: copy.github,
+        href: "https://www.facebook.com/deshimock",
+        label: copy.facebook,
+        icon: "facebook",
+        external: true,
+      },
+      {
+        href: "https://www.linkedin.com/company/deshimock",
+        label: copy.linkedin,
+        icon: "linkedin",
+        external: true,
+      },
+      {
+        href: "https://twitter.com/deshimock",
+        label: copy.twitter,
+        icon: "twitter",
         external: true,
       },
     ],
@@ -72,6 +86,11 @@ it("uses Bangladesh fixture rows and account CTAs", () => {
     { href: routes.profile, label: copy.profileTitle },
     { href: routes.settings, label: copy.settingsTitle },
   ]);
+  expect(marketingLimits()).toEqual({
+    trust: copy.marketingTrust,
+    reset: copy.quotaReset,
+    specs: [copy.rowHint, copy.tableHint, copy.oneRun, copy.marketingQuota],
+  });
   expect(marketingPoints()).toHaveLength(4);
   expect(marketingPoints()[0]?.title).toBe(copy.marketingPointLocaleTitle);
   expect(marketingStats().map((item) => item.value)).toEqual([
@@ -101,7 +120,21 @@ it("keeps session reads off the page and mounts marketing on /", () => {
   expect(marketingPage).toContain("hasSignedInSession");
   expect(marketingPage).toContain("Suspense");
   expect(marketingPage).not.toContain("use client");
-  // expect(marketingPage).not.toContain("next/image");
+  expect(marketingPage).toContain("MarketingLimits");
+  expect(marketingPage).not.toContain("lg:grid-cols-5");
+  expect(marketingPage).toContain("MarketingScreenshot");
+  expect(marketingPage).not.toContain('from "next/image"');
+  const screenshot = readFileSync(
+    "components/marketing-screenshot.tsx",
+    "utf8",
+  );
+  expect(screenshot).toContain("hue-rotate-180");
+  expect(screenshot).toContain("dark:invert-0");
+  expect(screenshot).not.toContain("lightSrc");
+  expect(screenshot).not.toContain("lightFallback");
+  expect(marketingPage).toContain("marketing-product-dark.jpg");
+  expect(marketingPage).toContain("marketing-locale-dark.jpg");
+  expect(marketingPage).toContain("marketing-flow.jpg");
   expect(marketingPage).not.toContain("ThemeShot");
   // expect(marketingPage).not.toContain("marketing-product-dark");
   // expect(marketingPage).not.toContain("marketing-locale-dark");
@@ -115,13 +148,15 @@ it("keeps session reads off the page and mounts marketing on /", () => {
   const how = marketingPage.indexOf("marketingHow");
   const downloads = marketingPage.indexOf("marketingDownloads");
   // const why = marketingPage.indexOf("marketingWhy");
-  const limits = marketingPage.indexOf("marketingLimits");
+  const limitsSection = marketingPage.indexOf("<MarketingLimits");
+  const demoSection = marketingPage.indexOf("{/* Demo */}");
   expect(heroDemo).toBeGreaterThan(-1);
   // expect(heroDemo).toBeLessThan(how);
   expect(how).toBeLessThan(downloads);
   // expect(downloads).toBeLessThan(why);
-  // expect(why).toBeLessThan(limits);
-  expect(downloads).toBeLessThan(limits);
+  // expect(why).toBeLessThan(limitsSection);
+  expect(downloads).toBeLessThan(limitsSection);
+  expect(limitsSection).toBeLessThan(demoSection);
   expect(demo).toContain("use client");
   expect(demo).toContain("copySchema");
   expect(demo).toContain("marketingSql");
@@ -132,6 +167,11 @@ it("keeps session reads off the page and mounts marketing on /", () => {
   expect(header).toContain("marketingCtas");
   expect(header).toContain("Button");
   expect(marketingPage).toContain("MarketingFooter");
+  const footer = readFileSync("components/marketing-footer.tsx", "utf8");
+  expect(footer).toContain("facebook");
+  expect(footer).toContain("linkedin");
+  expect(footer).toContain("twitter");
+  expect(footer).not.toContain("github");
   expect(auth).toContain("routes.workbench");
   expect(history).toContain("routes.workbench");
 });

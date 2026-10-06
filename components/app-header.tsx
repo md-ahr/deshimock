@@ -8,11 +8,12 @@ import { BrandMark } from "@/components/brand-mark";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { UserMenu } from "@/components/user-menu";
 import { headerNavItems } from "@/src/ui/header-nav";
+import { routes } from "@/src/config/routes";
 import { cn } from "cn";
 
 export function AppHeader() {
   return (
-    <Suspense fallback={<AppHeaderChrome pathname="/" />}>
+    <Suspense fallback={<AppHeaderChrome pathname={routes.workbench} />}>
       <AppHeaderWithPath />
     </Suspense>
   );

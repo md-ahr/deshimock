@@ -121,6 +121,14 @@
   * {
     @apply border-border outline-ring/50;
   }
+  .marketing-rail {
+    background-image: linear-gradient(
+      to right,
+      color-mix(in oklab, var(--border) 70%, transparent) 1px,
+      transparent 1px
+    );
+    background-size: 80px 100%;
+  }
   body {
     background: var(--background);
     color: var(--foreground);

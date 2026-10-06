@@ -1,16 +1,20 @@
-const PUBLIC_PATHS = new Set(["/login", "/signup", "/forgot-password"]);
+import { routes } from "../config/routes";
+
+const PUBLIC_PATHS = new Set([
+  routes.login,
+  routes.signup,
+  routes.forgotPassword,
+]);
 
 const PROTECTED_PREFIXES = [
-  "/history",
-  "/profile",
-  "/settings",
-  "/reset-password",
+  routes.workbench,
+  routes.history,
+  routes.profile,
+  routes.settings,
+  routes.resetPassword,
 ];
 
 function isProtected(pathname: string): boolean {
-  if (pathname === "/") {
-    return true;
-  }
   return PROTECTED_PREFIXES.some(
     (route) => pathname === route || pathname.startsWith(`${route}/`),
   );
@@ -19,7 +23,7 @@ function isProtected(pathname: string): boolean {
 export function gateDecision(input: {
   pathname: string;
   hasSession: boolean;
-}): { type: "next" } | { type: "redirect"; pathname: "/login" | "/" } {
+}): { type: "next" } | { type: "redirect"; pathname: "/login" | "/generate" } {
   if (input.pathname === "/api" || input.pathname.startsWith("/api/")) {
     return { type: "next" };
   }
@@ -30,13 +34,13 @@ export function gateDecision(input: {
 
   if (PUBLIC_PATHS.has(input.pathname)) {
     if (input.hasSession) {
-      return { type: "redirect", pathname: "/" };
+      return { type: "redirect", pathname: routes.workbench };
     }
     return { type: "next" };
   }
 
   if (!input.hasSession && isProtected(input.pathname)) {
-    return { type: "redirect", pathname: "/login" };
+    return { type: "redirect", pathname: routes.login };
   }
 
   return { type: "next" };

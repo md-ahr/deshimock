@@ -8,7 +8,7 @@ alwaysApply: false
 
 Read one file under `node_modules/next/dist/docs/01-app/` before using an API. Do not use the pages router or `middleware.ts`.
 
-- Server Components by default. `use client` only inside `SchemaForm`, `PreviewPanel`, `DownloadBar`, `AuthForm`, `AppHeader`, and `app/error.tsx`. Pages import `components/*` and do not contain control markup. `app/error.tsx` receives `reset`, not a renamed retry prop.
+- Server Components by default. `use client` only inside `SchemaForm`, `PreviewPanel`, `DownloadBar`, `AuthForm`, `AppHeader`, `MarketingDemo`, and `app/error.tsx`. Pages import `components/*` and do not contain control markup. `app/error.tsx` receives `reset`, not a renamed retry prop. `/` is public marketing. `/generate` is the signed-in workbench.
 - Generation UI uses `loading.tsx` (skeleton) plus a progress state.
 - Route handlers export `POST` and return `Response.json`. `params` is a Promise: `const { id } = await params`.
 - Auth redirects belong in `proxy.ts` at the project root.

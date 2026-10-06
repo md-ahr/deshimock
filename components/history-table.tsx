@@ -18,6 +18,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { copy } from "@/src/config/copy";
+import { routes } from "@/src/config/routes";
 import { historyListView, listHistory } from "@/src/ui/history";
 
 function HistoryTableFallback() {
@@ -45,7 +46,7 @@ async function HistoryRows() {
           <Button
             variant="default"
             nativeButton={false}
-            render={<Link href="/" />}
+            render={<Link href={routes.workbench} />}
           >
             {copy.navGenerate}
           </Button>

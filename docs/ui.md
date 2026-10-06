@@ -4,7 +4,7 @@ Workbench for FR-01 through FR-06. Paste SQL or Prisma, preview Bangladesh rows,
 
 Jobs: seed a BD demo database, get INSERT/JSON/CSV from Prisma tonight, paste production-shaped SQL without running it, and export fixtures that survive long names, null notes, and matching foreign keys. Primary goal is activation (first Generate + download), then repeat History use. Not a community product.
 
-Dark only. English chrome (`lang="en"`). Data locale is Bangladesh. Marketing on `/` includes schema examples and sample tables. No column mapper, team admin, SSO, or billing. Hero proof includes high-fidelity product screenshots (`marketing-product-dark.jpg`) alongside the interactive demo.
+Dark only. English chrome (`lang="en"`). Data locale is Bangladesh. Marketing on `/` includes schema examples and sample tables. No column mapper, team admin, SSO, or billing. Hero proof includes high-fidelity product screenshots (`marketing-product-dark.jpg`, `marketing-locale-dark.jpg`, `marketing-flow.jpg`). `MarketingScreenshot` uses the same dark JPG in both themes; light mode applies an invert + hue-rotate filter so the composition matches dark mode.
 
 ## Routes
 
@@ -101,7 +101,9 @@ Do not restyle `components/ui`. Do not hand-write a primitive. Do not add a seco
 | `components/brand-mark.tsx` | Header and public shell | none |
 | `components/marketing-header.tsx` | `/` | button, `BrandMark`, `ThemeToggle`, `UserMenu` |
 | `components/marketing-footer.tsx` | `/` | `BrandMark` |
-| `components/marketing-page.tsx` | `/` | button, `MarketingHeader`, `MarketingDemo`, `MarketingFooter` |
+| `components/marketing-page.tsx` | `/` | button, `MarketingHeader`, `MarketingDemo`, `MarketingFooter`, `MarketingScreenshot` |
+| `components/marketing-screenshot.tsx` | `/` | none |
+| `components/marketing-limits.tsx` | `/` | none |
 | `components/marketing-demo.tsx` | `/` | button, table, tabs |
 | `components/app-header.tsx` | Every signed-in page | button |
 | `components/auth-form.tsx` | `/login`, `/signup` | card, label, input, button, `IconInput`, `PasswordInput` |
@@ -192,7 +194,7 @@ Nulls only on nullable columns. Primary keys and `NOT NULL` stay filled.
 - Marketing trust: `We parse it. We do not run it.`
 - Open workbench: `Open workbench`
 - Footer blurb: `Generate Bangladesh mock data from SQL or Prisma.`
-- Footer groups: `Product`, `Account`, `Social`. Social is GitHub. Copyright `© 2026 DeshiMock`.
+- Footer groups: `Product`, `Account`, `Social`. Social is Facebook, LinkedIn, and Twitter, each with its icon. Copyright `© 2026 DeshiMock`.
 - Why: `Why DeshiMock`. Points: Bangladesh-first rows, parse not run, real foreign keys, SQL JSON CSV.
 - Demo: `Try a schema`. Control `Copy schema`. Success `Copied.`
 - Limits, shown before the user hits them: `Default 20 rows, maximum 100.` `Maximum 8 tables.` `One run at a time.`

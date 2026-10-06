@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { createSupabaseBrowserClient } from "@/src/auth/browser";
 import { recoveryRedirect } from "@/src/auth/recovery";
 import { copy } from "@/src/config/copy";
+import { routes } from "@/src/config/routes";
 import {
   authFieldError,
   resetCooldownSeconds,
@@ -191,7 +192,7 @@ function AuthFormFields({
       }
 
       notifyAction("success", copy.settingsPasswordSaved);
-      router.push("/");
+      router.push(routes.workbench);
       router.refresh();
       return;
     }
@@ -229,7 +230,7 @@ function AuthFormFields({
       "success",
       mode === "sign-up" ? copy.signedUpSuccess : copy.signedInSuccess,
     );
-    router.push("/");
+    router.push(routes.workbench);
     router.refresh();
   }
 
