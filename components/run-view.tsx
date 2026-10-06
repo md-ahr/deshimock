@@ -3,13 +3,13 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeftIcon } from "lucide-react";
 
-import { AppHeader } from "@/components/app-header";
 import { HistoryDeleteButton } from "@/components/history-delete-button";
 import { QuotaStatus } from "@/components/quota-status";
 import { RunAgain } from "@/components/download-bar";
 import { PreviewTableSkeleton } from "@/components/loading-skeleton";
 import { PreviewPanel } from "@/components/preview-panel";
 import { Button } from "@/components/ui/button";
+import { WorkbenchFrame } from "@/components/workbench-frame";
 import { copy } from "@/src/config/copy";
 import { toCsvByTable } from "@/src/export/format";
 import { historyBackLink } from "@/src/ui/history-back";
@@ -96,8 +96,7 @@ async function HistoryRunBody({ params }: { params: Promise<{ id: string }> }) {
 
 export function RunView({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <main className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-8">
-      <AppHeader />
+    <WorkbenchFrame>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <HistoryHeading />
         <QuotaStatus />
@@ -105,6 +104,6 @@ export function RunView({ params }: { params: Promise<{ id: string }> }) {
       <Suspense fallback={<PreviewTableSkeleton />}>
         <HistoryRunBody params={params} />
       </Suspense>
-    </main>
+    </WorkbenchFrame>
   );
 }

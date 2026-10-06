@@ -1,4 +1,4 @@
-import { AppHeader } from "@/components/app-header";
+import { WorkbenchFrame } from "@/components/workbench-frame";
 import {
   HistoryListSkeleton,
   PreviewTableSkeleton,
@@ -21,8 +21,7 @@ function Pulse({ className }: { className?: string }) {
 
 export function HistoryPageSkeleton() {
   return (
-    <main className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-8">
-      <AppHeader />
+    <WorkbenchFrame>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-2">
           <h1 className="text-xl font-semibold">{copy.historyTitle}</h1>
@@ -33,14 +32,13 @@ export function HistoryPageSkeleton() {
         <QuotaStatus />
       </div>
       <HistoryListSkeleton />
-    </main>
+    </WorkbenchFrame>
   );
 }
 
 export function HistoryRunPageSkeleton() {
   return (
-    <main className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-8">
-      <AppHeader />
+    <WorkbenchFrame>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex min-w-0 items-center gap-3">
           <Pulse className="h-8 w-24" />
@@ -50,14 +48,13 @@ export function HistoryRunPageSkeleton() {
       </div>
       <Pulse className="h-5 w-56" />
       <PreviewTableSkeleton />
-    </main>
+    </WorkbenchFrame>
   );
 }
 
 export function ProfilePageSkeleton() {
   return (
-    <main className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-8">
-      <AppHeader />
+    <WorkbenchFrame>
       <section className="flex w-full max-w-2xl flex-col gap-6">
         <div className="flex flex-col gap-2">
           <h1 className="text-xl font-semibold">{copy.profileTitle}</h1>
@@ -67,14 +64,13 @@ export function ProfilePageSkeleton() {
         </div>
         <ProfileCardSkeleton />
       </section>
-    </main>
+    </WorkbenchFrame>
   );
 }
 
 export function SettingsPageSkeleton() {
   return (
-    <main className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-8">
-      <AppHeader />
+    <WorkbenchFrame>
       <div className="flex max-w-4xl flex-col gap-8">
         <div className="flex flex-col gap-2">
           <h1 className="text-xl font-semibold">{copy.settingsTitle}</h1>
@@ -84,6 +80,6 @@ export function SettingsPageSkeleton() {
         </div>
         <SettingsFormSkeleton />
       </div>
-    </main>
+    </WorkbenchFrame>
   );
 }

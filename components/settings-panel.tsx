@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 
-import { AppHeader } from "@/components/app-header";
+import { WorkbenchFrame } from "@/components/workbench-frame";
 import { PageToast } from "@/components/page-toast";
 import { SettingsFormSkeleton } from "@/components/loading-skeleton";
 import { SettingsForm } from "@/components/settings-form";
@@ -21,8 +21,7 @@ async function SettingsBody() {
 
 export function SettingsPanel() {
   return (
-    <main className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-8">
-      <AppHeader />
+    <WorkbenchFrame>
       <div className="flex max-w-4xl flex-col gap-8">
         <div className="flex flex-col gap-2">
           <h1 className="text-xl font-semibold">{copy.settingsTitle}</h1>
@@ -34,6 +33,6 @@ export function SettingsPanel() {
           <SettingsBody />
         </Suspense>
       </div>
-    </main>
+    </WorkbenchFrame>
   );
 }

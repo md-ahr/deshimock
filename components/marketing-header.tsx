@@ -5,13 +5,14 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { UserMenu } from "@/components/user-menu";
 import { Button } from "@/components/ui/button";
 import { marketingCtas } from "@/src/ui/marketing";
+import { pageFrame } from "@/src/ui/page-frame";
 
 export function MarketingHeader({ signedIn }: { signedIn: boolean }) {
   const ctas = marketingCtas(signedIn);
 
   return (
-    <header className="border-border bg-background sticky top-0 z-10 border-b">
-      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4">
+    <header className={pageFrame.header}>
+      <div className={pageFrame.headerInner}>
         <BrandMark />
         <div className="flex items-center gap-2">
           <ThemeToggle />

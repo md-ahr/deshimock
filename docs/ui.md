@@ -26,7 +26,7 @@ Saved schemas are a select above the textarea, not their own route. Ask for a na
 
 ## Workbench
 
-Header: wordmark `DeshiMock`, `n of 20 runs left today`, account name with a user icon. The account menu holds the email, Profile, History, and sign out. The day resets at Pacific midnight. Say that next to the quota.
+Header: the same sticky bar and `max-w-6xl` row as marketing. Wordmark `DeshiMock`, `n of 20 runs left today`, account name with a user icon. The account menu holds the email, Profile, History, and sign out. The day resets at Pacific midnight. Say that next to the quota.
 
 Desktop (1280): two columns under the header.
 
@@ -75,7 +75,7 @@ Set these in `app/globals.css`. Use `oklch` if shadcn init rewrites the file. He
 
 Emerald is not used on links, zebra stripes, the wordmark, or borders. `html` has `class="dark"`. Do not keep a `prefers-color-scheme` light theme.
 
-Spacing: 4, 8, 12, 16, 24, 32. Marketing section gaps may be 48 or 64 (8px multiples). Radius is the shadcn `--radius`. Generate is a rectangle, not a pill. Marketing `/` is a full-bleed canvas (`max-w-6xl` content), sticky header, live schema chassis, hairline section frames. No screenshot collage.
+Spacing: 4, 8, 12, 16, 24, 32. Marketing section gaps may be 48 or 64 (8px multiples). Radius is the shadcn `--radius`. Generate is a rectangle, not a pill. Marketing `/`, auth, and signed-in pages share one full-bleed canvas: sticky header, `max-w-6xl` content, `px-4`. Marketing also has the live schema chassis and hairline section frames. No screenshot collage.
 
 ## Type
 
@@ -105,7 +105,8 @@ Do not restyle `components/ui`. Do not hand-write a primitive. Do not add a seco
 | `components/marketing-screenshot.tsx` | `/` | none |
 | `components/marketing-limits.tsx` | `/` | none |
 | `components/marketing-demo.tsx` | `/` | button, table, tabs |
-| `components/app-header.tsx` | Every signed-in page | button |
+| `components/app-header.tsx` | Every signed-in page, inside `WorkbenchFrame` | button |
+| `components/workbench-frame.tsx` | Every signed-in page | `AppHeader` |
 | `components/auth-form.tsx` | `/login`, `/signup` | card, label, input, button, `IconInput`, `PasswordInput` |
 | `components/icon-input.tsx` | Auth name and email fields | input |
 | `components/password-input.tsx` | Auth and settings password fields | input, button |

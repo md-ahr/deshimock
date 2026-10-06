@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 
-import { AppHeader } from "@/components/app-header";
+import { WorkbenchFrame } from "@/components/workbench-frame";
 import { PageToast } from "@/components/page-toast";
 import {
   Card,
@@ -137,8 +137,7 @@ async function ProfileBody() {
 
 export function ProfilePanel() {
   return (
-    <main className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-8">
-      <AppHeader />
+    <WorkbenchFrame>
       <section className="flex w-full max-w-2xl flex-col gap-6">
         <div className="flex flex-col gap-2">
           <h1 className="text-xl font-semibold">{copy.profileTitle}</h1>
@@ -150,6 +149,6 @@ export function ProfilePanel() {
           <ProfileBody />
         </Suspense>
       </section>
-    </main>
+    </WorkbenchFrame>
   );
 }

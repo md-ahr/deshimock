@@ -7,8 +7,9 @@ import { Suspense } from "react";
 import { BrandMark } from "@/components/brand-mark";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { UserMenu } from "@/components/user-menu";
-import { headerNavItems } from "@/src/ui/header-nav";
 import { routes } from "@/src/config/routes";
+import { headerNavItems } from "@/src/ui/header-nav";
+import { pageFrame } from "@/src/ui/page-frame";
 import { cn } from "cn";
 
 export function AppHeader() {
@@ -27,8 +28,8 @@ function AppHeaderChrome({ pathname }: { pathname: string }) {
   const nav = headerNavItems(pathname);
 
   return (
-    <header className="border-border border-b pb-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <header className={pageFrame.header}>
+      <div className={pageFrame.headerInner}>
         <div className="flex min-w-0 flex-wrap items-center gap-x-8 gap-y-3">
           <BrandMark />
           <nav

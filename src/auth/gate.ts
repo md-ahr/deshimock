@@ -1,6 +1,6 @@
 import { routes } from "../config/routes";
 
-const PUBLIC_PATHS = new Set([
+const PUBLIC_PATHS = new Set<string>([
   routes.login,
   routes.signup,
   routes.forgotPassword,

@@ -2,12 +2,12 @@ import { Suspense } from "react";
 import { EyeIcon, HistoryIcon } from "lucide-react";
 import Link from "next/link";
 
-import { AppHeader } from "@/components/app-header";
 import { HistoryDeleteButton } from "@/components/history-delete-button";
 import { HistoryTime } from "@/components/history-time";
 import { HistoryListSkeleton } from "@/components/loading-skeleton";
 import { QuotaStatus } from "@/components/quota-status";
 import { Button } from "@/components/ui/button";
+import { WorkbenchFrame } from "@/components/workbench-frame";
 import { Card } from "@/components/ui/card";
 import {
   Table,
@@ -96,8 +96,7 @@ async function HistoryRows() {
 
 export function HistoryTable() {
   return (
-    <main className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-8">
-      <AppHeader />
+    <WorkbenchFrame>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-2">
           <h1 className="text-xl font-semibold">{copy.historyTitle}</h1>
@@ -110,6 +109,6 @@ export function HistoryTable() {
       <Suspense fallback={<HistoryTableFallback />}>
         <HistoryRows />
       </Suspense>
-    </main>
+    </WorkbenchFrame>
   );
 }

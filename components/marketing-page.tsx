@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { copy } from "@/src/config/copy";
 import { marketingCtas, marketingSample } from "@/src/ui/marketing";
 import { hasSignedInSession } from "@/src/ui/marketing-session";
+import { pageFrame } from "@/src/ui/page-frame";
 
 function MarketingCtas({ signedIn }: { signedIn: boolean }) {
   const ctas = marketingCtas(signedIn);
@@ -247,7 +248,7 @@ function MarketingMain() {
 
 export function MarketingPage() {
   return (
-    <div className="bg-background flex min-h-svh flex-col">
+    <div className={pageFrame.canvas}>
       <Suspense fallback={<MarketingHeader signedIn={false} />}>
         <HeaderWithSession />
       </Suspense>
