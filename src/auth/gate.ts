@@ -1,5 +1,21 @@
 const PUBLIC_PATHS = new Set(["/login", "/signup", "/forgot-password"]);
 
+const PROTECTED_PREFIXES = [
+  "/history",
+  "/profile",
+  "/settings",
+  "/reset-password",
+];
+
+function isProtected(pathname: string): boolean {
+  if (pathname === "/") {
+    return true;
+  }
+  return PROTECTED_PREFIXES.some(
+    (route) => pathname === route || pathname.startsWith(`${route}/`),
+  );
+}
+
 export function gateDecision(input: {
   pathname: string;
   hasSession: boolean;
@@ -19,7 +35,7 @@ export function gateDecision(input: {
     return { type: "next" };
   }
 
-  if (!input.hasSession) {
+  if (!input.hasSession && isProtected(input.pathname)) {
     return { type: "redirect", pathname: "/login" };
   }
 

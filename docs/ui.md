@@ -46,6 +46,8 @@ One `h1` per page: `Generate mock data`, `History`, `Profile`, or `Sign in`.
 | Login, signup, forgot-password, and reset-password routes | Import `AuthForm` only |
 | `app/history/page.tsx` | Imports `HistoryTable` only |
 | `app/history/[id]/page.tsx` | Imports `RunView` only |
+| `app/not-found.tsx` | Imports `NotFoundPanel` only |
+| `app/history/[id]/not-found.tsx` | Imports `HistoryNotFoundPanel` only |
 | `app/profile/page.tsx` | Imports `ProfilePanel` only |
 | `components/ui/*` | shadcn primitives, registry only |
 | `components/*` | Product components. Create the file, then import it. |
@@ -94,6 +96,7 @@ Do not restyle `components/ui`. Do not hand-write a primitive. Do not add a seco
 | --- | --- | --- |
 | `components/app-header.tsx` | Every signed-in page | button |
 | `components/auth-form.tsx` | `/login`, `/signup` | card, label, input, button |
+| `components/public-shell.tsx` | Auth, `not-found`, `error` | button |
 | `components/schema-form.tsx` | `/` | label, textarea, input, button |
 | `components/preview-panel.tsx` | `/`, `/history/[id]` | card, tabs, skeleton, alert |
 | `components/download-bar.tsx` | `/`, `/history/[id]` | button |
@@ -101,6 +104,7 @@ Do not restyle `components/ui`. Do not hand-write a primitive. Do not add a seco
 | `components/history-time.tsx` | `/history` | none |
 | `components/history-delete-button.tsx` | `/history`, `/history/[id]` | button, alert-dialog |
 | `components/run-view.tsx` | `/history/[id]` | button, `PreviewPanel`, `DownloadBar`, `HistoryDeleteButton` |
+| `components/status-panel.tsx` | `not-found`, `error` | card, button |
 | `components/profile-panel.tsx` | `/profile` | card |
 
 `table` joins the registry only when `HistoryTable` is being built. Same for input, label, tabs, and alert: add the primitive in the step that first needs it.
@@ -121,6 +125,9 @@ Do not restyle `components/ui`. Do not hand-write a primitive. Do not add a seco
 | Quota already 0 | Header `0 of 20`. Pacific reset sentence | Generate |
 | History detail | `Saved run. No new generation.` A Back control with an arrow returns to `/history`. Delete removes that run. | Generate is hidden |
 | History older than 7 days | The row is gone from History and from the saved-schema select | View and Delete |
+| Missing page | `Page not found` plus `That URL is not a DeshiMock page.` One `Back to home` control | — |
+| Missing history run | `This run is not available.` plus the 7-day sentence. One `Back to home` control | Preview and downloads |
+| Thrown page error | `Something went wrong.` plus `This page could not be shown. Try again.` `Try again` reloads the page. Does not show `error.message` | — |
 
 A failed run produces no file. There is no partial download.
 
@@ -151,6 +158,10 @@ Nulls only on nullable columns. Primary keys and `NOT NULL` stay filled.
 - Success status: `Ready`
 - History banner: `Saved run. No new generation.`
 - History retention: `Runs older than 7 days are removed automatically.`
+- Missing page: `Page not found`. Helper `That URL is not a DeshiMock page.` Control `Back to home`.
+- Missing history run: `This run is not available.` Helper `It may have been deleted, or it is older than 7 days.`
+- History load error: `This saved run could not be loaded.` Helper `Go back home and try opening it from History.`
+- Thrown page error: `Something went wrong.` Helper `This page could not be shown. Try again.`
 - History delete: `Delete`. Confirm with `Delete this saved run? This cannot be undone.`
 - Profile: title `Profile`. Helper `Your name is shown on the account menu.` Labels `Name`, `Email`, and `Member since`. A missing value says `Not set`. The member date includes `Pacific time`. A missing profile says `Your profile is not available right now.`
 - Quota: `n of 20 runs left today`

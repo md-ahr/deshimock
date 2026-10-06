@@ -1,10 +1,10 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
 import { ArrowLeftIcon } from "lucide-react";
 
 import { AppHeader } from "@/components/app-header";
 import { HistoryDeleteButton } from "@/components/history-delete-button";
-import { PageToast } from "@/components/page-toast";
 import { QuotaStatus } from "@/components/quota-status";
 import { RunAgain } from "@/components/download-bar";
 import { PreviewPanel } from "@/components/preview-panel";
@@ -55,14 +55,10 @@ async function HistoryRunBody({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const result = await readHistory(id);
   if (!result.ok) {
-    return (
-      <PageToast
-        tone="error"
-        message={
-          result.status === 401 ? copy.signInTitle : copy.historyUnavailable
-        }
-      />
-    );
+    if (result.status === 401) {
+      redirect("/login");
+    }
+    notFound();
   }
 
   const tables = Object.keys(result.run.rows);

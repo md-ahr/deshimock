@@ -1,8 +1,10 @@
 "use client";
 
-import { ThemeToggle } from "@/components/theme-toggle";
-import { copy } from "@/src/config/copy";
-import { publicErrorMessage } from "@/src/config/public-error";
+import { RotateCwIcon } from "lucide-react";
+
+import { StatusPanel, StatusShell } from "@/components/status-panel";
+import { Button } from "@/components/ui/button";
+import { pageErrorStatus } from "@/src/ui/status-page";
 
 export default function Error({
   reset,
@@ -10,15 +12,24 @@ export default function Error({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const status = pageErrorStatus();
+
   return (
-    <main className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-8">
-      <header className="border-border flex items-center justify-end border-b pb-6">
-        <ThemeToggle />
-      </header>
-      <h1>{publicErrorMessage("run")}</h1>
-      <button type="button" onClick={reset}>
-        {copy.tryAgain}
-      </button>
-    </main>
+    <StatusShell>
+      <StatusPanel title={status.title} body={status.body}>
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full cursor-pointer"
+          onClick={() => {
+            reset();
+            window.location.reload();
+          }}
+        >
+          <RotateCwIcon />
+          {status.retry}
+        </Button>
+      </StatusPanel>
+    </StatusShell>
   );
 }

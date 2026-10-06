@@ -58,3 +58,11 @@ it("pushes history params and list reads behind Suspense", () => {
   expect(table).toContain("Suspense");
   expect(run).toContain("Suspense");
 });
+
+it("turns a missing history run into not-found and sends unsigned users to login", () => {
+  const run = readFileSync("components/run-view.tsx", "utf8");
+  expect(run).toContain("notFound(");
+  expect(run).toContain('redirect("/login")');
+  expect(run).not.toContain("PageToast");
+  expect(run).not.toContain("historyUnavailable");
+});

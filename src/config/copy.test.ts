@@ -56,5 +56,17 @@ it("uses the workbench sentences", () => {
   expect(copy.signedOutSuccess).toBe("Signed out.");
   expect(copy.historyDeleted).toBe("That run was deleted.");
   expect(copy.historyUnavailable).toBe("This run is not available.");
+  expect(copy.historyUnavailableHelp).toBe(
+    "It may have been deleted, or it is older than 7 days.",
+  );
+  expect(copy.historyLoadFailure).toBe("This saved run could not be loaded.");
+  expect(copy.notFoundTitle).toBe("Page not found");
+  expect(copy.notFoundHelp).toBe("That URL is not a DeshiMock page.");
+  expect(copy.backToHome).toBe("Back to home");
+  expect(copy.pageFailure).toBe("Something went wrong.");
+  expect(copy.pageFailureHelp).toBe("This page could not be shown. Try again.");
+  expect(copy.historyLoadFailureHelp).toBe(
+    "Go back home and try opening it from History.",
+  );
   expect(copy.accountDeleted).toBe("Your account was deleted.");
 });

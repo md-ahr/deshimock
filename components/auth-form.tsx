@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Suspense, use, useEffect, useState, type FormEvent } from "react";
 
 import { notifyAction } from "@/components/notify-action";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { PublicShell } from "@/components/public-shell";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -233,14 +233,8 @@ function AuthFormFields({
   }
 
   return (
-    <div className="flex min-h-svh flex-col">
-      <header className="border-border flex items-center justify-between border-b px-4 py-4">
-        <p className="text-base font-semibold tracking-tight">
-          {copy.productName}
-        </p>
-        <ThemeToggle />
-      </header>
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-8">
+    <PublicShell>
+      <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center">
         <Card className="gap-6 p-6">
           <h1 className="text-xl font-semibold">{title}</h1>
           {mode === "forgot-password" ? (
@@ -374,7 +368,7 @@ function AuthFormFields({
             </p>
           ) : null}
         </Card>
-      </main>
-    </div>
+      </div>
+    </PublicShell>
   );
 }
