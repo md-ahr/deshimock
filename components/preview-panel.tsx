@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DownloadBar } from "@/components/download-bar";
 import { copy } from "@/src/config/copy";
+import { toCsvByTable } from "@/src/export/format";
 import type { RowSet, SchemaIr } from "@/src/schema/ir";
 import { previewTabs } from "@/src/ui/preview";
 import { progressLabel } from "@/src/ui/progress";
@@ -123,7 +124,7 @@ export function PreviewPanel(props: { ir?: SchemaIr; rows?: RowSet } = {}) {
           tables={tabs.map((tab) => tab.table)}
           sql={session.exports.sql}
           json={session.exports.json}
-          csv={session.exports.csv}
+          csv={toCsvByTable(rows ?? {})}
         />
       ) : null}
     </Card>

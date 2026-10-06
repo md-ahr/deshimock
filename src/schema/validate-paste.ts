@@ -1,8 +1,19 @@
 import { copy } from "../config/copy";
 import { limits } from "../config/limits";
+import { parseSchema } from "./parse";
 
 function matchCount(source: string, pattern: RegExp): number {
   return source.match(pattern)?.length ?? 0;
+}
+
+function looksSupported(source: string): boolean {
+  return /create\s+table/i.test(source) || /^\s*model\s+\w+/m.test(source);
+}
+
+function hasReadableTable(source: string): boolean {
+  return parseSchema(source).tables.some((table) =>
+    table.columns.some((column) => column.name.trim().length > 0),
+  );
 }
 
 export function validatePaste(
@@ -18,6 +29,18 @@ export function validatePaste(
 
   if (tables > limits.maxTables) {
     return { ok: false, message: copy.tooManyTables };
+  }
+
+  if (source.trim().length === 0) {
+    return { ok: true };
+  }
+
+  if (!looksSupported(source)) {
+    return { ok: false, message: copy.unrecognizedSchema };
+  }
+
+  if (!hasReadableTable(source)) {
+    return { ok: false, message: copy.unreadableSchema };
   }
 
   return { ok: true };

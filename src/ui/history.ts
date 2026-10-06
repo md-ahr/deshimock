@@ -4,6 +4,7 @@ import { createSupabaseAdmin } from "../auth/admin-client";
 import { copy } from "../config/copy";
 import type { RowSet } from "../schema/ir";
 import { historyCacheTag, historyRunCacheTag } from "./cache-tags";
+import { schemaStillReferenced } from "./history-delete";
 import {
   historyRetentionCutoff,
   isHistoryExpired,
@@ -334,14 +335,41 @@ export async function deleteHistory(
     return { ok: false, status: 502 };
   }
 
-  const { error: schemaError } = await admin
-    .from("user_schemas")
-    .update({ schema_name: "", raw_sql: "" })
-    .eq("id", row.user_schema_id)
+  const { data: siblings, error: siblingError } = await admin
+    .from("generation_history")
+    .select("id, user_schema_id, removed_at")
+    .eq("user_schema_id", row.user_schema_id)
     .eq("user_id", userId);
 
-  if (schemaError) {
+  if (siblingError) {
     return { ok: false, status: 502 };
+  }
+
+  const referenced = schemaStillReferenced(
+    (
+      (siblings ?? []) as {
+        id: string;
+        user_schema_id: string;
+        removed_at: string | null;
+      }[]
+    ).map((entry) => ({
+      id: entry.id,
+      userSchemaId: entry.user_schema_id,
+      removedAt: entry.removed_at,
+    })),
+    { id: row.id, userSchemaId: row.user_schema_id },
+  );
+
+  if (!referenced) {
+    const { error: schemaError } = await admin
+      .from("user_schemas")
+      .update({ schema_name: "", raw_sql: "" })
+      .eq("id", row.user_schema_id)
+      .eq("user_id", userId);
+
+    if (schemaError) {
+      return { ok: false, status: 502 };
+    }
   }
 
   return { ok: true, userId };

@@ -13,8 +13,9 @@ Dark only. English chrome (`lang="en"`). Data locale is Bangladesh. No marketing
 | `/forgot-password` | Public | Email, reset-link confirmation, link to login |
 | `/reset-password` | Signed in, from the email link | New password, confirmation, field error |
 | `/` | Signed in | Schema, row count, Generate, preview, downloads |
-| `/history` | Signed in | Newest first: schema name, rows per table, time, Open |
+| `/history` | Signed in | Newest first: schema name, rows per table, local date and time, View, Delete. Runs older than 7 days are removed automatically. |
 | `/history/[id]` | Signed in | Same preview and downloads as a fresh run |
+| `/profile` | Signed in | Name, email, and the Pacific date the account was created |
 
 Saved schemas are a select above the textarea, not their own route. Ask for a name after a successful run. Default it from the first table name.
 
@@ -22,18 +23,18 @@ Saved schemas are a select above the textarea, not their own route. Ask for a na
 
 ## Workbench
 
-Header: wordmark `DeshiMock`, `n of 20 runs left today`, account email, sign out. The day resets at Pacific midnight. Say that next to the quota.
+Header: wordmark `DeshiMock`, `n of 20 runs left today`, account name with a user icon. The account menu holds the email, Profile, History, and sign out. The day resets at Pacific midnight. Say that next to the quota.
 
 Desktop (1280): two columns under the header.
 
-- Left (~45%): saved-schema select, label `Schema`, helper, textarea (min-height 320px, scrolls inside the field), `Rows per table` (default 20, max 100), Generate.
+- Left (~45%): saved-schema select, label `Schema`, `Clear schema`, helper, textarea (min-height 320px, scrolls inside the field), `Rows per table` (default 20, max 100), Generate.
 - Right: empty line `Generated tables show up here.` After success, one tab per table, parents first, then downloads.
 
 390px: one column, same order. Generate stays in document order. Do not pin it over the keyboard.
 
 History is a table, not cards. Auth is one form. No illustration panel.
 
-One `h1` per page: `Generate mock data`, `History`, or `Sign in`.
+One `h1` per page: `Generate mock data`, `History`, `Profile`, or `Sign in`.
 
 ## Files
 
@@ -45,6 +46,7 @@ One `h1` per page: `Generate mock data`, `History`, or `Sign in`.
 | Login, signup, forgot-password, and reset-password routes | Import `AuthForm` only |
 | `app/history/page.tsx` | Imports `HistoryTable` only |
 | `app/history/[id]/page.tsx` | Imports `RunView` only |
+| `app/profile/page.tsx` | Imports `ProfilePanel` only |
 | `components/ui/*` | shadcn primitives, registry only |
 | `components/*` | Product components. Create the file, then import it. |
 
@@ -95,8 +97,11 @@ Do not restyle `components/ui`. Do not hand-write a primitive. Do not add a seco
 | `components/schema-form.tsx` | `/` | label, textarea, input, button |
 | `components/preview-panel.tsx` | `/`, `/history/[id]` | card, tabs, skeleton, alert |
 | `components/download-bar.tsx` | `/`, `/history/[id]` | button |
-| `components/history-table.tsx` | `/history` | table |
-| `components/run-view.tsx` | `/history/[id]` | `PreviewPanel`, `DownloadBar` |
+| `components/history-table.tsx` | `/history` | table, button, `HistoryTime`, `HistoryDeleteButton` |
+| `components/history-time.tsx` | `/history` | none |
+| `components/history-delete-button.tsx` | `/history`, `/history/[id]` | button, alert-dialog |
+| `components/run-view.tsx` | `/history/[id]` | button, `PreviewPanel`, `DownloadBar`, `HistoryDeleteButton` |
+| `components/profile-panel.tsx` | `/profile` | card |
 
 `table` joins the registry only when `HistoryTable` is being built. Same for input, label, tabs, and alert: add the primitive in the step that first needs it.
 
@@ -108,11 +113,14 @@ Do not restyle `components/ui`. Do not hand-write a primitive. Do not add a seco
 | Bad row count | Error on the number field | Generate for blank, 0, or above 100 |
 | Paste over 100 KB | Error on the schema, text kept | Generate |
 | More than 8 tables | Error on the schema, text kept | Generate |
+| Not SQL or Prisma | Error on the schema, text kept | Generate |
+| SQL or Prisma with no readable table | Error on the schema, text kept | Generate |
 | In flight | Skeleton plus the table name in progress. Button label `Generating…`. `aria-busy` | A second Generate |
 | Success | Tabs, rows, downloads. Quota decremented | Nothing |
 | Parse, safety, or bad JSON | One alert above the result. Schema kept | Downloads |
 | Quota already 0 | Header `0 of 20`. Pacific reset sentence | Generate |
-| History detail | `Saved run. No new generation.` | Generate is hidden |
+| History detail | `Saved run. No new generation.` A Back control with an arrow returns to `/history`. Delete removes that run. | Generate is hidden |
+| History older than 7 days | The row is gone from History and from the saved-schema select | View and Delete |
 
 A failed run produces no file. There is no partial download.
 
@@ -134,11 +142,17 @@ Nulls only on nullable columns. Primary keys and `NOT NULL` stay filled.
 ## Copy
 
 - Schema helper: `SQL CREATE TABLE or Prisma. We parse it. We do not run it.`
+- Unrecognized paste: `Paste a SQL CREATE TABLE statement or a Prisma model.`
+- Unreadable SQL or Prisma: `Could not read a table. Finish each CREATE TABLE with a semicolon, or close each Prisma model.`
+- Clear control: `Clear schema`. It empties the field and leaves the row count. Escape does not clear the schema.
 - Storage: `Saved to your account. Not executed.`
 - Empty preview: `Generated tables show up here.`
 - In flight: `Generating…`
 - Success status: `Ready`
 - History banner: `Saved run. No new generation.`
+- History retention: `Runs older than 7 days are removed automatically.`
+- History delete: `Delete`. Confirm with `Delete this saved run? This cannot be undone.`
+- Profile: title `Profile`. Helper `Your name is shown on the account menu.` Labels `Name`, `Email`, and `Member since`. A missing value says `Not set`. The member date includes `Pacific time`. A missing profile says `Your profile is not available right now.`
 - Quota: `n of 20 runs left today`
 - Limits, shown before the user hits them: `Default 20 rows, maximum 100.` `Maximum 8 tables.` `One run at a time.`
 - Download names: `deshimock-employees.sql` (table or schema slug, lowercase). One table downloads that CSV. Two or more tables download a zip of CSVs.
@@ -153,9 +167,9 @@ Do not say the schema is discarded. Do not offer a repair prompt.
 WCAG 2.1 AA on every shipped screen.
 
 - Every control has a visible label.
-- Tab order: quota and account, saved schema, textarea, row count, Generate, tabs, table, downloads.
-- Progress is `aria-live="polite"`. Errors are `assertive`.
-- On error, focus the alert. On success, focus the preview heading. Do not move focus on each progress tick.
+- Tab order: quota and account, saved schema, Clear schema, textarea, row count, Generate, tabs, table, downloads.
+- Progress is `aria-live="polite"`. Field validation stays on the control. Action success and error use a toast.
+- On a validation error, focus the alert. On a successful generate, focus the preview heading. Do not move focus on each progress tick.
 - Escape does not clear the schema.
 - Skeleton pulse is off under `prefers-reduced-motion: reduce`.
 - Color is never the only status signal.

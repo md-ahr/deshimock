@@ -3,12 +3,14 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
+import { notifyAction } from "@/components/notify-action";
 import { Button } from "@/components/ui/button";
 import { copy } from "@/src/config/copy";
 import { downloadName } from "@/src/export/format";
 import { zipCsvs } from "@/src/export/zip";
 import { downloadPlan } from "@/src/ui/downloads";
 import { defaultSchemaName } from "@/src/ui/saved-schemas";
+import { updateSession } from "@/src/ui/session";
 
 function bytesToArrayBuffer(bytes: Uint8Array): ArrayBuffer {
   const copy = new ArrayBuffer(bytes.byteLength);
@@ -85,14 +87,12 @@ export function RunAgain(props: {
 }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
-  const [failure, setFailure] = useState<string | null>(null);
 
   async function onClick() {
     if (pending) {
       return;
     }
     setPending(true);
-    setFailure(null);
     try {
       const generated = await fetch("/api/generate", {
         method: "POST",
@@ -100,6 +100,7 @@ export function RunAgain(props: {
         body: JSON.stringify({
           source: props.source,
           rowsPerTable: props.rowsPerTable,
+          force: true,
         }),
       });
       const body = (await generated.json()) as {
@@ -107,10 +108,10 @@ export function RunAgain(props: {
         sql?: string;
         json?: string;
         csv?: Record<string, string>;
+        runsLeft?: number;
       };
       if (!generated.ok || !body.sql || !body.json || !body.csv) {
-        setFailure(body.message ?? copy.runFailure);
-        setPending(false);
+        notifyAction("error", body.message ?? copy.runFailure);
         return;
       }
 
@@ -131,24 +132,24 @@ export function RunAgain(props: {
         message?: string;
       };
       if (!saved.ok || typeof savedBody.id !== "string") {
-        setFailure(savedBody.message ?? copy.runFailure);
-        setPending(false);
+        notifyAction("error", savedBody.message ?? copy.runFailure);
         return;
       }
+      if (typeof body.runsLeft === "number" && body.runsLeft > 0) {
+        updateSession({ runsLeft: body.runsLeft - 1 });
+      }
+      notifyAction("success", copy.savedRunSuccess);
       router.push(`/history/${savedBody.id}`);
+      router.refresh();
     } catch {
-      setFailure(copy.runFailure);
+      notifyAction("error", copy.runFailure);
+    } finally {
       setPending(false);
     }
   }
 
   return (
     <div className="flex flex-col items-start gap-2">
-      {failure ? (
-        <p role="alert" className="text-destructive text-sm">
-          {failure}
-        </p>
-      ) : null}
       <Button
         type="button"
         variant="outline"

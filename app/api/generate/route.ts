@@ -4,17 +4,20 @@ import { cookies } from "next/headers";
 import { copy } from "@/src/config/copy";
 import { readServerEnv } from "@/src/config/env";
 import { redact } from "@/src/config/redact";
-import { generateTable } from "@/src/gemini/client";
+import { generateTable, ModelQuotaError } from "@/src/glm/client";
 import { generateRun } from "@/src/generate/run";
 import { runsToday } from "@/src/quota/history-count";
-import { createInflight } from "@/src/quota/inflight";
+import { createInflight, type RunLease } from "@/src/quota/inflight";
 import { runsLeft } from "@/src/quota/pacific";
+import { findSavedRun } from "@/src/ui/history";
 
 const inflight = createInflight();
 
 const validationMessages = new Set<string>([
   copy.pasteTooLarge,
   copy.tooManyTables,
+  copy.unrecognizedSchema,
+  copy.unreadableSchema,
   copy.badRowCount,
 ]);
 
@@ -73,12 +76,13 @@ async function runsUsedToday(userId: string): Promise<number> {
 export async function POST(request: Request) {
   let source = "";
   let userId: string | null = null;
-  let started = false;
+  let lease: RunLease | null = null;
 
   try {
     const body = (await request.json()) as {
       source?: unknown;
       rowsPerTable?: unknown;
+      force?: unknown;
     };
     if (
       typeof body.source !== "string" ||
@@ -93,14 +97,43 @@ export async function POST(request: Request) {
       return Response.json({ message: "Sign in" }, { status: 401 });
     }
 
+    const force = body.force === true;
+    if (!force) {
+      const existing = await findSavedRun({
+        source,
+        rowsPerTable: body.rowsPerTable,
+      });
+      if (existing.ok && existing.run) {
+        const left = runsLeft(await runsUsedToday(userId));
+        return Response.json({
+          rows: existing.run.rows,
+          sql: existing.run.sql,
+          json: existing.run.json,
+          csv: existing.run.csv,
+          runsLeft: left,
+          historyId: existing.run.id,
+          reused: true,
+        });
+      }
+    }
+
     const left = runsLeft(await runsUsedToday(userId));
     if (left === 0) {
       return Response.json({ message: copy.quota(0) }, { status: 429 });
     }
-    if (!inflight.tryStart(userId)) {
+    lease = inflight.tryStart(userId);
+    if (!lease) {
       return Response.json({ message: copy.oneRun }, { status: 429 });
     }
-    started = true;
+    const owned = lease;
+    const ownerId = userId;
+    request.signal.addEventListener(
+      "abort",
+      () => {
+        inflight.finish(ownerId, owned);
+      },
+      { once: true },
+    );
 
     const env = readServerEnv(process.env);
     const result = await generateRun({
@@ -108,9 +141,12 @@ export async function POST(request: Request) {
       rowsPerTable: body.rowsPerTable,
       callModel: (call) =>
         generateTable({
-          apiKey: env.GEMINI_API_KEY,
+          apiKey: env.GLM_API_KEY,
+          baseUrl: env.GLM_BASE_URL,
+          model: env.GLM_MODEL,
           irJson: call.irJson,
           fetchImpl: fetch,
+          signal: request.signal,
         }),
     });
 
@@ -123,20 +159,24 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
+    if (error instanceof ModelQuotaError) {
+      return Response.json({ message: error.message }, { status: 429 });
+    }
     if (validationMessages.has(message)) {
       return Response.json({ message }, { status: 400 });
     }
 
     process.stderr.write(
       `${redact(message.length > 0 ? message : copy.runFailure, [
+        process.env.GLM_API_KEY ?? "",
         process.env.GEMINI_API_KEY ?? "",
         source,
       ])}\n`,
     );
     return Response.json({ message: copy.runFailure }, { status: 502 });
   } finally {
-    if (started && userId) {
-      inflight.finish(userId);
+    if (lease && userId) {
+      inflight.finish(userId, lease);
     }
   }
 }

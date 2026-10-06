@@ -38,3 +38,13 @@ it("reports a ninth table and a bad row count without clearing the schema", () =
     }).message,
   ).toBe(copy.pasteTooLarge);
 });
+
+it("blocks Generate when the paste is not a readable schema", () => {
+  const state = workbenchState({
+    schema: `pgTable("customers", { id: integer("id").primaryKey() })`,
+    rows: 20,
+    phase: "idle",
+  });
+  expect(state.generateDisabled).toBe(true);
+  expect(state.message).toBe(copy.unrecognizedSchema);
+});

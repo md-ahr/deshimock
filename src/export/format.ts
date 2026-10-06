@@ -48,10 +48,11 @@ export function toCsvByTable(rows: RowSet): Record<string, string> {
 
   for (const [table, tableRows] of Object.entries(rows)) {
     const columns = Object.keys(tableRows[0] ?? {});
+    const header = columns.map((column) => csvField(column)).join(",");
     const lines = tableRows.map((row) =>
       columns.map((column) => csvField(row[column] ?? null)).join(","),
     );
-    files[table] = lines.join("\n");
+    files[table] = columns.length === 0 ? "" : [header, ...lines].join("\n");
   }
 
   return files;

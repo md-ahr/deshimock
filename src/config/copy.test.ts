@@ -16,7 +16,17 @@ it("uses the workbench sentences", () => {
   expect(copy.tableHint).toBe("Maximum 8 tables.");
   expect(copy.oneRun).toBe("One run at a time.");
   expect(copy.pageTitle).toBe("Generate mock data");
+  expect(copy.navGenerate).toBe("Generate");
   expect(copy.historyTitle).toBe("History");
+  expect(copy.profileTitle).toBe("Profile");
+  expect(copy.profileHelper).toBe("Your name is shown on the account menu.");
+  expect(copy.profilePacific).toBe("Pacific time");
+  expect(copy.profileValueMissing).toBe("Not set");
+  expect(copy.profileUnavailable).toBe(
+    "Your profile is not available right now.",
+  );
+  expect(copy.historyEmpty).toContain("No saved runs");
+  expect(copy.savedSchemasEmpty).toBe("No saved runs yet");
   expect(copy.signInTitle).toBe("Sign in");
   expect(copy.signUpTitle).toBe("Sign up");
   expect(copy.needAccount).toBe("Need an account?");
@@ -32,5 +42,19 @@ it("uses the workbench sentences", () => {
   expect(copy.schemaNameLabel).toBe("Schema name");
   expect(copy.saveSchema).toBe("Save");
   expect(copy.runAgain).toBe("Run again");
+  expect(copy.accountFallback).toBe("Account");
+  expect(copy.saveFailure).toContain("saving to your account failed");
+  expect(copy.saveFailure).toContain("SUPABASE_SERVICE_ROLE_KEY");
   expect(copy.tryAgain).toBe("Try again");
+  expect(copy.unrecognizedSchema).toBe(
+    "Paste a SQL CREATE TABLE statement or a Prisma model.",
+  );
+  expect(copy.unreadableSchema).toContain("Could not read a table");
+  expect(copy.clearSchema).toBe("Clear schema");
+  expect(copy.signedInSuccess).toBe("Signed in.");
+  expect(copy.signedUpSuccess).toBe("Account created.");
+  expect(copy.signedOutSuccess).toBe("Signed out.");
+  expect(copy.historyDeleted).toBe("That run was deleted.");
+  expect(copy.historyUnavailable).toBe("This run is not available.");
+  expect(copy.accountDeleted).toBe("Your account was deleted.");
 });

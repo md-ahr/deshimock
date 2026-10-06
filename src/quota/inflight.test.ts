@@ -3,9 +3,22 @@ import { createInflight } from "./inflight";
 
 it("blocks a second start until finish", () => {
   const gate = createInflight();
-  expect(gate.tryStart("user-1")).toBe(true);
-  expect(gate.tryStart("user-1")).toBe(false);
-  expect(gate.tryStart("user-2")).toBe(true);
-  gate.finish("user-1");
-  expect(gate.tryStart("user-1")).toBe(true);
+  const first = gate.tryStart("user-1");
+  expect(first).not.toBeNull();
+  expect(gate.tryStart("user-1")).toBeNull();
+  const other = gate.tryStart("user-2");
+  expect(other).not.toBeNull();
+  gate.finish("user-1", first!);
+  expect(gate.tryStart("user-1")).not.toBeNull();
+});
+
+it("releases one lease without clearing a newer run", () => {
+  const gate = createInflight();
+  const first = gate.tryStart("user-1");
+  expect(first).not.toBeNull();
+  gate.finish("user-1", first!);
+  const second = gate.tryStart("user-1");
+  expect(second).not.toBeNull();
+  gate.finish("user-1", first!);
+  expect(gate.tryStart("user-1")).toBeNull();
 });

@@ -1,5 +1,13 @@
+import { copy } from "../config/copy";
 import { limits } from "../config/limits";
 import { acceptModelJson } from "./accept";
+
+export class ModelQuotaError extends Error {
+  constructor(delayMs: number) {
+    super(copy.modelQuota(delayMs));
+    this.name = "ModelQuotaError";
+  }
+}
 
 const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${limits.model}:generateContent`;
 
@@ -179,10 +187,61 @@ export function retryDelayMs(header: string | null, body: string): number {
   return 0;
 }
 
+function callSignal(caller?: AbortSignal): AbortSignal {
+  const timeout = AbortSignal.timeout(limits.geminiAbortMs);
+  if (!caller) {
+    return timeout;
+  }
+
+  const controller = new AbortController();
+  const abortFrom = (signal: AbortSignal) => {
+    if (!controller.signal.aborted) {
+      controller.abort(signal.reason);
+    }
+  };
+  for (const signal of [timeout, caller]) {
+    if (signal.aborted) {
+      abortFrom(signal);
+      return controller.signal;
+    }
+    signal.addEventListener("abort", () => abortFrom(signal), { once: true });
+  }
+  return controller.signal;
+}
+
+function throwIfAborted(signal?: AbortSignal): void {
+  if (signal?.aborted) {
+    throw signal.reason;
+  }
+}
+
+async function waitForRetry(
+  delay: number,
+  signal?: AbortSignal,
+): Promise<void> {
+  throwIfAborted(signal);
+  if (delay <= 0) {
+    return;
+  }
+
+  await new Promise<void>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve();
+    }, delay);
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(signal?.reason);
+    };
+    signal?.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
 async function postTable(
   apiKey: string,
   irJson: string,
   fetchImpl: typeof fetch,
+  signal?: AbortSignal,
 ): Promise<Response> {
   return fetchImpl(endpoint, {
     method: "POST",
@@ -191,7 +250,7 @@ async function postTable(
       "x-goog-api-key": apiKey,
     },
     body: requestBody(irJson),
-    signal: AbortSignal.timeout(limits.geminiAbortMs),
+    signal: callSignal(signal),
   });
 }
 
@@ -199,20 +258,42 @@ export async function generateTable(input: {
   apiKey: string;
   irJson: string;
   fetchImpl: typeof fetch;
+  signal?: AbortSignal;
 }): Promise<string> {
-  let response = await postTable(input.apiKey, input.irJson, input.fetchImpl);
+  throwIfAborted(input.signal);
+  let response = await postTable(
+    input.apiKey,
+    input.irJson,
+    input.fetchImpl,
+    input.signal,
+  );
 
   if (response.status === 429 || response.status === 503) {
     const delay = retryDelayMs(
       response.headers.get("retry-after"),
       await response.text(),
     );
-    if (delay > 0) {
-      await new Promise((resolve) => {
-        setTimeout(resolve, delay);
-      });
+    if (response.status === 429 && delay >= limits.geminiAbortMs) {
+      throw new ModelQuotaError(delay);
     }
-    response = await postTable(input.apiKey, input.irJson, input.fetchImpl);
+    if (delay >= limits.geminiAbortMs) {
+      throw new Error("model request failed");
+    }
+    await waitForRetry(delay, input.signal);
+    response = await postTable(
+      input.apiKey,
+      input.irJson,
+      input.fetchImpl,
+      input.signal,
+    );
+  }
+
+  if (response.status === 429) {
+    const delay = retryDelayMs(
+      response.headers.get("retry-after"),
+      await response.text(),
+    );
+    throw new ModelQuotaError(delay);
   }
 
   if (!response.ok) {

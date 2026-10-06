@@ -1,6 +1,11 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
-import { defaultSchemaName, savedSchemaOptions } from "./saved-schemas";
+import {
+  defaultSchemaName,
+  savedSchemaItems,
+  savedSchemaLabel,
+  savedSchemaOptions,
+} from "./saved-schemas";
 
 it("defaults the name from the first table and lists saved schemas newest first", () => {
   expect(defaultSchemaName(["employees", "payroll_items"])).toBe("employees");
@@ -15,6 +20,27 @@ it("defaults the name from the first table and lists saved schemas newest first"
       },
     ]).map((row) => row.schemaName),
   ).toEqual(["Payroll", "HRMS"]);
+  expect(
+    savedSchemaLabel(
+      [
+        {
+          id: "4f663a14-86ad-4c3f-869a-9a9d7fb6506e",
+          schemaName: "customers",
+        },
+      ],
+      "4f663a14-86ad-4c3f-869a-9a9d7fb6506e",
+    ),
+  ).toBe("customers");
+  expect(savedSchemaLabel([], "4f663a14-86ad-4c3f-869a-9a9d7fb6506e")).toBe("");
+  expect(
+    savedSchemaItems([
+      { id: "run-1", schemaName: "customers" },
+      { id: "run-2", schemaName: "orders" },
+    ]),
+  ).toEqual([
+    { value: "run-1", label: "customers" },
+    { value: "run-2", label: "orders" },
+  ]);
   const save = readFileSync("app/api/history/route.ts", "utf8");
   expect(save).toContain("POST");
   expect(save).not.toContain("gemini");

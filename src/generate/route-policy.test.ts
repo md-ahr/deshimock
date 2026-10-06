@@ -6,7 +6,9 @@ it("keeps the key and the raw paste out of the route's model call site", () => {
   expect(route).toContain("generateRun");
   expect(route).toContain("readServerEnv");
   expect(route).toContain("tryStart");
+  expect(route).toContain("request.signal");
   expect(route).toContain("runsLeft");
+  expect(route).toContain("ModelQuotaError");
   expect(route).not.toContain("console.log");
   expect(route).not.toContain("execute_sql");
   expect(route).not.toContain("user_schemas");
@@ -19,4 +21,19 @@ it("returns stored source from history without calling the model", () => {
   expect(detail).not.toContain("gemini");
   expect(detail).not.toContain("generateTable");
   expect(detail).not.toContain("execute_sql");
+});
+
+it("reuses a matching saved run instead of calling the model", () => {
+  const route = readFileSync("app/api/generate/route.ts", "utf8");
+  const form = readFileSync("components/schema-form.tsx", "utf8");
+  const runAgain = readFileSync("components/download-bar.tsx", "utf8");
+  expect(route.indexOf("findSavedRun")).toBeGreaterThan(-1);
+  expect(route.indexOf("findSavedRun")).toBeLessThan(
+    route.indexOf("generateRun("),
+  );
+  expect(route).toContain("reused");
+  expect(route).toContain("force");
+  expect(form).toContain("reused");
+  expect(form).toContain("historyId");
+  expect(runAgain).toContain("force: true");
 });

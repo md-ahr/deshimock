@@ -1,19 +1,24 @@
+export type RunLease = symbol;
+
 export function createInflight(): {
-  tryStart(userId: string): boolean;
-  finish(userId: string): void;
+  tryStart(userId: string): RunLease | null;
+  finish(userId: string, lease: RunLease): void;
 } {
-  const active = new Set<string>();
+  const active = new Map<string, RunLease>();
 
   return {
     tryStart(userId) {
       if (active.has(userId)) {
-        return false;
+        return null;
       }
-      active.add(userId);
-      return true;
+      const lease = Symbol(userId);
+      active.set(userId, lease);
+      return lease;
     },
-    finish(userId) {
-      active.delete(userId);
+    finish(userId, lease) {
+      if (active.get(userId) === lease) {
+        active.delete(userId);
+      }
     },
   };
 }

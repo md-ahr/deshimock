@@ -23,4 +23,36 @@ it("accepts one table under the byte cap", () => {
   expect(validatePaste("CREATE TABLE employees (id int);")).toEqual({
     ok: true,
   });
+  expect(
+    validatePaste("model Employee {\n  id Int @id\n  name String\n}"),
+  ).toEqual({ ok: true });
+});
+
+it("rejects a paste that is not SQL CREATE TABLE or Prisma", () => {
+  const drizzle = `
+    pgTable("customers", {
+      id: integer("id").primaryKey(),
+      name: text("name").notNull(),
+    })
+  `;
+  expect(validatePaste(drizzle)).toEqual({
+    ok: false,
+    message: copy.unrecognizedSchema,
+  });
+  expect(validatePaste("hello")).toEqual({
+    ok: false,
+    message: copy.unrecognizedSchema,
+  });
+  expect(validatePaste("   ")).toEqual({ ok: true });
+});
+
+it("rejects SQL or Prisma that does not yield a table", () => {
+  expect(validatePaste("CREATE TABLE employees (id int)")).toEqual({
+    ok: false,
+    message: copy.unreadableSchema,
+  });
+  expect(validatePaste("model Customer {\n}")).toEqual({
+    ok: false,
+    message: copy.unreadableSchema,
+  });
 });

@@ -23,3 +23,18 @@ it("quotes a comma and names the file from the table", () => {
   );
   expect(downloadName("Employees", "csv")).toBe("deshimock-employees.csv");
 });
+
+it("writes column names on the first CSV line", () => {
+  const rows = {
+    customers: [
+      {
+        name: "Fatema Akter",
+        mobile: "01712345678",
+        district: "Dhaka",
+      },
+    ],
+  };
+  expect(toCsvByTable(rows).customers.split("\n")[0]).toBe(
+    "name,mobile,district",
+  );
+});

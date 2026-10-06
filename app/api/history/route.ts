@@ -68,7 +68,7 @@ export async function POST(request: Request) {
           : copy.saveFailure;
     return Response.json({ message }, { status: result.status });
   }
-  const targets = historyWriteTargets(result.userId);
+  const targets = historyWriteTargets(result.userId, result.id);
   for (const tag of targets.tags) {
     revalidateTag(tag, { expire: 0 });
   }

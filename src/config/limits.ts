@@ -10,4 +10,9 @@ export const limits = {
   model: "gemini-3-flash-preview",
   temperature: 0,
   thinkingLevel: "minimal",
+  glmModel: "glm-5.3-flash",
+  glmBaseUrl: "https://api.z.ai/api/coding/paas/v4",
+  glmAbortMs: 30_000,
+  glmMaxOutputTokens: 8192,
+  glmTemperature: 0,
 } as const;
