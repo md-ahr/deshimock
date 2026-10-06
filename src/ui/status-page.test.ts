@@ -58,7 +58,7 @@ it("mounts status screens from product components", () => {
   const status = readFileSync("components/status-panel.tsx", "utf8");
   expect(shell).toContain("ThemeToggle");
   expect(shell).toContain("max-w-7xl");
-  expect(shell).toContain("copy.productName");
+  expect(shell).toContain("BrandMark");
   expect(shell).not.toContain("AppHeader");
   expect(shell).not.toContain("UserMenu");
   expect(shell).not.toContain("headerNavItems");

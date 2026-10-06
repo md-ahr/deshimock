@@ -11,6 +11,17 @@ import {
 
 import { notifyAction } from "@/components/notify-action";
 import { applyAppearance, useAppearance } from "@/components/theme-toggle";
+import { PasswordInput } from "@/components/password-input";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,6 +32,7 @@ import { isFieldValidation } from "@/src/ui/action-notice";
 import {
   ACCOUNT_UPDATED_EVENT,
   deleteAccountConfirmed,
+  deleteAccountDialog,
   passwordChangeError,
   profileNameError,
   settingsSections,
@@ -456,10 +468,10 @@ function PasswordSection({ email }: { email: string | null }) {
           <Label htmlFor="settings-current-password" className="font-semibold">
             {copy.settingsCurrentPassword}
           </Label>
-          <Input
+          <PasswordInput
+            kind="password"
             id="settings-current-password"
             name="current-password"
-            type="password"
             autoComplete="current-password"
             value={current}
             aria-invalid={errors.current !== null}
@@ -478,10 +490,10 @@ function PasswordSection({ email }: { email: string | null }) {
           <Label htmlFor="settings-new-password" className="font-semibold">
             {copy.settingsNewPassword}
           </Label>
-          <Input
+          <PasswordInput
+            kind="password"
             id="settings-new-password"
             name="new-password"
-            type="password"
             autoComplete="new-password"
             value={password}
             aria-invalid={errors.password !== null}
@@ -500,10 +512,10 @@ function PasswordSection({ email }: { email: string | null }) {
           <Label htmlFor="settings-confirm-password" className="font-semibold">
             {copy.settingsConfirmPassword}
           </Label>
-          <Input
+          <PasswordInput
+            kind="confirm"
             id="settings-confirm-password"
             name="confirm-password"
-            type="password"
             autoComplete="new-password"
             value={confirm}
             aria-invalid={errors.confirm !== null}
@@ -537,9 +549,11 @@ function DeleteSection({
 }) {
   const [typed, setTyped] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const alertRef = useRef<HTMLParagraphElement>(null);
   const phrase = (email ?? "").trim() === "";
+  const dialog = deleteAccountDialog();
 
   useEffect(() => {
     if (error) {
@@ -547,7 +561,7 @@ function DeleteSection({
     }
   }, [error]);
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!deleteAccountConfirmed({ email, typed })) {
       setError(
@@ -557,6 +571,14 @@ function DeleteSection({
     }
 
     setError(null);
+    setOpen(true);
+  }
+
+  async function onConfirm() {
+    if (pending) {
+      return;
+    }
+
     setPending(true);
     try {
       const response = await fetch("/api/account", { method: "DELETE" });
@@ -565,15 +587,16 @@ function DeleteSection({
           "error",
           await responseMessage(response, copy.settingsDeleteFailed),
         );
+        setPending(false);
         return;
       }
       const supabase = createSupabaseBrowserClient();
       await supabase.auth.signOut();
+      setOpen(false);
       notifyAction("success", copy.accountDeleted);
       onDeleted();
     } catch {
       notifyAction("error", copy.settingsDeleteFailed);
-    } finally {
       setPending(false);
     }
   }
@@ -610,6 +633,40 @@ function DeleteSection({
           </Button>
         </FormActions>
       </form>
+      <AlertDialog
+        open={open}
+        onOpenChange={(next) => {
+          if (pending) {
+            return;
+          }
+          setOpen(next);
+        }}
+      >
+        <AlertDialogContent size="sm">
+          <AlertDialogHeader>
+            <AlertDialogTitle>{dialog.title}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {dialog.description}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={pending}>
+              {dialog.cancel}
+            </AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              disabled={pending}
+              aria-busy={pending}
+              onClick={(event) => {
+                event.preventDefault();
+                void onConfirm();
+              }}
+            >
+              {pending ? copy.settingsDeleting : dialog.confirm}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Section>
   );
 }

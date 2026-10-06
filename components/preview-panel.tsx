@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
+import { Table2Icon } from "lucide-react";
 
 import { PreviewTableSkeleton } from "@/components/loading-skeleton";
 import { Card } from "@/components/ui/card";
@@ -52,8 +53,19 @@ export function PreviewPanel(
 
   if (phase !== "ready" || tabs.length === 0) {
     return (
-      <Card className="min-h-80 p-6">
-        <p className="text-sm">{copy.emptyPreview}</p>
+      <Card className="flex min-h-80 items-center justify-center p-6">
+        <div className="flex max-w-xs flex-col items-center gap-3 text-center">
+          <Table2Icon
+            aria-hidden
+            className="text-muted-foreground size-8 stroke-[1.5]"
+          />
+          <div className="flex flex-col gap-1">
+            <p className="text-sm font-semibold">{copy.emptyPreview}</p>
+            <p className="text-muted-foreground text-sm">
+              {copy.emptyPreviewHelp}
+            </p>
+          </div>
+        </div>
       </Card>
     );
   }

@@ -8,7 +8,8 @@ import { notifyAction } from "@/components/notify-action";
 import { PublicShell } from "@/components/public-shell";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { IconInput } from "@/components/icon-input";
+import { PasswordInput } from "@/components/password-input";
 import { Label } from "@/components/ui/label";
 import { createSupabaseBrowserClient } from "@/src/auth/browser";
 import { recoveryRedirect } from "@/src/auth/recovery";
@@ -251,7 +252,8 @@ function AuthFormFields({
                 <Label htmlFor="name" className="font-semibold">
                   Name
                 </Label>
-                <Input
+                <IconInput
+                  kind="name"
                   id="name"
                   name="name"
                   type="text"
@@ -274,7 +276,8 @@ function AuthFormFields({
                 <Label htmlFor="email" className="font-semibold">
                   Email
                 </Label>
-                <Input
+                <IconInput
+                  kind="email"
                   id="email"
                   name="email"
                   type="email"
@@ -297,10 +300,10 @@ function AuthFormFields({
                 <Label htmlFor="password" className="font-semibold">
                   {mode === "reset-password" ? "New password" : "Password"}
                 </Label>
-                <Input
+                <PasswordInput
+                  kind="password"
                   id="password"
                   name="password"
-                  type="password"
                   autoComplete={
                     mode === "sign-in" ? "current-password" : "new-password"
                   }
@@ -322,10 +325,10 @@ function AuthFormFields({
                 <Label htmlFor="confirm-password" className="font-semibold">
                   Confirm password
                 </Label>
-                <Input
+                <PasswordInput
+                  kind="confirm"
                   id="confirm-password"
                   name="confirm"
-                  type="password"
                   autoComplete="new-password"
                   value={confirm}
                   aria-invalid={errors.confirm !== null}

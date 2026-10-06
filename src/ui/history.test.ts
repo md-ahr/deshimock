@@ -1,6 +1,60 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
-import { historyBanner, sortHistory } from "./history";
+import { copy } from "../config/copy";
+import { historyBanner, historyListView, sortHistory } from "./history";
+
+it("centers the history empty state with an icon and Generate", () => {
+  expect(copy.historyEmpty).toBe("No saved runs yet.");
+  expect(copy.historyEmptyHelp).toBe(
+    "Generate mock data on the workbench first.",
+  );
+  const source = readFileSync("components/history-table.tsx", "utf8");
+  const emptyBranch = source.slice(
+    source.indexOf('view.kind === "empty"'),
+    source.indexOf("<Table>"),
+  );
+  expect(emptyBranch).toContain("HistoryIcon");
+  expect(emptyBranch).toContain("historyEmpty");
+  expect(emptyBranch).toContain("historyEmptyHelp");
+  expect(emptyBranch).toContain("navGenerate");
+  expect(emptyBranch).toContain("items-center");
+  expect(emptyBranch).toContain("justify-center");
+  expect(emptyBranch).toContain("text-center");
+  expect(emptyBranch).not.toContain("TableHeader");
+});
+
+it("hides history table chrome when there are no runs", () => {
+  expect(historyListView([])).toEqual({ kind: "empty" });
+  expect(
+    historyListView([
+      {
+        id: "1",
+        schemaName: "employees",
+        rowsPerTable: 20,
+        createdAt: "2026-10-05T00:00:00.000Z",
+      },
+    ]),
+  ).toEqual({
+    kind: "table",
+    rows: [
+      {
+        id: "1",
+        schemaName: "employees",
+        rowsPerTable: 20,
+        createdAt: "2026-10-05T00:00:00.000Z",
+      },
+    ],
+  });
+  const source = readFileSync("components/history-table.tsx", "utf8");
+  expect(source).toContain("historyListView");
+  expect(source).toMatch(/view\.kind === "empty"/);
+  const emptyBranch = source.slice(
+    source.indexOf('view.kind === "empty"'),
+    source.indexOf("<Table>"),
+  );
+  expect(emptyBranch).toContain("historyEmpty");
+  expect(emptyBranch).not.toContain("TableHeader");
+});
 
 it("sorts newest first and does not call Gemini on reopen", () => {
   expect(historyBanner()).toBe("Saved run. No new generation.");

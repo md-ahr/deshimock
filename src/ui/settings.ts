@@ -57,6 +57,20 @@ export function deleteAccountConfirmed(input: {
   return input.typed.trim().toLowerCase() === email.toLowerCase();
 }
 
+export function deleteAccountDialog(): {
+  title: string;
+  description: string;
+  cancel: string;
+  confirm: string;
+} {
+  return {
+    title: copy.settingsDeleteDialogTitle,
+    description: copy.settingsDeleteHelper,
+    cancel: copy.settingsDeleteCancel,
+    confirm: copy.settingsDeleteAction,
+  };
+}
+
 export function parseAppearance(value: string | undefined): Appearance {
   return value === "light" ? "light" : "dark";
 }

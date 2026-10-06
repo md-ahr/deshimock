@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="DeshiMock">
+  <rect width="32" height="32" rx="8" fill="#0a0a0a"/>
+  <path
+    fill="none"
+    stroke="#38d097"
+    stroke-width="2.06"
+    stroke-linejoin="miter"
+    stroke-miterlimit="2"
+    d="M 5.03 5.03 H 16 A 10.97 10.97 0 1 1 16 26.97 H 5.03 Z"
+  />
+  <path
+    fill="none"
+    stroke="#058d67"
+    stroke-width="1.95"
+    stroke-linejoin="miter"
+    stroke-miterlimit="2"
+    d="M 9.15 9.15 H 16 A 6.85 6.85 0 1 1 16 22.85 H 9.15 Z"
+  />
+  <path
+    fill="none"
+    stroke="#38d097"
+    stroke-width="2.45"
+    stroke-linejoin="miter"
+    stroke-miterlimit="1.5"
+    d="M 7.55 6.5 L 15.55 16 L 7.55 25.5 Z"
+  />
+</svg>

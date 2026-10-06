@@ -23,6 +23,15 @@ export function sortHistory<T extends { createdAt: string }>(rows: T[]): T[] {
   );
 }
 
+export function historyListView(
+  rows: HistoryListItem[],
+): { kind: "empty" } | { kind: "table"; rows: HistoryListItem[] } {
+  if (rows.length === 0) {
+    return { kind: "empty" };
+  }
+  return { kind: "table", rows };
+}
+
 export type HistoryListItem = {
   id: string;
   schemaName: string;

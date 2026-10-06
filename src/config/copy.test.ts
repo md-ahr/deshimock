@@ -7,6 +7,9 @@ it("uses the workbench sentences", () => {
   );
   expect(copy.storage).toBe("Saved to your account. Not executed.");
   expect(copy.emptyPreview).toBe("Generated tables show up here.");
+  expect(copy.emptyPreviewHelp).toBe(
+    "Paste SQL or Prisma on the left, then Generate.",
+  );
   expect(copy.generating).toBe("Generating…");
   expect(copy.ready).toBe("Ready");
   expect(copy.savedRun).toBe("Saved run. No new generation.");
@@ -25,7 +28,10 @@ it("uses the workbench sentences", () => {
   expect(copy.profileUnavailable).toBe(
     "Your profile is not available right now.",
   );
-  expect(copy.historyEmpty).toContain("No saved runs");
+  expect(copy.historyEmpty).toBe("No saved runs yet.");
+  expect(copy.historyEmptyHelp).toBe(
+    "Generate mock data on the workbench first.",
+  );
   expect(copy.savedSchemasEmpty).toBe("No saved runs yet");
   expect(copy.signInTitle).toBe("Sign in");
   expect(copy.signUpTitle).toBe("Sign up");
@@ -38,6 +44,8 @@ it("uses the workbench sentences", () => {
   expect(copy.productName).toBe("DeshiMock");
   expect(copy.emailRequired).toBe("Enter an email address.");
   expect(copy.passwordRequired).toBe("Enter a password.");
+  expect(copy.showPassword).toBe("Show password");
+  expect(copy.hidePassword).toBe("Hide password");
   expect(copy.nameRequired).toBe("Enter your name.");
   expect(copy.schemaNameLabel).toBe("Schema name");
   expect(copy.saveSchema).toBe("Save");

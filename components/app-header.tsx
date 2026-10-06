@@ -4,9 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 
+import { BrandMark } from "@/components/brand-mark";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { UserMenu } from "@/components/user-menu";
-import { copy } from "@/src/config/copy";
 import { headerNavItems } from "@/src/ui/header-nav";
 import { cn } from "cn";
 
@@ -29,9 +29,7 @@ function AppHeaderChrome({ pathname }: { pathname: string }) {
     <header className="border-border border-b pb-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex min-w-0 flex-wrap items-center gap-x-8 gap-y-3">
-          <Link href="/" className="text-base font-semibold tracking-tight">
-            {copy.productName}
-          </Link>
+          <BrandMark />
           <nav
             aria-label="Main"
             className="bg-card border-border flex items-center gap-1 rounded-lg border p-1"

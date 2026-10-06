@@ -1,6 +1,21 @@
+import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
+import { copy } from "../config/copy";
 import { parseSql } from "../schema/parse-sql";
 import { previewTabs } from "./preview";
+
+it("centers the empty preview with a table icon and helper", () => {
+  expect(copy.emptyPreview).toBe("Generated tables show up here.");
+  expect(copy.emptyPreviewHelp).toBe(
+    "Paste SQL or Prisma on the left, then Generate.",
+  );
+  const source = readFileSync("components/preview-panel.tsx", "utf8");
+  expect(source).toContain("Table2Icon");
+  expect(source).toContain("emptyPreviewHelp");
+  expect(source).toContain("items-center");
+  expect(source).toContain("justify-center");
+  expect(source).toContain("text-center");
+});
 
 it("lists employees before payroll_items and keeps the shared id", () => {
   const ir = parseSql(`

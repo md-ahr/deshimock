@@ -1,10 +1,14 @@
+import { readFileSync } from "node:fs";
+
 import { expect, it } from "vitest";
 
 import { contrastRatio } from "../config/contrast";
 import { lightTokens } from "../config/tokens";
+
 import {
   appearanceClass,
   deleteAccountConfirmed,
+  deleteAccountDialog,
   nextAppearance,
   parseAppearance,
   passwordChangeError,
@@ -60,6 +64,21 @@ it("requires a name, the current password, and a matching confirmation", () => {
   ).toBe(false);
   expect(deleteAccountConfirmed({ email: null, typed: "DELETE" })).toBe(true);
   expect(deleteAccountConfirmed({ email: null, typed: "delete" })).toBe(false);
+});
+
+it("confirms account delete in a dialog, not window.confirm", () => {
+  expect(deleteAccountDialog()).toEqual({
+    title: "Delete this account?",
+    description:
+      "This removes your account, saved schemas, and history. This cannot be undone.",
+    cancel: "Cancel",
+    confirm: "Delete account",
+  });
+
+  const form = readFileSync("components/settings-form.tsx", "utf8");
+  expect(form).toContain("AlertDialog");
+  expect(form).toContain("deleteAccountDialog");
+  expect(form).not.toContain("window.confirm");
 });
 
 it("flips the header theme between dark and light", () => {

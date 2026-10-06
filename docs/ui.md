@@ -94,8 +94,11 @@ Do not restyle `components/ui`. Do not hand-write a primitive. Do not add a seco
 
 | Product component | Page | Primitives it may use |
 | --- | --- | --- |
+| `components/brand-mark.tsx` | Header and public shell | none |
 | `components/app-header.tsx` | Every signed-in page | button |
-| `components/auth-form.tsx` | `/login`, `/signup` | card, label, input, button |
+| `components/auth-form.tsx` | `/login`, `/signup` | card, label, input, button, `IconInput`, `PasswordInput` |
+| `components/icon-input.tsx` | Auth name and email fields | input |
+| `components/password-input.tsx` | Auth and settings password fields | input, button |
 | `components/public-shell.tsx` | Auth, `not-found`, `error` | button |
 | `components/schema-form.tsx` | `/` | label, textarea, input, button |
 | `components/preview-panel.tsx` | `/`, `/history/[id]` | card, tabs, skeleton, alert |
@@ -103,6 +106,7 @@ Do not restyle `components/ui`. Do not hand-write a primitive. Do not add a seco
 | `components/history-table.tsx` | `/history` | table, button, `HistoryTime`, `HistoryDeleteButton` |
 | `components/history-time.tsx` | `/history` | none |
 | `components/history-delete-button.tsx` | `/history`, `/history/[id]` | button, alert-dialog |
+| `components/settings-form.tsx` | `/settings` | button, input, label, alert-dialog, `PasswordInput` |
 | `components/run-view.tsx` | `/history/[id]` | button, `PreviewPanel`, `DownloadBar`, `HistoryDeleteButton` |
 | `components/status-panel.tsx` | `not-found`, `error` | card, button |
 | `components/profile-panel.tsx` | `/profile` | card |
@@ -154,15 +158,18 @@ Nulls only on nullable columns. Primary keys and `NOT NULL` stay filled.
 - Clear control: `Clear schema`. It empties the field and leaves the row count. Escape does not clear the schema.
 - Storage: `Saved to your account. Not executed.`
 - Empty preview: `Generated tables show up here.`
+  Helper `Paste SQL or Prisma on the left, then Generate.`
 - In flight: `Generating…`
 - Success status: `Ready`
 - History banner: `Saved run. No new generation.`
 - History retention: `Runs older than 7 days are removed automatically.`
+- History empty: `No saved runs yet.` Helper `Generate mock data on the workbench first.` Control `Generate`.
 - Missing page: `Page not found`. Helper `That URL is not a DeshiMock page.` Control `Back to home`.
 - Missing history run: `This run is not available.` Helper `It may have been deleted, or it is older than 7 days.`
 - History load error: `This saved run could not be loaded.` Helper `Go back home and try opening it from History.`
 - Thrown page error: `Something went wrong.` Helper `This page could not be shown. Try again.`
 - History delete: `Delete`. Confirm with `Delete this saved run? This cannot be undone.`
+- Account delete: type the account email, then confirm with `Delete this account?` in a dialog. `This cannot be undone.`
 - Profile: title `Profile`. Helper `Your name is shown on the account menu.` Labels `Name`, `Email`, and `Member since`. A missing value says `Not set`. The member date includes `Pacific time`. A missing profile says `Your profile is not available right now.`
 - Quota: `n of 20 runs left today`
 - Limits, shown before the user hits them: `Default 20 rows, maximum 100.` `Maximum 8 tables.` `One run at a time.`
@@ -177,7 +184,7 @@ Do not say the schema is discarded. Do not offer a repair prompt.
 
 WCAG 2.1 AA on every shipped screen.
 
-- Every control has a visible label.
+- Every control has a visible label. Password fields include a `Show password` / `Hide password` eye control. Name, email, and password fields also show a decorative user, mail, or lock icon.
 - Tab order: quota and account, saved schema, Clear schema, textarea, row count, Generate, tabs, table, downloads.
 - Progress is `aria-live="polite"`. Field validation stays on the control. Action success and error use a toast.
 - On a validation error, focus the alert. On a successful generate, focus the preview heading. Do not move focus on each progress tick.
