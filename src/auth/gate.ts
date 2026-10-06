@@ -1,10 +1,12 @@
 import { routes } from "../config/routes";
 
-const PUBLIC_PATHS = new Set<string>([
-  routes.login,
-  routes.signup,
-  routes.forgotPassword,
-]);
+function isPublicAuthPath(pathname: string): boolean {
+  return (
+    pathname === routes.login ||
+    pathname === routes.signup ||
+    pathname === routes.forgotPassword
+  );
+}
 
 const PROTECTED_PREFIXES = [
   routes.workbench,
@@ -32,7 +34,7 @@ export function gateDecision(input: {
     return { type: "next" };
   }
 
-  if (PUBLIC_PATHS.has(input.pathname)) {
+  if (isPublicAuthPath(input.pathname)) {
     if (input.hasSession) {
       return { type: "redirect", pathname: routes.workbench };
     }
