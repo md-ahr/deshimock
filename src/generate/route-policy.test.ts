@@ -9,6 +9,8 @@ it("keeps the key and the raw paste out of the route's model call site", () => {
   expect(route).toContain("request.signal");
   expect(route).toContain("runsLeft");
   expect(route).toContain("ModelQuotaError");
+  expect(route).toContain("isModelTimeoutError");
+  expect(route).toContain("copy.runTimeout");
   expect(route).not.toContain("console.log");
   expect(route).not.toContain("execute_sql");
   expect(route).not.toContain("user_schemas");

@@ -5,6 +5,7 @@ import { copy } from "@/src/config/copy";
 import { readServerEnv } from "@/src/config/env";
 import { redact } from "@/src/config/redact";
 import { generateTable, ModelQuotaError } from "@/src/glm/client";
+import { isModelTimeoutError } from "@/src/glm/timeout-error";
 import { generateRun } from "@/src/generate/run";
 import { runsToday } from "@/src/quota/history-count";
 import { createInflight, type RunLease } from "@/src/quota/inflight";
@@ -147,6 +148,7 @@ export async function POST(request: Request) {
           irJson: call.irJson,
           fetchImpl: fetch,
           signal: request.signal,
+          abortMs: call.abortMs,
         }),
     });
 
@@ -164,6 +166,9 @@ export async function POST(request: Request) {
     }
     if (validationMessages.has(message)) {
       return Response.json({ message }, { status: 400 });
+    }
+    if (isModelTimeoutError(error)) {
+      return Response.json({ message: copy.runTimeout }, { status: 502 });
     }
 
     process.stderr.write(

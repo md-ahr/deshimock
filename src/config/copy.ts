@@ -174,6 +174,7 @@ export const copy = {
   configFailure:
     "DeshiMock is not available right now. Try again in a few minutes.",
   runFailure: "This run did not finish. Your schema is still here.",
+  runTimeout: "Generation timed out. Try fewer rows per table, or run again.",
   modelQuota: (delayMs: number) => {
     if (delayMs >= 3_600_000) {
       const hours = Math.ceil(delayMs / 3_600_000);

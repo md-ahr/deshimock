@@ -17,6 +17,9 @@ it("matches the production caps a user is told about", () => {
     glmModel: "glm-5.3-flash",
     glmBaseUrl: "https://api.z.ai/api/coding/paas/v4",
     glmAbortMs: 30_000,
+    glmAbortBaseMs: 20_000,
+    glmAbortPerRowMs: 1_000,
+    glmAbortMaxMs: 90_000,
     glmMaxOutputTokens: 8192,
     glmTemperature: 0,
   });

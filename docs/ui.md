@@ -46,7 +46,7 @@ One `h1` per page: `Bangladesh mock data from SQL or Prisma.`, `Generate mock da
 | `app/layout.tsx` | Geist, Geist Mono, `lang="en"`, `class="dark"` on `html`, title `DeshiMock` |
 | `app/globals.css` | Tokens below. After `shadcn init`, put these values back. |
 | `app/page.tsx` | Imports `MarketingPage` only. No control markup. |
-| `app/generate/page.tsx` | Imports the workbench components. No control markup. |
+| `app/generate/page.tsx` | Imports `WorkbenchColumns` and quota chrome. No control markup. |
 | Login, signup, forgot-password, and reset-password routes | Import `AuthForm` only |
 | `app/history/page.tsx` | Imports `HistoryTable` only |
 | `app/history/[id]/page.tsx` | Imports `RunView` only |
@@ -111,6 +111,7 @@ Do not restyle `components/ui`. Do not hand-write a primitive. Do not add a seco
 | `components/icon-input.tsx` | Auth name and email fields | input |
 | `components/password-input.tsx` | Auth and settings password fields | input, button |
 | `components/public-shell.tsx` | Auth, `not-found`, `error` | button |
+| `components/workbench-columns.tsx` | `/generate` | `SchemaForm`, `PreviewPanel` |
 | `components/schema-form.tsx` | `/generate` | label, textarea, input, button |
 | `components/preview-panel.tsx` | `/generate`, `/history/[id]` | card, tabs, skeleton, alert |
 | `components/download-bar.tsx` | `/generate`, `/history/[id]` | button |

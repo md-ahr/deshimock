@@ -113,8 +113,8 @@ it("keeps session reads off the page and mounts marketing on /", () => {
   expect(page).toContain("<MarketingPage");
   expect(page).not.toContain("SchemaForm");
   expect(page).not.toContain("cookies(");
-  expect(generate).toContain("SchemaForm");
-  expect(generate).toContain("PreviewPanel");
+  expect(generate).toContain("WorkbenchColumns");
+  expect(generate).not.toContain("SchemaForm");
   expect(generate).not.toContain("cookies(");
   expect(session).toContain('"use cache: private"');
   expect(marketingPage).toContain("hasSignedInSession");

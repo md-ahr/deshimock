@@ -178,8 +178,8 @@ export function retryDelayMs(header: string | null, body: string): number {
   return 0;
 }
 
-function callSignal(caller?: AbortSignal): AbortSignal {
-  const timeout = AbortSignal.timeout(limits.glmAbortMs);
+function callSignal(abortMs: number, caller?: AbortSignal): AbortSignal {
+  const timeout = AbortSignal.timeout(abortMs);
   if (!caller) {
     return timeout;
   }
@@ -234,6 +234,7 @@ async function postTable(
   model: string,
   irJson: string,
   fetchImpl: typeof fetch,
+  abortMs: number,
   signal?: AbortSignal,
 ): Promise<Response> {
   return fetchImpl(chatEndpoint(baseUrl), {
@@ -243,7 +244,7 @@ async function postTable(
       authorization: `Bearer ${apiKey}`,
     },
     body: requestBody(model, irJson),
-    signal: callSignal(signal),
+    signal: callSignal(abortMs, signal),
   });
 }
 
@@ -254,7 +255,9 @@ export async function generateTable(input: {
   irJson: string;
   fetchImpl: typeof fetch;
   signal?: AbortSignal;
+  abortMs?: number;
 }): Promise<string> {
+  const abortMs = input.abortMs ?? limits.glmAbortMs;
   throwIfAborted(input.signal);
   let response = await postTable(
     input.apiKey,
@@ -262,6 +265,7 @@ export async function generateTable(input: {
     input.model,
     input.irJson,
     input.fetchImpl,
+    abortMs,
     input.signal,
   );
 
@@ -270,10 +274,10 @@ export async function generateTable(input: {
       response.headers.get("retry-after"),
       await response.text(),
     );
-    if (response.status === 429 && delay >= limits.glmAbortMs) {
+    if (response.status === 429 && delay >= abortMs) {
       throw new ModelQuotaError(delay);
     }
-    if (delay >= limits.glmAbortMs) {
+    if (delay >= abortMs) {
       throw new Error("model request failed");
     }
     await waitForRetry(delay, input.signal);
@@ -283,6 +287,7 @@ export async function generateTable(input: {
       input.model,
       input.irJson,
       input.fetchImpl,
+      abortMs,
       input.signal,
     );
   }

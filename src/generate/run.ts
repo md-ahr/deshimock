@@ -1,3 +1,4 @@
+import { glmAbortMsForRows, glmRowChunks } from "../config/model-budget";
 import { toCsvByTable, toJsonExport, toSqlInserts } from "../export/format";
 import { acceptModelJson } from "../gemini/accept";
 import { repairRow } from "../locale/bd";
@@ -12,6 +13,7 @@ export type ModelCall = {
   irJson: string;
   rows: number;
   parentKeys: Record<string, Array<string | number>>;
+  abortMs: number;
 };
 
 function parentKeysFor(
@@ -35,6 +37,34 @@ function parentKeysFor(
   }
 
   return keys;
+}
+
+async function modelRowsForTable(
+  table: TableIr,
+  rowsPerTable: number,
+  planned: RowSet,
+  callModel: (call: ModelCall) => Promise<string>,
+): Promise<Row[]> {
+  const parentKeys = parentKeysFor(table, planned);
+  const chunks = glmRowChunks(rowsPerTable);
+  const combined: Row[] = [];
+
+  for (const chunkRows of chunks) {
+    const text = await callModel({
+      table: table.name,
+      irJson: JSON.stringify({
+        ...table,
+        rows: chunkRows,
+        parentKeys,
+      }),
+      rows: chunkRows,
+      parentKeys,
+      abortMs: glmAbortMsForRows(chunkRows),
+    });
+    combined.push(...acceptModelJson(text).rows);
+  }
+
+  return combined.slice(0, rowsPerTable);
 }
 
 function repairTableRows(table: TableIr, rows: Row[]): Row[] {
@@ -89,15 +119,14 @@ export async function generateRun(input: {
         throw new Error(`missing table ${tableName}`);
       }
 
-      const parentKeys = parentKeysFor(table, planned);
-      const text = await input.callModel({
-        table: tableName,
-        irJson: JSON.stringify({ ...table, rows: rowCount.rows, parentKeys }),
-        rows: rowCount.rows,
-        parentKeys,
-      });
+      const rows = await modelRowsForTable(
+        table,
+        rowCount.rows,
+        planned,
+        input.callModel,
+      );
 
-      return { table, body: acceptModelJson(text) };
+      return { table, body: { table: table.name, rows } };
     }),
   );
 

@@ -17,6 +17,15 @@ it("centers the empty preview with a table icon and helper", () => {
   expect(source).toContain("text-center");
 });
 
+it("sticks the preview column below the header on desktop", () => {
+  const columns = readFileSync("components/workbench-columns.tsx", "utf8");
+  const page = readFileSync("app/generate/page.tsx", "utf8");
+  expect(columns).toContain("pageFrame.previewAside");
+  expect(columns).toContain("PreviewPanel");
+  expect(page).toContain("WorkbenchColumns");
+  expect(page).not.toContain("<SchemaForm");
+});
+
 it("lists employees before payroll_items and keeps the shared id", () => {
   const ir = parseSql(`
     CREATE TABLE payroll_items (

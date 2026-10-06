@@ -55,6 +55,9 @@ it("uses the workbench sentences", () => {
   expect(copy.saveFailure).toContain("saving to your account failed");
   expect(copy.saveFailure).toContain("SUPABASE_SERVICE_ROLE_KEY");
   expect(copy.tryAgain).toBe("Try again");
+  expect(copy.runTimeout).toBe(
+    "Generation timed out. Try fewer rows per table, or run again.",
+  );
   expect(copy.unrecognizedSchema).toBe(
     "Paste a SQL CREATE TABLE statement or a Prisma model.",
   );

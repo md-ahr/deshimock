@@ -35,3 +35,27 @@ it("calls once per table with IR and overwrites the foreign key", async () => {
   );
   expect(result.csv.employees).toContain("Fatema Akter");
 });
+
+it("chunks large row counts into multiple model calls per table", async () => {
+  const calls: { table: string; rows: number }[] = [];
+  await generateRun({
+    source: `CREATE TABLE items (id INTEGER PRIMARY KEY, label TEXT NOT NULL);`,
+    rowsPerTable: 52,
+    callModel: async (call) => {
+      calls.push({ table: call.table, rows: call.rows });
+      return JSON.stringify({
+        table: call.table,
+        rows: Array.from({ length: call.rows }, (_, index) => ({
+          id: index + 1,
+          label: `Row ${index + 1}`,
+        })),
+      });
+    },
+  });
+
+  expect(calls).toEqual([
+    { table: "items", rows: 20 },
+    { table: "items", rows: 20 },
+    { table: "items", rows: 12 },
+  ]);
+});
