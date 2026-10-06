@@ -17,3 +17,19 @@ it("sorts newest first and does not call Gemini on reopen", () => {
   expect(list).not.toContain("gemini");
   expect(list).not.toContain("generateTable");
 });
+
+it("caches history by user id and keeps time outside the cache", () => {
+  const source = readFileSync("src/ui/history.ts", "utf8");
+  expect(source).toContain('"use cache"');
+  expect(source).toContain("historyCacheTag");
+  expect(source).toContain('cacheLife("minutes")');
+  expect(source).toContain('cacheLife("hours")');
+  expect(source).toContain('"use cache: private"');
+  const cacheBlock = source.slice(
+    source.indexOf("async function listHistoryByUserId"),
+  );
+  expect(cacheBlock).not.toContain("new Date()");
+  expect(
+    cacheBlock.slice(0, cacheBlock.indexOf("export async function")),
+  ).not.toContain("purgeExpiredHistory");
+});
