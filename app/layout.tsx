@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Suspense } from "react";
 
+import { AppToaster } from "@/components/app-toaster";
+import { ThemeProvider } from "@/components/theme-toggle";
 import { shell } from "@/src/config/shell";
+import { themeBootstrapScript } from "@/src/ui/settings";
 
 import "./globals.css";
 
@@ -29,12 +33,22 @@ export default function RootLayout({
   return (
     <html
       lang={shell.lang}
-      className={`${geistSans.variable} ${geistMono.variable} ${shell.htmlClass} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} dark h-full antialiased`}
+      style={{ colorScheme: "dark" }}
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBootstrapScript() }} />
+      </head>
       <body
         className={`${geistSans.variable} flex min-h-full flex-col font-normal`}
       >
-        {children}
+        <ThemeProvider>
+          {children}
+          <Suspense fallback={null}>
+            <AppToaster />
+          </Suspense>
+        </ThemeProvider>
       </body>
     </html>
   );

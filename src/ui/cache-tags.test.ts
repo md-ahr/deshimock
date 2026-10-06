@@ -37,3 +37,21 @@ it("opts the app into Cache Components", () => {
     "cacheComponents: true",
   );
 });
+
+it("keeps pages and the root layout free of cookies()", () => {
+  const blocked = [
+    "app/layout.tsx",
+    "app/page.tsx",
+    "app/login/page.tsx",
+    "app/signup/page.tsx",
+    "app/forgot-password/page.tsx",
+    "app/reset-password/page.tsx",
+    "app/history/page.tsx",
+    "app/history/[id]/page.tsx",
+    "app/profile/page.tsx",
+    "app/settings/page.tsx",
+  ];
+  for (const file of blocked) {
+    expect(readFileSync(file, "utf8")).not.toContain("cookies(");
+  }
+});

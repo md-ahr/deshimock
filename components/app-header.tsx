@@ -1,64 +1,64 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 
-import { Button } from "@/components/ui/button";
-import { createSupabaseBrowserClient } from "@/src/auth/browser";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { UserMenu } from "@/components/user-menu";
 import { copy } from "@/src/config/copy";
-import { limits } from "@/src/config/limits";
-import { pacificDay, runsLeft } from "@/src/quota/pacific";
+import { headerNavItems } from "@/src/ui/header-nav";
+import { cn } from "cn";
 
 export function AppHeader() {
-  const router = useRouter();
-  const [left, setLeft] = useState<number>(limits.runsPerPacificDay);
+  return (
+    <Suspense fallback={<AppHeaderChrome pathname="/" />}>
+      <AppHeaderWithPath />
+    </Suspense>
+  );
+}
 
-  useEffect(() => {
-    let active = true;
+function AppHeaderWithPath() {
+  return <AppHeaderChrome pathname={usePathname()} />;
+}
 
-    void (async () => {
-      try {
-        const supabase = createSupabaseBrowserClient();
-        const { data: userData } = await supabase.auth.getUser();
-        if (!userData.user) {
-          return;
-        }
-
-        const { data } = await supabase
-          .from("generation_history")
-          .select("created_at")
-          .eq("user_id", userData.user.id);
-        const today = pacificDay(new Date());
-        const used = ((data ?? []) as { created_at: string }[]).filter(
-          (row) => pacificDay(new Date(row.created_at)) === today,
-        ).length;
-        if (active) {
-          setLeft(runsLeft(used));
-        }
-      } catch {
-        // Keep the daily cap when the account count cannot be read.
-      }
-    })();
-
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  async function signOut() {
-    const supabase = createSupabaseBrowserClient();
-    await supabase.auth.signOut();
-    router.push("/login");
-  }
+function AppHeaderChrome({ pathname }: { pathname: string }) {
+  const nav = headerNavItems(pathname);
 
   return (
-    <header className="flex flex-wrap items-center justify-between gap-4">
-      <p className="text-sm font-semibold">{copy.productName}</p>
-      <p className="text-xs">{copy.quota(left)}</p>
-      <p className="text-muted-foreground text-xs">{copy.quotaReset}</p>
-      <Button type="button" variant="outline" onClick={() => void signOut()}>
-        {copy.signOut}
-      </Button>
+    <header className="border-border border-b pb-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-8 gap-y-3">
+          <Link href="/" className="text-base font-semibold tracking-tight">
+            {copy.productName}
+          </Link>
+          <nav
+            aria-label="Main"
+            className="bg-card border-border flex items-center gap-1 rounded-lg border p-1"
+          >
+            {nav.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={item.active ? "page" : undefined}
+                className={cn(
+                  "rounded-md px-3 py-1.5 text-sm transition-colors",
+                  item.active
+                    ? "bg-muted text-foreground font-semibold"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <UserMenu />
+        </div>
+      </div>
     </header>
   );
 }
