@@ -39,6 +39,7 @@ it("uses the workbench sentences", () => {
   expect(copy.hasAccount).toBe("Already have an account?");
   expect(copy.forgotPassword).toBe("Forgot password?");
   expect(copy.resetSent).toBe("Check your email for a reset link.");
+  expect(copy.mailConfirmSubject).toBe("Confirm your DeshiMock email");
   expect(copy.passwordMismatch).toBe("Enter the same password in both fields.");
   expect(copy.passwordTooShort).toBe("Use at least 6 characters.");
   expect(copy.productName).toBe("DeshiMock");

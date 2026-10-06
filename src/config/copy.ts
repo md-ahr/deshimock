@@ -48,6 +48,34 @@ export const copy = {
     "Enter the email on your account. We will send a reset link.",
   sendResetLink: "Send reset link",
   resetSent: "Check your email for a reset link.",
+  mailConfirmSubject: "Confirm your DeshiMock email",
+  mailRecoverySubject: "Reset your DeshiMock password",
+  mailMagicLinkSubject: "Your DeshiMock sign-in link",
+  mailEmailChangeSubject: "Confirm your new DeshiMock email",
+  mailInviteSubject: "You're invited to DeshiMock",
+  mailReauthSubject: "{{ .Token }} is your DeshiMock code",
+  mailPasswordChangedSubject: "Your DeshiMock password was changed",
+  mailEmailChangedSubject: "Your DeshiMock email was changed",
+  mailIgnoreUnrequested:
+    "If you did not ask for this, you can ignore this email.",
+  mailConfirmHelp:
+    "You signed up to generate Bangladesh mock data from SQL or Prisma. Confirm this address to finish.",
+  mailConfirmAction: "Confirm email",
+  mailRecoveryHelp:
+    "We received a request to reset the password on this DeshiMock account.",
+  mailRecoveryAction: "Choose a new password",
+  mailMagicHelp:
+    "Use this one-time link to sign in to DeshiMock. It expires shortly.",
+  mailMagicAction: "Sign in",
+  mailEmailChangeHelp: "Confirm this new address for your DeshiMock account:",
+  mailEmailChangeAction: "Confirm new email",
+  mailInviteHelp:
+    "You were invited to generate Bangladesh mock data with DeshiMock.",
+  mailInviteAction: "Accept invitation",
+  mailReauthHelp: "Use this code to verify it is you. It expires shortly.",
+  mailPasswordChangedHelp:
+    "The password on your DeshiMock account was just changed. If this was not you, reset it from the sign-in page.",
+  mailEmailChangedHelp: "The email on your DeshiMock account was changed.",
   resetCooldown: (seconds: number) =>
     seconds === 1
       ? "Try again in 1 second."

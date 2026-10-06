@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <body style="margin: 0; padding: 0; background: #0a0a0a">
+    <table
+      role="presentation"
+      width="100%"
+      cellspacing="0"
+      cellpadding="0"
+      style="background: #0a0a0a"
+    >
+      <tr>
+        <td align="center" style="padding: 32px 16px">
+          <table
+            role="presentation"
+            width="480"
+            cellspacing="0"
+            cellpadding="0"
+            style="
+              max-width: 480px;
+              width: 100%;
+              background: #111111;
+              border: 1px solid #27272a;
+            "
+          >
+            <tr>
+              <td
+                style="
+                  height: 4px;
+                  line-height: 4px;
+                  background: #34d399;
+                  font-size: 0;
+                "
+              >
+                &nbsp;
+              </td>
+            </tr>
+            <tr>
+              <td
+                style="
+                  padding: 24px 24px 8px;
+                  font-family: Arial, Helvetica, sans-serif;
+                  font-size: 14px;
+                  font-weight: 600;
+                  color: #fafafa;
+                "
+              >
+                DeshiMock
+              </td>
+            </tr>
+            <tr>
+              <td
+                style="
+                  padding: 8px 24px 0;
+                  font-family: Arial, Helvetica, sans-serif;
+                  font-size: 20px;
+                  font-weight: 600;
+                  color: #fafafa;
+                "
+              >
+                You're invited to DeshiMock
+              </td>
+            </tr>
+            <tr>
+              <td
+                style="
+                  padding: 12px 24px;
+                  font-family: Arial, Helvetica, sans-serif;
+                  font-size: 16px;
+                  line-height: 1.5;
+                  color: #a1a1aa;
+                "
+              >
+                {{ if .Data.name }}Hi {{ .Data.name }}.{{ else }}Hi.{{ end }}
+                You were invited to generate Bangladesh mock data with
+                DeshiMock.
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 8px 24px 16px">
+                <a
+                  href="{{ .ConfirmationURL }}"
+                  style="
+                    display: inline-block;
+                    background: #34d399;
+                    color: #052e16;
+                    font-family: Arial, Helvetica, sans-serif;
+                    font-size: 14px;
+                    font-weight: 600;
+                    text-decoration: none;
+                    padding: 12px 16px;
+                  "
+                  >Accept invitation</a
+                >
+              </td>
+            </tr>
+            <tr>
+              <td
+                style="
+                  padding: 0 24px 24px;
+                  font-family: Arial, Helvetica, sans-serif;
+                  font-size: 12px;
+                  line-height: 1.5;
+                  color: #a1a1aa;
+                "
+              >
+                If you did not ask for this, you can ignore this email.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

@@ -176,6 +176,7 @@ Nulls only on nullable columns. Primary keys and `NOT NULL` stay filled.
 - Download names: `deshimock-employees.sql` (table or schema slug, lowercase). One table downloads that CSV. Two or more tables download a zip of CSVs.
 - Sign-in footer: `Need an account?` then the `Sign up` link. Sign-up and forgot-password footer: `Already have an account?` then the `Sign in` link.
 - Forgot password: `Enter the email on your account. We will send a reset link.` After a request: `Check your email for a reset link.` An invalid link: `This reset link is invalid or expired. Request a new one.` A security wait counts down as `Try again in n seconds.` and the send button stays disabled until it reaches zero.
+- Auth emails: DeshiMock wordmark, dark `#0a0a0a` well, emerald button. Subjects include `DeshiMock`. Confirmation says you signed up to generate Bangladesh mock data from SQL or Prisma. Unrequested mail says `If you did not ask for this, you can ignore this email.` Do not mention Supabase.
 - New password: both fields required, at least 6 characters, and the same value. `Enter the same password in both fields.`
 
 Do not say the schema is discarded. Do not offer a repair prompt.
