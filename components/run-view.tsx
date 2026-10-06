@@ -7,9 +7,9 @@ import { AppHeader } from "@/components/app-header";
 import { HistoryDeleteButton } from "@/components/history-delete-button";
 import { QuotaStatus } from "@/components/quota-status";
 import { RunAgain } from "@/components/download-bar";
+import { PreviewTableSkeleton } from "@/components/loading-skeleton";
 import { PreviewPanel } from "@/components/preview-panel";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { copy } from "@/src/config/copy";
 import { toCsvByTable } from "@/src/export/format";
 import { historyBackLink } from "@/src/ui/history-back";
@@ -102,11 +102,7 @@ export function RunView({ params }: { params: Promise<{ id: string }> }) {
         <HistoryHeading />
         <QuotaStatus />
       </div>
-      <Suspense
-        fallback={
-          <Skeleton className="h-80 w-full motion-reduce:animate-none" />
-        }
-      >
+      <Suspense fallback={<PreviewTableSkeleton />}>
         <HistoryRunBody params={params} />
       </Suspense>
     </main>

@@ -9,7 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
+import { ProfileCardSkeleton } from "@/components/loading-skeleton";
 import { copy } from "@/src/config/copy";
 import { loadProfile, type ProfileFields } from "@/src/ui/profile";
 
@@ -146,11 +146,7 @@ export function ProfilePanel() {
             {copy.profileHelper}
           </p>
         </div>
-        <Suspense
-          fallback={
-            <Skeleton className="h-64 w-full motion-reduce:animate-none" />
-          }
-        >
+        <Suspense fallback={<ProfileCardSkeleton />}>
           <ProfileBody />
         </Suspense>
       </section>

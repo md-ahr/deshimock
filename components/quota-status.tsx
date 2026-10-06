@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 
+import { Skeleton } from "@/components/ui/skeleton";
 import { createSupabaseBrowserClient } from "@/src/auth/browser";
 import { copy } from "@/src/config/copy";
 import { limits } from "@/src/config/limits";
@@ -14,9 +15,7 @@ export function QuotaStatus() {
     () => getSession().runsLeft,
     () => getSession().runsLeft,
   );
-  const [fetchedLeft, setFetchedLeft] = useState<number>(
-    limits.runsPerPacificDay,
-  );
+  const [fetchedLeft, setFetchedLeft] = useState<number | null>(null);
   const left = sessionRunsLeft ?? fetchedLeft;
 
   useEffect(() => {
@@ -31,6 +30,9 @@ export function QuotaStatus() {
         const supabase = createSupabaseBrowserClient();
         const { data: userData } = await supabase.auth.getUser();
         if (!userData.user) {
+          if (active) {
+            setFetchedLeft(limits.runsPerPacificDay);
+          }
           return;
         }
 
@@ -46,7 +48,9 @@ export function QuotaStatus() {
           setFetchedLeft(runsLeft(used));
         }
       } catch {
-        // Keep the daily cap when the account count cannot be read.
+        if (active) {
+          setFetchedLeft(limits.runsPerPacificDay);
+        }
       }
     })();
 
@@ -54,6 +58,22 @@ export function QuotaStatus() {
       active = false;
     };
   }, [sessionRunsLeft]);
+
+  if (left === null) {
+    return (
+      <div
+        className="border-border bg-card w-full min-w-0 rounded-lg border px-3 py-2 sm:w-auto"
+        aria-busy="true"
+        aria-live="polite"
+      >
+        <Skeleton
+          aria-hidden
+          className="mb-1 h-5 w-40 motion-reduce:animate-none"
+        />
+        <Skeleton aria-hidden className="h-3 w-52 motion-reduce:animate-none" />
+      </div>
+    );
+  }
 
   return (
     <div

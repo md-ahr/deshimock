@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
 
+import { PreviewTableSkeleton } from "@/components/loading-skeleton";
 import { Card } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DownloadBar } from "@/components/download-bar";
 import { copy } from "@/src/config/copy";
@@ -47,18 +47,7 @@ export function PreviewPanel(
   }, [phase]);
 
   if (phase === "running") {
-    return (
-      <Card className="min-h-80 p-6">
-        <div className="flex flex-col gap-4">
-          <p aria-live="polite" className="text-sm">
-            {progressLabel(session.step)}
-          </p>
-          <Skeleton className="h-8 w-full motion-reduce:animate-none" />
-          <Skeleton className="h-8 w-full motion-reduce:animate-none" />
-          <Skeleton className="h-8 w-3/4 motion-reduce:animate-none" />
-        </div>
-      </Card>
-    );
+    return <PreviewTableSkeleton progress={progressLabel(session.step)} />;
   }
 
   if (phase !== "ready" || tabs.length === 0) {

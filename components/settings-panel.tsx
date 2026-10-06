@@ -2,8 +2,8 @@ import { Suspense } from "react";
 
 import { AppHeader } from "@/components/app-header";
 import { PageToast } from "@/components/page-toast";
+import { SettingsFormSkeleton } from "@/components/loading-skeleton";
 import { SettingsForm } from "@/components/settings-form";
-import { Skeleton } from "@/components/ui/skeleton";
 import { copy } from "@/src/config/copy";
 import { loadProfile } from "@/src/ui/profile";
 
@@ -30,11 +30,7 @@ export function SettingsPanel() {
             {copy.settingsHelper}
           </p>
         </div>
-        <Suspense
-          fallback={
-            <Skeleton className="h-80 w-full motion-reduce:animate-none" />
-          }
-        >
+        <Suspense fallback={<SettingsFormSkeleton />}>
           <SettingsBody />
         </Suspense>
       </div>

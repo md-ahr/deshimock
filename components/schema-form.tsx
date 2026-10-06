@@ -34,6 +34,7 @@ export function SchemaForm() {
   const [schema, setSchema] = useState("");
   const [rows, setRows] = useState(String(limits.defaultRows));
   const [saved, setSaved] = useState<HistoryRow[]>([]);
+  const [savedLoading, setSavedLoading] = useState(true);
   const [picked, setPicked] = useState("");
   const [schemaName, setSchemaName] = useState("");
   const [generatedRows, setGeneratedRows] = useState<number | null>(null);
@@ -78,6 +79,10 @@ export function SchemaForm() {
         }
       } catch {
         // The textarea still accepts a new paste when history cannot load.
+      } finally {
+        if (active) {
+          setSavedLoading(false);
+        }
       }
     })();
     return () => {
@@ -249,6 +254,7 @@ export function SchemaForm() {
             id="saved-schema"
             value={picked}
             options={options}
+            loading={savedLoading}
             onPick={(id) => {
               void loadSaved(id);
             }}

@@ -4,6 +4,7 @@ import { MoonIcon, SunIcon } from "lucide-react";
 import { Suspense, useSyncExternalStore, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   nextAppearance,
   THEME_COOKIE,
@@ -54,7 +55,11 @@ export function useAppearance(): Appearance {
 
 export function ThemeToggle() {
   return (
-    <Suspense fallback={null}>
+    <Suspense
+      fallback={
+        <Skeleton aria-hidden className="size-9 motion-reduce:animate-none" />
+      }
+    >
       <ThemeToggleControl />
     </Suspense>
   );

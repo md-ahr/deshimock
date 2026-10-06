@@ -12,6 +12,7 @@ import { Suspense, useEffect, useState } from "react";
 
 import { notifyAction } from "@/components/notify-action";
 import { buttonVariants } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -34,7 +35,11 @@ const accountMenuIcons: Record<string, typeof UserRoundIcon> = {
 
 export function UserMenu() {
   return (
-    <Suspense fallback={null}>
+    <Suspense
+      fallback={
+        <Skeleton aria-hidden className="h-9 w-36 motion-reduce:animate-none" />
+      }
+    >
       <UserMenuControl />
     </Suspense>
   );

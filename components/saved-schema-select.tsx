@@ -1,5 +1,6 @@
 "use client";
 
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Select,
   SelectContent,
@@ -19,7 +20,19 @@ export function SavedSchemaSelect(props: {
   value: string;
   options: SavedSchemaOption[];
   onPick: (id: string) => void;
+  loading?: boolean;
 }) {
+  if (props.loading) {
+    return (
+      <div id={props.id} aria-busy="true">
+        <Skeleton
+          aria-hidden
+          className="h-9 w-full motion-reduce:animate-none"
+        />
+      </div>
+    );
+  }
+
   const empty = props.options.length === 0;
   const placeholder = empty ? copy.savedSchemasEmpty : copy.savedSchemaPick;
   const items = savedSchemaItems(props.options);

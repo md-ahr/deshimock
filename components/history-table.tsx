@@ -5,9 +5,9 @@ import Link from "next/link";
 import { AppHeader } from "@/components/app-header";
 import { HistoryDeleteButton } from "@/components/history-delete-button";
 import { HistoryTime } from "@/components/history-time";
+import { HistoryListSkeleton } from "@/components/loading-skeleton";
 import { QuotaStatus } from "@/components/quota-status";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
   TableBody,
@@ -20,7 +20,7 @@ import { copy } from "@/src/config/copy";
 import { listHistory } from "@/src/ui/history";
 
 function HistoryTableFallback() {
-  return <Skeleton className="h-40 w-full motion-reduce:animate-none" />;
+  return <HistoryListSkeleton />;
 }
 
 async function HistoryRows() {
