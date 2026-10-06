@@ -6,3 +6,4 @@ coverage
 pnpm-lock.yaml
 .cursor
 docs
+supabase/templates
