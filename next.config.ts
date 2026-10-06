@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 import { securityHeaders } from "./src/config/headers";
 
 const nextConfig: NextConfig = {
+  cacheComponents: true,
   reactCompiler: true,
   poweredByHeader: false,
   allowedDevOrigins: ["127.0.0.1"],

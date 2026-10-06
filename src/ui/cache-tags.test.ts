@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 
 import {
@@ -29,4 +30,10 @@ it("names user-scoped tags and lists write revalidation targets", () => {
     tags: ["profile:u1", "history:u1"],
     paths: ["/profile", "/settings", "/history"],
   });
+});
+
+it("opts the app into Cache Components", () => {
+  expect(readFileSync("next.config.ts", "utf8")).toContain(
+    "cacheComponents: true",
+  );
 });
