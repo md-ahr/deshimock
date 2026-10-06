@@ -2,7 +2,9 @@
 
 Workbench for FR-01 through FR-06. Paste SQL or Prisma, preview Bangladesh rows, download `.sql`, `.json`, and `.csv`. Pasted SQL is stored for a signed-in user and never executed.
 
-Dark only. English chrome (`lang="en"`). Data locale is Bangladesh. No marketing page, column mapper, light theme, team admin, SSO, or billing.
+Jobs: seed a BD demo database, get INSERT/JSON/CSV from Prisma tonight, paste production-shaped SQL without running it, and export fixtures that survive long names, null notes, and matching foreign keys. Primary goal is activation (first Generate + download), then repeat History use. Not a community product.
+
+Dark only. English chrome (`lang="en"`). Data locale is Bangladesh. Marketing on `/` includes schema examples and sample tables. No column mapper, team admin, SSO, or billing. Hero proof includes high-fidelity product screenshots (`marketing-product-dark.jpg`) alongside the interactive demo.
 
 ## Routes
 
@@ -12,7 +14,8 @@ Dark only. English chrome (`lang="en"`). Data locale is Bangladesh. No marketing
 | `/signup` | Public | Name, email, password, field error, link to login |
 | `/forgot-password` | Public | Email, reset-link confirmation, link to login |
 | `/reset-password` | Signed in, from the email link | New password, confirmation, field error |
-| `/` | Signed in | Schema, row count, Generate, preview, downloads |
+| `/` | Public | Sticky header (Sign in + Sign up, or Open workbench), display `h1`, live schema chassis, caps band, how it works, download snippets, why, limits, footer. |
+| `/generate` | Signed in | Schema, row count, Generate, preview, downloads |
 | `/history` | Signed in | Newest first: schema name, rows per table, local date and time, View, Delete. Runs older than 7 days are removed automatically. |
 | `/history/[id]` | Signed in | Same preview and downloads as a fresh run |
 | `/profile` | Signed in | Name, email, and the Pacific date the account was created |
@@ -34,7 +37,7 @@ Desktop (1280): two columns under the header.
 
 History is a table, not cards. Auth is one form. No illustration panel.
 
-One `h1` per page: `Generate mock data`, `History`, `Profile`, or `Sign in`.
+One `h1` per page: `Bangladesh mock data from SQL or Prisma.`, `Generate mock data`, `History`, `Profile`, or `Sign in`.
 
 ## Files
 
@@ -42,7 +45,8 @@ One `h1` per page: `Generate mock data`, `History`, `Profile`, or `Sign in`.
 | --- | --- |
 | `app/layout.tsx` | Geist, Geist Mono, `lang="en"`, `class="dark"` on `html`, title `DeshiMock` |
 | `app/globals.css` | Tokens below. After `shadcn init`, put these values back. |
-| `app/page.tsx` | Imports the workbench components. No control markup. |
+| `app/page.tsx` | Imports `MarketingPage` only. No control markup. |
+| `app/generate/page.tsx` | Imports the workbench components. No control markup. |
 | Login, signup, forgot-password, and reset-password routes | Import `AuthForm` only |
 | `app/history/page.tsx` | Imports `HistoryTable` only |
 | `app/history/[id]/page.tsx` | Imports `RunView` only |
@@ -52,7 +56,7 @@ One `h1` per page: `Generate mock data`, `History`, `Profile`, or `Sign in`.
 | `components/ui/*` | shadcn primitives, registry only |
 | `components/*` | Product components. Create the file, then import it. |
 
-Server Components by default. `SchemaForm`, `PreviewPanel`, `DownloadBar`, `AuthForm`, and `AppHeader` are the client islands. `app/error.tsx` is a client component because the framework requires it. Its reset prop is `reset`.
+Server Components by default. `SchemaForm`, `PreviewPanel`, `DownloadBar`, `AuthForm`, `AppHeader`, and `MarketingDemo` are the client islands. `MarketingPage` is a Server Component. `app/error.tsx` is a client component because the framework requires it. Its reset prop is `reset`.
 
 ## Tokens
 
@@ -65,20 +69,20 @@ Set these in `app/globals.css`. Use `oklch` if shadcn init rewrites the file. He
 | `--border` | `#27272a` | 1px separator. No shadow. |
 | `--foreground` | zinc-50 equivalent | Body. At least 4.5:1 on the page. |
 | `--muted-foreground` | Passing gray only | Helper text. At least 4.5:1 on `#111111`. |
-| `--primary` | Emerald, one step | Generate, focus ring, Ready |
+| `--primary` | Emerald, one step | Generate, Sign up, Open workbench, focus ring, Ready |
 | `--primary-foreground` | Near black | Label on the emerald button |
 | `--destructive` | shadcn red | Errors, always with a sentence |
 
 Emerald is not used on links, zebra stripes, the wordmark, or borders. `html` has `class="dark"`. Do not keep a `prefers-color-scheme` light theme.
 
-Spacing: 4, 8, 12, 16, 24, 32. Radius is the shadcn `--radius`. Generate is a rectangle, not a pill.
+Spacing: 4, 8, 12, 16, 24, 32. Marketing section gaps may be 48 or 64 (8px multiples). Radius is the shadcn `--radius`. Generate is a rectangle, not a pill. Marketing `/` is a full-bleed canvas (`max-w-6xl` content), sticky header, live schema chassis, hairline section frames. No screenshot collage.
 
 ## Type
 
 - UI: Geist via `next/font` in `app/layout.tsx`. Do not add Inter. Do not leave `Arial` on `body`.
 - Code: Geist Mono on the schema field and SQL output. `font-variant-ligatures: none`. Tab size 2. Do not add Fira Code or JetBrains Mono.
-- Scale: 12 meta, 14 UI and table cells, 16 helper, 20 page title. Code 13px, line-height 1.5.
-- Weights: 400 body, 600 labels and the page title.
+- Scale: 12 meta, 14 UI and table cells, 16 helper, 20 workbench page title. Marketing display is 48px (`text-5xl`), 60px from `sm` (`text-6xl`), tracking-tight. Code 13px, line-height 1.5.
+- Weights: 400 body, 600 labels and titles.
 
 ## Components
 
@@ -95,14 +99,18 @@ Do not restyle `components/ui`. Do not hand-write a primitive. Do not add a seco
 | Product component | Page | Primitives it may use |
 | --- | --- | --- |
 | `components/brand-mark.tsx` | Header and public shell | none |
+| `components/marketing-header.tsx` | `/` | button, `BrandMark`, `ThemeToggle`, `UserMenu` |
+| `components/marketing-footer.tsx` | `/` | `BrandMark` |
+| `components/marketing-page.tsx` | `/` | button, `MarketingHeader`, `MarketingDemo`, `MarketingFooter` |
+| `components/marketing-demo.tsx` | `/` | button, table, tabs |
 | `components/app-header.tsx` | Every signed-in page | button |
 | `components/auth-form.tsx` | `/login`, `/signup` | card, label, input, button, `IconInput`, `PasswordInput` |
 | `components/icon-input.tsx` | Auth name and email fields | input |
 | `components/password-input.tsx` | Auth and settings password fields | input, button |
 | `components/public-shell.tsx` | Auth, `not-found`, `error` | button |
-| `components/schema-form.tsx` | `/` | label, textarea, input, button |
-| `components/preview-panel.tsx` | `/`, `/history/[id]` | card, tabs, skeleton, alert |
-| `components/download-bar.tsx` | `/`, `/history/[id]` | button |
+| `components/schema-form.tsx` | `/generate` | label, textarea, input, button |
+| `components/preview-panel.tsx` | `/generate`, `/history/[id]` | card, tabs, skeleton, alert |
+| `components/download-bar.tsx` | `/generate`, `/history/[id]` | button |
 | `components/history-table.tsx` | `/history` | table, button, `HistoryTime`, `HistoryDeleteButton` |
 | `components/history-time.tsx` | `/history` | none |
 | `components/history-delete-button.tsx` | `/history`, `/history/[id]` | button, alert-dialog |
@@ -172,6 +180,21 @@ Nulls only on nullable columns. Primary keys and `NOT NULL` stay filled.
 - Account delete: type the account email, then confirm with `Delete this account?` in a dialog. `This cannot be undone.`
 - Profile: title `Profile`. Helper `Your name is shown on the account menu.` Labels `Name`, `Email`, and `Member since`. A missing value says `Not set`. The member date includes `Pacific time`. A missing profile says `Your profile is not available right now.`
 - Quota: `n of 20 runs left today`
+- Marketing title: `Bangladesh mock data from SQL or Prisma.`
+- Marketing help: `Paste a schema. Get names, phones, districts, and related rows.`
+- Marketing steps: `Paste SQL or Prisma.` `Generate Bangladesh rows.` `Download .sql, .json, and .csv.`
+- Sample heading: `Sample employees`
+- Related heading: `Sample payroll_items`. Helper `employee_id matches an employees.id from the same run.`
+- Schema heading: `Paste a schema`. Helper `SQL CREATE TABLE or a Prisma model.`
+- Downloads heading: `Downloads`
+- Limits heading: `Limits`. Include `20 runs per Pacific day.`
+- How it works: `How it works`
+- Marketing trust: `We parse it. We do not run it.`
+- Open workbench: `Open workbench`
+- Footer blurb: `Generate Bangladesh mock data from SQL or Prisma.`
+- Footer groups: `Product`, `Account`, `Social`. Social is GitHub. Copyright `© 2026 DeshiMock`.
+- Why: `Why DeshiMock`. Points: Bangladesh-first rows, parse not run, real foreign keys, SQL JSON CSV.
+- Demo: `Try a schema`. Control `Copy schema`. Success `Copied.`
 - Limits, shown before the user hits them: `Default 20 rows, maximum 100.` `Maximum 8 tables.` `One run at a time.`
 - Download names: `deshimock-employees.sql` (table or schema slug, lowercase). One table downloads that CSV. Two or more tables download a zip of CSVs.
 - Sign-in footer: `Need an account?` then the `Sign up` link. Sign-up and forgot-password footer: `Already have an account?` then the `Sign in` link.
@@ -187,6 +210,7 @@ WCAG 2.1 AA on every shipped screen.
 
 - Every control has a visible label. Password fields include a `Show password` / `Hide password` eye control. Name, email, and password fields also show a decorative user, mail, or lock icon.
 - Tab order: quota and account, saved schema, Clear schema, textarea, row count, Generate, tabs, table, downloads.
+- Marketing tab order: wordmark, theme, header Sign in / Sign up or Open workbench, hero CTAs, demo SQL/Prisma tabs, Copy schema, sample table tabs, footer links.
 - Progress is `aria-live="polite"`. Field validation stays on the control. Action success and error use a toast.
 - On a validation error, focus the alert. On a successful generate, focus the preview heading. Do not move focus on each progress tick.
 - Escape does not clear the schema.
