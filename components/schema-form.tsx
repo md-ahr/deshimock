@@ -21,7 +21,10 @@ import type { RowSet } from "@/src/schema/ir";
 import { parseSchema } from "@/src/schema/parse";
 import { getSession, subscribeSession, updateSession } from "@/src/ui/session";
 import { defaultSchemaName, savedSchemaOptions } from "@/src/ui/saved-schemas";
-import { workbenchState } from "@/src/ui/workbench-state";
+import {
+  defaultWorkbenchInputs,
+  workbenchState,
+} from "@/src/ui/workbench-state";
 
 type HistoryRow = {
   id: string;
@@ -38,6 +41,7 @@ export function SchemaForm() {
   const [picked, setPicked] = useState("");
   const [schemaName, setSchemaName] = useState("");
   const [generatedRows, setGeneratedRows] = useState<number | null>(null);
+  const [generatedSource, setGeneratedSource] = useState("");
   const [saving, setSaving] = useState(false);
   const [savedRunId, setSavedRunId] = useState<string | null>(null);
   const [listVersion, setListVersion] = useState(0);
@@ -115,8 +119,16 @@ export function SchemaForm() {
     }
   }
 
+  function clearWorkbenchInputs() {
+    const defaults = defaultWorkbenchInputs();
+    setSchema(defaults.schema);
+    setRows(String(defaults.rows));
+    setPicked("");
+  }
+
   async function persistRun(input: {
     name: string;
+    source: string;
     rowsPerTable: number;
     exports: { sql: string; json: string; csv: Record<string, string> };
   }): Promise<{ ok: true; id: string } | { ok: false }> {
@@ -126,7 +138,7 @@ export function SchemaForm() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           schemaName: input.name,
-          source: schema,
+          source: input.source,
           rowsPerTable: input.rowsPerTable,
           sql: input.exports.sql,
           json: input.exports.json,
@@ -179,9 +191,11 @@ export function SchemaForm() {
         return;
       }
 
-      const ir = parseSchema(schema);
+      const sourceForRun = schema;
+      const ir = parseSchema(sourceForRun);
       const name = defaultSchemaName(ir.tables.map((table) => table.name));
       const exports = { sql: body.sql, json: body.json, csv: body.csv };
+      setGeneratedSource(sourceForRun);
       setGeneratedRows(parsedRows);
       setSchemaName(name);
       updateSession({
@@ -198,17 +212,20 @@ export function SchemaForm() {
         setPicked(body.historyId);
         setListVersion((version) => version + 1);
         notifyAction("success", copy.savedRun);
+        clearWorkbenchInputs();
         return;
       }
 
       const saved = await persistRun({
         name,
+        source: sourceForRun,
         rowsPerTable: parsedRows,
         exports,
       });
       if (saved.ok && typeof body.runsLeft === "number" && body.runsLeft > 0) {
         updateSession({ runsLeft: body.runsLeft - 1 });
       }
+      clearWorkbenchInputs();
     } catch {
       updateSession({ phase: "error" });
       notifyAction("error", copy.runFailure);
@@ -228,6 +245,7 @@ export function SchemaForm() {
     setSaving(true);
     const saved = await persistRun({
       name: schemaName,
+      source: generatedSource,
       rowsPerTable: generatedRows,
       exports: session.exports,
     });

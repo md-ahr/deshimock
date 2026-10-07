@@ -1,7 +1,14 @@
 import { expect, it } from "vitest";
 import { copy } from "../config/copy";
 import { limits } from "../config/limits";
-import { workbenchState } from "./workbench-state";
+import { defaultWorkbenchInputs, workbenchState } from "./workbench-state";
+
+it("resets the schema field and row count after a successful generate", () => {
+  expect(defaultWorkbenchInputs()).toEqual({
+    schema: "",
+    rows: limits.defaultRows,
+  });
+});
 
 it("disables Generate on an empty schema and hides downloads", () => {
   expect(workbenchState({ schema: "  ", rows: 20, phase: "idle" })).toEqual({

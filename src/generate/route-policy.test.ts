@@ -39,3 +39,9 @@ it("reuses a matching saved run instead of calling the model", () => {
   expect(form).toContain("historyId");
   expect(runAgain).toContain("force: true");
 });
+
+it("clears the schema and row count after a successful generate", () => {
+  const form = readFileSync("components/schema-form.tsx", "utf8");
+  expect(form).toContain("defaultWorkbenchInputs");
+  expect(form).toContain("setGeneratedSource");
+});

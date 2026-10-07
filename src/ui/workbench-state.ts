@@ -1,5 +1,10 @@
+import { limits } from "../config/limits";
 import { validatePaste } from "../schema/validate-paste";
 import { validateRows } from "../schema/validate-rows";
+
+export function defaultWorkbenchInputs(): { schema: string; rows: number } {
+  return { schema: "", rows: limits.defaultRows };
+}
 
 export function workbenchState(input: {
   schema: string;
