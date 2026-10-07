@@ -2,6 +2,8 @@
 
 Paste SQL or Prisma and download Bangladesh relational mock data. Pasted SQL is stored for a signed-in user and is never executed.
 
+**Live:** [deshimock.drawtheme.com](https://deshimock.drawtheme.com/)
+
 ## Setup
 
 Requires Node.js 20.9 or newer and pnpm 11.
