@@ -6,18 +6,18 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {
     "directory": ".open-next/assets",
-    "binding": "ASSETS"
+    "binding": "ASSETS",
   },
   "services": [
     {
       "binding": "WORKER_SELF_REFERENCE",
-      "service": "deshimock"
-    }
+      "service": "deshimock",
+    },
   ],
   "observability": {
-    "enabled": true
+    "enabled": true,
   },
   "limits": {
-    "cpu_ms": 300000
-  }
+    "cpu_ms": 300000,
+  },
 }
