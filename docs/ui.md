@@ -22,11 +22,11 @@ Dark only. English chrome (`lang="en"`). Data locale is Bangladesh. Marketing on
 
 Saved schemas are a select above the textarea, not their own route. Ask for a name after a successful run. Default it from the first table name.
 
-`Run again` on a history row is a separate control. It counts against the daily 20.
+`Run again` on a history row is a separate control. It counts against the daily cap (`limits.runsPerPacificDay`, tuned for GLM Legacy V1 Lite).
 
 ## Workbench
 
-Header: the same sticky bar and `max-w-6xl` row as marketing. Wordmark `DeshiMock`, `n of 20 runs left today`, account name with a user icon. The account menu holds the email, Profile, History, and sign out. The day resets at Pacific midnight. Say that next to the quota.
+Header: the same sticky bar and `max-w-6xl` row as marketing. Wordmark `DeshiMock`, `n of {cap} runs left today` from `copy.quota`, account name with a user icon. The account menu holds the email, Profile, History, and sign out. The day resets at Pacific midnight. Say that next to the quota.
 
 Desktop (1280): two columns under the header.
 
@@ -138,7 +138,7 @@ Do not restyle `components/ui`. Do not hand-write a primitive. Do not add a seco
 | In flight | Skeleton plus the table name in progress. Button label `Generating…`. `aria-busy` | A second Generate |
 | Success | Tabs, rows, downloads. Quota decremented | Nothing |
 | Parse, safety, or bad JSON | One alert above the result. Schema kept | Downloads |
-| Quota already 0 | Header `0 of 20`. Pacific reset sentence | Generate |
+| Quota already 0 | Header `0 of {cap}`. Pacific reset sentence | Generate |
 | History detail | `Saved run. No new generation.` A Back control with an arrow returns to `/history`. Delete removes that run. | Generate is hidden |
 | History older than 7 days | The row is gone from History and from the saved-schema select | View and Delete |
 | Missing page | `Page not found` plus `That URL is not a DeshiMock page.` One `Back to home` control | — |
@@ -183,7 +183,7 @@ Nulls only on nullable columns. Primary keys and `NOT NULL` stay filled.
 - History delete: `Delete`. Confirm with `Delete this saved run? This cannot be undone.`
 - Account delete: type the account email, then confirm with `Delete this account?` in a dialog. `This cannot be undone.`
 - Profile: title `Profile`. Helper `Your name is shown on the account menu.` Labels `Name`, `Email`, and `Member since`. A missing value says `Not set`. The member date includes `Pacific time`. A missing profile says `Your profile is not available right now.`
-- Quota: `n of 20 runs left today`
+- Quota: `n of {cap} runs left today` (`copy.quota`)
 - Marketing title: `Bangladesh mock data from SQL or Prisma.`
 - Marketing help: `Paste a schema. Get names, phones, districts, and related rows.`
 - Marketing steps: `Paste SQL or Prisma.` `Generate Bangladesh rows.` `Download .sql, .json, and .csv.`
@@ -191,7 +191,7 @@ Nulls only on nullable columns. Primary keys and `NOT NULL` stay filled.
 - Related heading: `Sample payroll_items`. Helper `employee_id matches an employees.id from the same run.`
 - Schema heading: `Paste a schema`. Helper `SQL CREATE TABLE or a Prisma model.`
 - Downloads heading: `Downloads`
-- Limits heading: `Limits`. Include `20 runs per Pacific day.`
+- Limits heading: `Limits`. Include `copy.marketingQuota`.
 - How it works: `How it works`
 - Marketing trust: `We parse it. We do not run it.`
 - Open workbench: `Open workbench`
@@ -234,7 +234,7 @@ Follow `docs/superpowers/plans/2026-10-05-deshimock-execution.md` Tasks 1 throug
 7. Task 29. Downloads. `.sql`, `.json`, `.csv`, zip when multi-table.
 8. Task 30. Auth screens. Field errors. Keyboard submit.
 9. Task 31. History reopen. No Gemini call.
-10. Task 32. `POST /api/generate`. One in-flight run. 20 per Pacific day. No history insert.
+10. Task 32. `POST /api/generate`. One in-flight run. `runsPerPacificDay` per Pacific day. No history insert.
 11. Task 33. Name the schema, save it, pick a saved schema, Run again.
 
 ## Screen exit

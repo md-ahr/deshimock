@@ -7,7 +7,7 @@ it("matches the production caps a user is told about", () => {
     maxTables: 8,
     defaultRows: 20,
     maxRows: 100,
-    runsPerPacificDay: 20,
+    runsPerPacificDay: 30,
     geminiAbortMs: 30_000,
     runBudgetMs: 8_000,
     maxOutputTokens: 8192,

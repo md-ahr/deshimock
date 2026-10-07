@@ -13,7 +13,7 @@ it("uses the workbench sentences", () => {
   expect(copy.generating).toBe("Generating…");
   expect(copy.ready).toBe("Ready");
   expect(copy.savedRun).toBe("Saved run. No new generation.");
-  expect(copy.quota(3)).toBe("3 of 20 runs left today");
+  expect(copy.quota(3)).toBe("3 of 30 runs left today");
   expect(copy.quotaReset).toBe("Resets at midnight Pacific time.");
   expect(copy.rowHint).toBe("Default 20 rows, maximum 100.");
   expect(copy.tableHint).toBe("Maximum 8 tables.");
@@ -94,7 +94,7 @@ it("uses the workbench sentences", () => {
   );
   expect(copy.marketingDownloads).toBe("Downloads");
   expect(copy.marketingLimits).toBe("Limits");
-  expect(copy.marketingQuota).toBe("20 runs per Pacific day.");
+  expect(copy.marketingQuota).toBe("30 runs per Pacific day.");
   expect(copy.marketingTrust).toBe("We parse it. We do not run it.");
   expect(copy.openWorkbench).toBe("Open workbench");
   expect(copy.marketingFooterBlurb).toBe(

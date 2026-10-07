@@ -72,11 +72,11 @@ On **Node** (`pnpm dev` / `pnpm build`), the app uses Cache Components (`use cac
 
 Do not put a fake `database_id` in `wrangler.jsonc`; `pnpm deploy` will fail when OpenNext tries to run remote D1 setup.
 
-## 7. Limits and GLM Lite
+## 7. Limits and GLM (Legacy V1 Lite)
 
-- App caps: `src/config/limits.ts` (100 KB schema, 8 tables, etc.).
+- App caps: `src/config/limits.ts` (100 KB schema, 8 tables, **30** Pacific-day runs per user for a shared **GLM Coding Legacy Plan V1 Lite** key: ~120 prompts per 5-hour window, no weekly cap).
 - Worker CPU: `wrangler.jsonc` → `limits.cpu_ms` (300000 = 5 minutes on Paid). Free tier ignores high values.
-- GLM Lite: parallel per-table calls can hit quota; use fewer tables/rows if you see model quota errors.
+- Each generate uses one GLM call per table chunk (20 rows). Heavy runs (8 tables × 100 rows) burn the 5-hour window fast; lower `runsPerPacificDay` in `limits.ts` if you see model quota errors. Credits-based Lite (2k/5h, 10k/week) needs a lower cap than Legacy V1.
 
 ## Commands
 

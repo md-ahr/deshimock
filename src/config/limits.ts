@@ -1,9 +1,10 @@
+/** App caps; `runsPerPacificDay` is sized for one shared GLM Coding Legacy V1 Lite key (~120 prompts / 5h, no weekly cap). */
 export const limits = {
   maxSchemaBytes: 102_400,
   maxTables: 8,
   defaultRows: 20,
   maxRows: 100,
-  runsPerPacificDay: 20,
+  runsPerPacificDay: 30,
   geminiAbortMs: 30_000,
   runBudgetMs: 8_000,
   maxOutputTokens: 8192,

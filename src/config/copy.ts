@@ -1,3 +1,5 @@
+import { limits } from "./limits";
+
 export const copy = {
   schemaHelper: "SQL CREATE TABLE or Prisma. We parse it. We do not run it.",
   storage: "Saved to your account. Not executed.",
@@ -6,7 +8,8 @@ export const copy = {
   generating: "Generating…",
   ready: "Ready",
   savedRun: "Saved run. No new generation.",
-  quota: (left: number) => `${left} of 20 runs left today`,
+  quota: (left: number) =>
+    `${left} of ${limits.runsPerPacificDay} runs left today`,
   quotaReset: "Resets at midnight Pacific time.",
   rowHint: "Default 20 rows, maximum 100.",
   tableHint: "Maximum 8 tables.",
@@ -124,7 +127,7 @@ export const copy = {
     "employee_id matches an employees.id from the same run.",
   marketingDownloads: "Downloads",
   marketingLimits: "Limits",
-  marketingQuota: "20 runs per Pacific day.",
+  marketingQuota: `${limits.runsPerPacificDay} runs per Pacific day.`,
   marketingTrust: "We parse it. We do not run it.",
   openWorkbench: "Open workbench",
   marketingFooterBlurb: "Generate Bangladesh mock data from SQL or Prisma.",
