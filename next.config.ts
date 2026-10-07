@@ -1,9 +1,17 @@
+import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 import type { NextConfig } from "next";
 
+import { cloudflareCacheAliases } from "./src/config/cloudflare-cache-aliases";
+import { isCloudflareDeploy } from "./src/config/deploy-target";
 import { securityHeaders } from "./src/config/headers";
 
+const cloudflare = isCloudflareDeploy();
+
 const nextConfig: NextConfig = {
-  cacheComponents: true,
+  cacheComponents: !cloudflare,
+  ...(cloudflare
+    ? { turbopack: { resolveAlias: cloudflareCacheAliases() } }
+    : {}),
   reactCompiler: true,
   poweredByHeader: false,
   allowedDevOrigins: ["127.0.0.1"],
@@ -21,3 +29,5 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
+
+initOpenNextCloudflareForDev();

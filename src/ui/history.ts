@@ -1,9 +1,11 @@
-import { cacheLife, cacheTag } from "next/cache";
-
 import { createSupabaseAdmin } from "../auth/admin-client";
 import { copy } from "../config/copy";
 import type { RowSet } from "../schema/ir";
-import { historyCacheTag, historyRunCacheTag } from "./cache-tags";
+import {
+  listHistoryByUserId,
+  readHistoryByUserId,
+  signedInUserId,
+} from "@/src/ui/history.cache";
 import { schemaStillReferenced } from "./history-delete";
 import {
   historyRetentionCutoff,
@@ -57,14 +59,6 @@ export type SaveHistoryInput = {
   csv: Record<string, string>;
 };
 
-type HistoryListRecord = {
-  id: string;
-  rows_per_table: number;
-  created_at: string;
-  removed_at: string | null;
-  user_schemas: { schema_name: string } | { schema_name: string }[] | null;
-};
-
 type HistoryDetailRecord = {
   id?: string;
   user_schema_id?: string;
@@ -104,13 +98,6 @@ async function supabaseServer() {
       },
     },
   });
-}
-
-function schemaName(value: HistoryListRecord["user_schemas"]): string {
-  if (Array.isArray(value)) {
-    return value[0]?.schema_name ?? "";
-  }
-  return value?.schema_name ?? "";
 }
 
 function rawSql(value: HistoryDetailRecord["user_schemas"]): string {
@@ -384,16 +371,6 @@ export async function deleteHistory(
   return { ok: true, userId };
 }
 
-async function signedInUserId(): Promise<string | null> {
-  "use cache: private";
-  const supabase = await supabaseServer();
-  if (!supabase) {
-    return null;
-  }
-  const { data } = await supabase.auth.getUser();
-  return data.user?.id ?? null;
-}
-
 function parseRows(json: string): RowSet {
   const parsed: unknown = JSON.parse(json);
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
@@ -514,78 +491,4 @@ export async function readHistory(
     return { ok: false, status: 404 };
   }
   return { ok: true, run: cached.run };
-}
-
-async function listHistoryByUserId(
-  userId: string,
-): Promise<(HistoryListItem & { removedAt: string | null })[]> {
-  "use cache";
-  cacheTag(historyCacheTag(userId));
-  cacheLife("minutes");
-  const admin = createSupabaseAdmin();
-  if (!admin) {
-    return [];
-  }
-  const { data } = await admin
-    .from("generation_history")
-    .select(
-      "id, rows_per_table, created_at, removed_at, user_schemas(schema_name)",
-    )
-    .eq("user_id", userId)
-    .is("removed_at", null);
-  const records = (data ?? []) as HistoryListRecord[];
-  return records.map((row) => ({
-    id: row.id,
-    schemaName: schemaName(row.user_schemas),
-    rowsPerTable: row.rows_per_table,
-    createdAt: row.created_at,
-    removedAt: row.removed_at,
-  }));
-}
-
-async function readHistoryByUserId(
-  userId: string,
-  id: string,
-): Promise<{
-  run: SavedRun;
-  createdAt: string;
-  removedAt: string | null;
-} | null> {
-  "use cache";
-  cacheTag(historyCacheTag(userId));
-  cacheTag(historyRunCacheTag(id));
-  cacheLife("hours");
-  const admin = createSupabaseAdmin();
-  if (!admin) {
-    return null;
-  }
-  const { data } = await admin
-    .from("generation_history")
-    .select(
-      "sql_export, json_export, csv_export, rows_per_table, created_at, removed_at, user_schemas(raw_sql)",
-    )
-    .eq("id", id)
-    .eq("user_id", userId)
-    .is("removed_at", null)
-    .maybeSingle();
-  if (!data) {
-    return null;
-  }
-  const record = data as HistoryDetailRecord;
-  try {
-    return {
-      createdAt: record.created_at,
-      removedAt: record.removed_at,
-      run: {
-        sql: record.sql_export,
-        json: record.json_export,
-        csv: parseCsv(record.csv_export),
-        rowsPerTable: record.rows_per_table,
-        rows: parseRows(record.json_export),
-        source: rawSql(record.user_schemas),
-      },
-    };
-  } catch {
-    return null;
-  }
 }

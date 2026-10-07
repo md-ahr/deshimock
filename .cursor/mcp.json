@@ -13,6 +13,9 @@
     },
     "context7": {
       "url": "https://mcp.context7.com/mcp"
+    },
+    "cloudflare": {
+      "url": "https://mcp.cloudflare.com/mcp"
     }
   }
 }

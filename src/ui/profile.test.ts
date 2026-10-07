@@ -81,7 +81,7 @@ it("prefers the saved profile and falls back to the auth account", () => {
 });
 
 it("caches profile reads and drops layout cookies from settings", () => {
-  const profile = readFileSync("src/ui/profile.ts", "utf8");
+  const profile = readFileSync("src/ui/profile.cache.ts", "utf8");
   const panel = readFileSync("components/settings-panel.tsx", "utf8");
   const account = readFileSync("app/api/account/route.ts", "utf8");
   expect(profile).toContain('"use cache"');

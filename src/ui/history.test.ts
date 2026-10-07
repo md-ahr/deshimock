@@ -76,14 +76,14 @@ it("sorts newest first and does not call Gemini on reopen", () => {
 });
 
 it("caches history by user id and keeps time outside the cache", () => {
-  const source = readFileSync("src/ui/history.ts", "utf8");
+  const source = readFileSync("src/ui/history.cache.ts", "utf8");
   expect(source).toContain('"use cache"');
   expect(source).toContain("historyCacheTag");
   expect(source).toContain('cacheLife("minutes")');
   expect(source).toContain('cacheLife("hours")');
   expect(source).toContain('"use cache: private"');
   const cacheBlock = source.slice(
-    source.indexOf("async function listHistoryByUserId"),
+    source.indexOf("export async function listHistoryByUserId"),
   );
   expect(cacheBlock).not.toContain("new Date()");
   expect(
