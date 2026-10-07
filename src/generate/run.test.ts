@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { isWesternName } from "../locale/bd";
 import { generateRun } from "./run";
 
 const source = `
@@ -34,6 +35,41 @@ it("calls once per table with IR and overwrites the foreign key", async () => {
     result.rows.employees[0]!.id,
   );
   expect(result.csv.employees).toContain("Fatema Akter");
+});
+
+it("repairs Western model values into Bangladesh locale fields", async () => {
+  const result = await generateRun({
+    source: `CREATE TABLE employees (
+      id INTEGER PRIMARY KEY,
+      name TEXT NOT NULL,
+      mobile TEXT NOT NULL,
+      district TEXT NOT NULL,
+      home_address TEXT NOT NULL,
+      salary INTEGER NOT NULL
+    );`,
+    rowsPerTable: 1,
+    callModel: async () =>
+      JSON.stringify({
+        table: "employees",
+        rows: [
+          {
+            id: 1,
+            name: "John Smith",
+            mobile: "+1 202 555 0147",
+            district: "Springfield",
+            home_address: "742 Evergreen Terrace",
+            salary: "$500",
+          },
+        ],
+      }),
+  });
+
+  const row = result.rows.employees[0]!;
+  expect(isWesternName(String(row.name))).toBe(false);
+  expect(row.mobile).toBe("01712345678");
+  expect(row.district).toBe("Dhaka");
+  expect(row.home_address).toBe("House 12, Road 4, Dhanmondi, Dhaka");
+  expect(row.salary).toBe(45000);
 });
 
 it("chunks large row counts into multiple model calls per table", async () => {

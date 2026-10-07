@@ -1,7 +1,7 @@
 import { glmAbortMsForRows, glmRowChunks } from "../config/model-budget";
 import { toCsvByTable, toJsonExport, toSqlInserts } from "../export/format";
 import { acceptModelJson } from "../gemini/accept";
-import { repairRow } from "../locale/bd";
+import { repairColumn } from "../locale/bd";
 import { assignKeys, orderTables } from "../relations/keys";
 import type { Row, RowSet, TableIr } from "../schema/ir";
 import { parseSchema } from "../schema/parse";
@@ -54,6 +54,15 @@ async function modelRowsForTable(
       table: table.name,
       irJson: JSON.stringify({
         ...table,
+        locale: "BD",
+        localeFormats: {
+          names: "latin-bengali",
+          mobile: "01x-or-+880",
+          nid: "10-13-17-digits",
+          districts: 64,
+          money: "BDT",
+          country: "Bangladesh",
+        },
         rows: chunkRows,
         parentKeys,
       }),
@@ -72,10 +81,9 @@ function repairTableRows(table: TableIr, rows: Row[]): Row[] {
     const next: Row = { ...row };
     for (const column of table.columns) {
       const value = next[column.name];
-      next[column.name] = repairRow(
-        column.name,
+      next[column.name] = repairColumn(
+        column,
         value === undefined ? null : value,
-        column.nullable,
       );
     }
     return next;

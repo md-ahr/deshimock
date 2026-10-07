@@ -94,8 +94,10 @@ export function MarketingFooter({ signedIn }: { signedIn: boolean }) {
             />
           </div>
         </div>
-        <p className="text-muted-foreground border-border flex items-center justify-between gap-1 border-t pt-8 text-center text-xs">
-          {footer.copyright} All rights reserved.
+        <div className="text-muted-foreground border-border flex flex-col items-center justify-between gap-4 border-t pt-8 text-xs sm:flex-row sm:gap-1">
+          <p className="text-center sm:text-left">
+            {footer.copyright} All rights reserved.
+          </p>
           <div className="flex items-center justify-between gap-1">
             <Link
               href="/privacy"
@@ -111,7 +113,7 @@ export function MarketingFooter({ signedIn }: { signedIn: boolean }) {
               Terms of Service
             </Link>
           </div>
-        </p>
+        </div>
       </div>
     </footer>
   );
