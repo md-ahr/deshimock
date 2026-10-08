@@ -35,11 +35,17 @@ it("requires a name when signing up and sends that name with the account", () =>
       email: " a@example.com ",
       password: "secret",
       name: " Fatema Akter ",
+      emailRedirectTo:
+        "https://deshimock.example/auth/confirm?next=%2Fgenerate",
     }),
   ).toEqual({
     email: "a@example.com",
     password: "secret",
-    options: { data: { name: "Fatema Akter" } },
+    options: {
+      data: { name: "Fatema Akter" },
+      emailRedirectTo:
+        "https://deshimock.example/auth/confirm?next=%2Fgenerate",
+    },
   });
 });
 
@@ -56,4 +62,22 @@ it("requires an email and a password", () => {
     password: null,
     name: null,
   });
+});
+
+it("requires at least six characters when a password is entered", () => {
+  expect(
+    authFieldError({
+      mode: "sign-up",
+      email: "a@example.com",
+      password: "123",
+      name: "Fatema",
+    }),
+  ).toMatchObject({ password: copy.passwordTooShort });
+  expect(
+    authFieldError({
+      mode: "sign-in",
+      email: "a@example.com",
+      password: "123",
+    }),
+  ).toMatchObject({ password: copy.passwordTooShort });
 });

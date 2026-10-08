@@ -264,6 +264,7 @@ export function SchemaForm() {
           <Input
             id="schema-name"
             name="schemaName"
+            placeholder={copy.placeholderSchemaName}
             value={schemaName}
             required
             aria-invalid={schemaNameMissing}
@@ -307,6 +308,7 @@ export function SchemaForm() {
             ref={schemaRef}
             id="schema"
             name="schema"
+            placeholder={copy.placeholderSchema}
             value={schema}
             spellCheck={false}
             aria-invalid={schemaMessage !== null}
@@ -337,6 +339,7 @@ export function SchemaForm() {
             inputMode="numeric"
             min={1}
             max={limits.maxRows}
+            placeholder={copy.placeholderRows}
             value={rows}
             aria-invalid={rowMessage !== null}
             onChange={(event) => {

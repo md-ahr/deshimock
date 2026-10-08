@@ -12,7 +12,11 @@ import { IconInput } from "@/components/icon-input";
 import { PasswordInput } from "@/components/password-input";
 import { Label } from "@/components/ui/label";
 import { createSupabaseBrowserClient } from "@/src/auth/browser";
-import { recoveryRedirect } from "@/src/auth/recovery";
+import {
+  recoveryRedirect,
+  resolveAppOrigin,
+  signUpEmailRedirect,
+} from "@/src/auth/recovery";
 import { copy } from "@/src/config/copy";
 import { routes } from "@/src/config/routes";
 import {
@@ -148,9 +152,13 @@ function AuthFormFields({
 
       try {
         const supabase = createSupabaseBrowserClient();
+        const origin = resolveAppOrigin(
+          window.location.origin,
+          process.env.NEXT_PUBLIC_APP_URL,
+        );
         const { error } = await supabase.auth.resetPasswordForEmail(
           email.trim(),
-          { redirectTo: recoveryRedirect(window.location.origin) },
+          { redirectTo: recoveryRedirect(origin) },
         );
         if (error) {
           noteResetError(error.message);
@@ -205,6 +213,10 @@ function AuthFormFields({
 
     try {
       const supabase = createSupabaseBrowserClient();
+      const origin = resolveAppOrigin(
+        window.location.origin,
+        process.env.NEXT_PUBLIC_APP_URL,
+      );
       const result =
         mode === "sign-in"
           ? await supabase.auth.signInWithPassword({
@@ -212,7 +224,12 @@ function AuthFormFields({
               password,
             })
           : await supabase.auth.signUp(
-              signUpCredentials({ name, email, password }),
+              signUpCredentials({
+                name,
+                email,
+                password,
+                emailRedirectTo: signUpEmailRedirect(origin),
+              }),
             );
 
       if (result.error) {
@@ -259,6 +276,7 @@ function AuthFormFields({
                   name="name"
                   type="text"
                   autoComplete="name"
+                  placeholder={copy.placeholderName}
                   value={name}
                   aria-invalid={errors.name !== null}
                   onChange={(event) => {
@@ -283,6 +301,7 @@ function AuthFormFields({
                   name="email"
                   type="email"
                   autoComplete="email"
+                  placeholder={copy.placeholderEmail}
                   value={email}
                   aria-invalid={errors.email !== null}
                   onChange={(event) => {
@@ -308,6 +327,7 @@ function AuthFormFields({
                   autoComplete={
                     mode === "sign-in" ? "current-password" : "new-password"
                   }
+                  placeholder={copy.placeholderPassword}
                   value={password}
                   aria-invalid={errors.password !== null}
                   onChange={(event) => {
@@ -331,6 +351,7 @@ function AuthFormFields({
                   id="confirm-password"
                   name="confirm"
                   autoComplete="new-password"
+                  placeholder={copy.placeholderConfirmPassword}
                   value={confirm}
                   aria-invalid={errors.confirm !== null}
                   onChange={(event) => {

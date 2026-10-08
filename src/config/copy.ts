@@ -175,6 +175,16 @@ export const copy = {
   showPassword: "Show password",
   hidePassword: "Hide password",
   nameRequired: "Enter your name.",
+  placeholderName: "Fatema Akter",
+  placeholderEmail: "you@example.com",
+  placeholderPassword: "At least 6 characters",
+  placeholderConfirmPassword: "Same password again",
+  placeholderSchemaName: "payroll_employees",
+  placeholderSchema:
+    "CREATE TABLE employees (id SERIAL PRIMARY KEY, name TEXT);",
+  placeholderRows: "20",
+  placeholderDeleteEmail: "you@example.com",
+  placeholderDeletePhrase: "DELETE",
   tryAgain: "Try again",
   configFailure:
     "DeshiMock is not available right now. Try again in a few minutes.",

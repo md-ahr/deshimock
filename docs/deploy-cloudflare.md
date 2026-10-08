@@ -13,9 +13,10 @@ DeshiMock runs on Cloudflare via [OpenNext](https://opennext.js.org/cloudflare) 
 
 1. Run migrations on the Supabase project (SQL editor or `supabase db push`).
 2. In **Authentication → URL configuration**, set:
-   - **Site URL**: `https://<your-worker>.<your-subdomain>.workers.dev` (or your custom domain).
-   - **Redirect URLs**: same origin plus `/auth/confirm`, `/reset-password`, etc.
-3. Copy **Project URL**, **publishable key**, and **service role key** (server only).
+   - **Site URL**: `https://<your-worker>.<your-subdomain>.workers.dev` (or your custom domain). Do not leave `http://localhost:3000` here in production.
+   - **Redirect URLs**: same origin plus `/auth/confirm` (and paths under it, e.g. `https://…/auth/confirm?next=/generate`).
+3. Set **`NEXT_PUBLIC_APP_URL`** on the Worker to that same origin (no trailing slash). Sign-up and password-reset emails use it so links never point at localhost.
+4. Copy **Project URL**, **publishable key**, and **service role key** (server only).
 
 ## 2. Local Workers preview
 
@@ -46,6 +47,7 @@ pnpm exec wrangler secret put SUPABASE_SERVICE_ROLE_KEY
 # Public vars (safe in dashboard or wrangler.jsonc "vars")
 pnpm exec wrangler secret put NEXT_PUBLIC_SUPABASE_URL
 pnpm exec wrangler secret put NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+pnpm exec wrangler secret put NEXT_PUBLIC_APP_URL
 
 pnpm deploy
 ```

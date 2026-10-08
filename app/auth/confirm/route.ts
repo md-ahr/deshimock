@@ -1,7 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-import { recoveryAction } from "@/src/auth/recovery";
+import { recoveryAction, safeAuthNextPath } from "@/src/auth/recovery";
+import { routes } from "@/src/config/routes";
 import { supabaseHttpUrl } from "@/src/config/supabase-url";
 
 function redirectTo(request: NextRequest, pathname: string): NextResponse {
@@ -61,7 +62,11 @@ export async function GET(request: NextRequest) {
     return redirectTo(request, "/forgot-password");
   }
 
-  const success = redirectTo(request, "/reset-password");
+  const next = safeAuthNextPath(
+    request.nextUrl.searchParams.get("next"),
+    routes.resetPassword,
+  );
+  const success = redirectTo(request, next);
   for (const cookie of pending) {
     success.cookies.set(cookie.name, cookie.value, cookie.options);
   }

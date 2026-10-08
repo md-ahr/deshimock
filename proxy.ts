@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 import { gateDecision } from "@/src/auth/gate";
+import { supabaseAuthLandingRedirect } from "@/src/auth/recovery";
 import { supabaseHttpUrl } from "@/src/config/supabase-url";
 
 function nextWithRequest(requestHeaders: Headers): NextResponse {
@@ -11,6 +12,18 @@ function nextWithRequest(requestHeaders: Headers): NextResponse {
 }
 
 export async function proxy(request: NextRequest) {
+  const authLanding = supabaseAuthLandingRedirect(
+    request.nextUrl.pathname,
+    request.nextUrl.search,
+  );
+  if (authLanding !== null) {
+    const url = request.nextUrl.clone();
+    const [pathname, search = ""] = authLanding.split("?");
+    url.pathname = pathname;
+    url.search = search === "" ? "" : `?${search}`;
+    return NextResponse.redirect(url);
+  }
+
   const requestHeaders = new Headers(request.headers);
   let response = nextWithRequest(requestHeaders);
   const supabaseUrl = supabaseHttpUrl(

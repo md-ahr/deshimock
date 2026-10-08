@@ -17,7 +17,9 @@ export function authFieldError(input: {
         ? null
         : input.password.trim() === ""
           ? copy.passwordRequired
-          : null,
+          : input.password.length < 6
+            ? copy.passwordTooShort
+            : null,
     name:
       input.mode === "sign-up" && (input.name ?? "").trim() === ""
         ? copy.nameRequired
@@ -58,14 +60,18 @@ export function signUpCredentials(input: {
   email: string;
   password: string;
   name: string;
+  emailRedirectTo: string;
 }): {
   email: string;
   password: string;
-  options: { data: { name: string } };
+  options: { data: { name: string }; emailRedirectTo: string };
 } {
   return {
     email: input.email.trim(),
     password: input.password,
-    options: { data: { name: input.name.trim() } },
+    options: {
+      data: { name: input.name.trim() },
+      emailRedirectTo: input.emailRedirectTo,
+    },
   };
 }

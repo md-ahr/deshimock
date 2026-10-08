@@ -352,6 +352,7 @@ function ProfileSection({ fields }: { fields: ProfileFields }) {
             id="settings-name"
             name="name"
             autoComplete="name"
+            placeholder={copy.placeholderName}
             value={name}
             aria-invalid={error !== null}
             onChange={(event) => {
@@ -473,6 +474,7 @@ function PasswordSection({ email }: { email: string | null }) {
             id="settings-current-password"
             name="current-password"
             autoComplete="current-password"
+            placeholder={copy.placeholderPassword}
             value={current}
             aria-invalid={errors.current !== null}
             onChange={(event) => {
@@ -495,6 +497,7 @@ function PasswordSection({ email }: { email: string | null }) {
             id="settings-new-password"
             name="new-password"
             autoComplete="new-password"
+            placeholder={copy.placeholderPassword}
             value={password}
             aria-invalid={errors.password !== null}
             onChange={(event) => {
@@ -517,6 +520,7 @@ function PasswordSection({ email }: { email: string | null }) {
             id="settings-confirm-password"
             name="confirm-password"
             autoComplete="new-password"
+            placeholder={copy.placeholderConfirmPassword}
             value={confirm}
             aria-invalid={errors.confirm !== null}
             onChange={(event) => {
@@ -619,6 +623,11 @@ function DeleteSection({
             id="settings-delete-confirm"
             name="confirm-delete"
             autoComplete="off"
+            placeholder={
+              phrase
+                ? copy.placeholderDeletePhrase
+                : copy.placeholderDeleteEmail
+            }
             value={typed}
             aria-invalid={error !== null}
             onChange={(event) => {

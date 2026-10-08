@@ -14,7 +14,7 @@ it("accepts a recovery token and requires a matching new password", () => {
     recoveryAction({ tokenHash: "abc", type: "signup", code: null }),
   ).toEqual({ type: "invalid" });
   expect(recoveryRedirect("http://localhost:3000")).toBe(
-    "http://localhost:3000/auth/confirm?next=/reset-password",
+    "http://localhost:3000/auth/confirm?next=%2Freset-password",
   );
   expect(resetPasswordError({ password: "secret", confirm: "other" })).toEqual({
     password: null,
