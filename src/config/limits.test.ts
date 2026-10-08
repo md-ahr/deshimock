@@ -9,7 +9,7 @@ it("matches the production caps a user is told about", () => {
     maxRows: 100,
     runsPerPacificDay: 30,
     geminiAbortMs: 30_000,
-    runBudgetMs: 8_000,
+    runBudgetMs: 180_000,
     maxOutputTokens: 8192,
     model: "gemini-3-flash-preview",
     temperature: 0,
@@ -19,8 +19,12 @@ it("matches the production caps a user is told about", () => {
     glmAbortMs: 30_000,
     glmAbortBaseMs: 20_000,
     glmAbortPerRowMs: 1_000,
-    glmAbortMaxMs: 90_000,
+    glmAbortMaxMs: 120_000,
     glmMaxOutputTokens: 8192,
     glmTemperature: 0,
+    glmMaxConcurrent: 4,
+    glmSlotTtlSeconds: 130,
+    glmSlotPollMs: 200,
+    generationInflightTtlSeconds: 150,
   });
 });

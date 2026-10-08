@@ -96,19 +96,19 @@ function chatEndpoint(baseUrl: string): string {
   return `${baseUrl.replace(/\/$/, "")}/chat/completions`;
 }
 
-function requestBody(model: string, irJson: string): string {
+function requestBody(model: string, irJson: string, maxTokens: number): string {
   const schemaHint = outputSchemaHint(irJson);
   return JSON.stringify({
     model,
     messages: [
       {
         role: "system",
-        content: `Return only the JSON value matching this schema: ${schemaHint}`,
+        content: `Return only JSON matching: ${schemaHint}`,
       },
       { role: "user", content: irJson },
     ],
     temperature: limits.glmTemperature,
-    max_tokens: limits.glmMaxOutputTokens,
+    max_tokens: maxTokens,
     response_format: { type: "json_object" },
   });
 }
@@ -233,6 +233,7 @@ async function postTable(
   baseUrl: string,
   model: string,
   irJson: string,
+  maxTokens: number,
   fetchImpl: typeof fetch,
   abortMs: number,
   signal?: AbortSignal,
@@ -243,7 +244,7 @@ async function postTable(
       "content-type": "application/json",
       authorization: `Bearer ${apiKey}`,
     },
-    body: requestBody(model, irJson),
+    body: requestBody(model, irJson, maxTokens),
     signal: callSignal(abortMs, signal),
   });
 }
@@ -256,14 +257,17 @@ export async function generateTable(input: {
   fetchImpl: typeof fetch;
   signal?: AbortSignal;
   abortMs?: number;
+  maxTokens?: number;
 }): Promise<string> {
   const abortMs = input.abortMs ?? limits.glmAbortMs;
+  const maxTokens = input.maxTokens ?? limits.glmMaxOutputTokens;
   throwIfAborted(input.signal);
   let response = await postTable(
     input.apiKey,
     input.baseUrl,
     input.model,
     input.irJson,
+    maxTokens,
     input.fetchImpl,
     abortMs,
     input.signal,
@@ -286,6 +290,7 @@ export async function generateTable(input: {
       input.baseUrl,
       input.model,
       input.irJson,
+      maxTokens,
       input.fetchImpl,
       abortMs,
       input.signal,

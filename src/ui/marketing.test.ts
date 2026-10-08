@@ -5,6 +5,7 @@ import { copy } from "../config/copy";
 import { routes } from "../config/routes";
 import {
   marketingCtas,
+  marketingHeroCta,
   marketingFooter,
   marketingLimits,
   marketingPoints,
@@ -45,17 +46,24 @@ it("uses Bangladesh fixture rows and account CTAs", () => {
     secondary: { href: routes.login, label: copy.signInTitle },
   });
   expect(marketingCtas(true)).toEqual({
-    primary: { href: routes.workbench, label: copy.openWorkbench },
+    primary: null,
     secondary: null,
+  });
+  expect(marketingHeroCta(false)).toEqual({
+    href: routes.workbench,
+    label: copy.marketingHeroCta,
+  });
+  expect(marketingHeroCta(true)).toEqual({
+    href: routes.workbench,
+    label: copy.openWorkbench,
   });
   expect(marketingFooter(false)).toEqual({
     blurb: copy.marketingFooterBlurb,
-    product: [
+    account: [
       { href: routes.signup, label: copy.signUpTitle },
       { href: routes.login, label: copy.signInTitle },
-      { href: routes.workbench, label: copy.navGenerate },
+      { href: routes.forgotPassword, label: copy.forgotPassword },
     ],
-    account: [{ href: routes.forgotPassword, label: copy.forgotPassword }],
     social: [
       {
         href: "https://www.facebook.com/deshimock",
@@ -78,9 +86,6 @@ it("uses Bangladesh fixture rows and account CTAs", () => {
     ],
     copyright: copy.marketingCopyright,
   });
-  expect(marketingFooter(true).product).toEqual([
-    { href: routes.workbench, label: copy.openWorkbench },
-  ]);
   expect(marketingFooter(true).account).toEqual([
     { href: routes.history, label: copy.historyTitle },
     { href: routes.profile, label: copy.profileTitle },

@@ -2,6 +2,12 @@ import { glmAbortMsForRows, glmRowChunks } from "../config/model-budget";
 import { toCsvByTable, toJsonExport, toSqlInserts } from "../export/format";
 import { acceptModelJson } from "../gemini/accept";
 import { repairColumn } from "../locale/bd";
+import {
+  glmColumns,
+  glmMaxOutputTokens,
+  mergeModelRow,
+  modelPayloadJson,
+} from "./model-payload";
 import { assignKeys, orderTables } from "../relations/keys";
 import type { Row, RowSet, TableIr } from "../schema/ir";
 import { parseSchema } from "../schema/parse";
@@ -12,65 +18,39 @@ export type ModelCall = {
   table: string;
   irJson: string;
   rows: number;
-  parentKeys: Record<string, Array<string | number>>;
   abortMs: number;
+  maxTokens: number;
 };
-
-function parentKeysFor(
-  table: TableIr,
-  planned: RowSet,
-): Record<string, Array<string | number>> {
-  const keys: Record<string, Array<string | number>> = {};
-
-  for (const column of table.columns) {
-    const reference = column.references;
-    if (!reference || keys[reference.table]) {
-      continue;
-    }
-
-    keys[reference.table] = (planned[reference.table] ?? []).flatMap((row) => {
-      const value = row[reference.column];
-      return typeof value === "string" || typeof value === "number"
-        ? [value]
-        : [];
-    });
-  }
-
-  return keys;
-}
 
 async function modelRowsForTable(
   table: TableIr,
   rowsPerTable: number,
-  planned: RowSet,
   callModel: (call: ModelCall) => Promise<string>,
 ): Promise<Row[]> {
-  const parentKeys = parentKeysFor(table, planned);
-  const chunks = glmRowChunks(rowsPerTable);
+  const modelCols = glmColumns(table);
+  if (modelCols.length === 0) {
+    return Array.from({ length: rowsPerTable }, (_, index) =>
+      mergeModelRow(table, {}, index),
+    );
+  }
+
+  const chunks = glmRowChunks(rowsPerTable, modelCols.length);
   const combined: Row[] = [];
 
   for (const chunkRows of chunks) {
     const text = await callModel({
       table: table.name,
-      irJson: JSON.stringify({
-        ...table,
-        locale: "BD",
-        localeFormats: {
-          names: "latin-bengali",
-          mobile: "01x-or-+880",
-          nid: "10-13-17-digits",
-          districts: 64,
-          money: "BDT",
-          country: "Bangladesh",
-        },
-        rows: chunkRows,
-        parentKeys,
-      }),
+      irJson: modelPayloadJson(table, chunkRows),
       rows: chunkRows,
-      parentKeys,
       abortMs: glmAbortMsForRows(chunkRows),
+      maxTokens: glmMaxOutputTokens(chunkRows, modelCols.length),
     });
-    combined.push(...acceptModelJson(text).rows);
+    const offset = combined.length;
+    combined.push(
+      ...acceptModelJson(text).rows.map((row, index) =>
+        mergeModelRow(table, row, offset + index),
+      ),
+    );
   }
 
   return combined.slice(0, rowsPerTable);
@@ -118,7 +98,6 @@ export async function generateRun(input: {
       () => ({}),
     );
   }
-  const planned = assignKeys(ir, placeholders);
 
   const accepted = await Promise.all(
     orderTables(ir).map(async (tableName) => {
@@ -130,7 +109,6 @@ export async function generateRun(input: {
       const rows = await modelRowsForTable(
         table,
         rowCount.rows,
-        planned,
         input.callModel,
       );
 

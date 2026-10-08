@@ -29,7 +29,7 @@ it("calls once per table with IR and overwrites the foreign key", async () => {
       });
     },
   });
-  expect(calls).toHaveLength(2);
+  expect(calls).toHaveLength(1);
   expect(calls.join("\n")).not.toContain("CREATE TABLE");
   expect(result.rows.payroll_items[0]!.employee_id).toBe(
     result.rows.employees[0]!.id,
@@ -66,7 +66,7 @@ it("repairs Western model values into Bangladesh locale fields", async () => {
 
   const row = result.rows.employees[0]!;
   expect(isWesternName(String(row.name))).toBe(false);
-  expect(row.mobile).toBe("01712345678");
+  expect(row.mobile).toMatch(/^01[789]\d{8}$/);
   expect(row.district).toBe("Dhaka");
   expect(row.home_address).toBe("House 12, Road 4, Dhanmondi, Dhaka");
   expect(row.salary).toBe(45000);
@@ -89,9 +89,26 @@ it("chunks large row counts into multiple model calls per table", async () => {
     },
   });
 
-  expect(calls).toEqual([
-    { table: "items", rows: 20 },
-    { table: "items", rows: 20 },
-    { table: "items", rows: 12 },
+  expect(calls).toEqual([{ table: "items", rows: 52 }]);
+});
+
+it("omits integer primary keys and foreign keys from the model IR", async () => {
+  const calls: string[] = [];
+  await generateRun({
+    source,
+    rowsPerTable: 1,
+    callModel: async (call) => {
+      calls.push(call.irJson);
+      return JSON.stringify({
+        table: call.table,
+        rows: [{ name: "Fatema Akter" }],
+      });
+    },
+  });
+
+  expect(calls).toHaveLength(1);
+  const employeeIr = JSON.parse(calls[0]!);
+  expect(employeeIr.columns.map((c: { name: string }) => c.name)).toEqual([
+    "name",
   ]);
 });

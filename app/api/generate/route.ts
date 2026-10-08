@@ -2,17 +2,21 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
 import { copy } from "@/src/config/copy";
+import { generationRunSignal } from "@/src/config/generation-run-signal";
 import { readServerEnv } from "@/src/config/env";
 import { redact } from "@/src/config/redact";
 import { generateTable, ModelQuotaError } from "@/src/glm/client";
 import { isModelTimeoutError } from "@/src/glm/timeout-error";
 import { generateRun } from "@/src/generate/run";
 import { runsToday } from "@/src/quota/history-count";
-import { createInflight, type RunLease } from "@/src/quota/inflight";
+import { createSupabaseAdmin } from "@/src/auth/admin-client";
+import { withGlmSlot } from "@/src/quota/glm-slot";
+import type { RunLease } from "@/src/quota/inflight";
+import { createRunGate } from "@/src/quota/run-gate";
 import { runsLeft } from "@/src/quota/pacific";
 import { findSavedRun } from "@/src/ui/history";
 
-const inflight = createInflight();
+const runGate = createRunGate(createSupabaseAdmin());
 
 const validationMessages = new Set<string>([
   copy.pasteTooLarge,
@@ -122,7 +126,7 @@ export async function POST(request: Request) {
     if (left === 0) {
       return Response.json({ message: copy.quota(0) }, { status: 429 });
     }
-    lease = inflight.tryStart(userId);
+    lease = await runGate.tryStart(userId);
     if (!lease) {
       return Response.json({ message: copy.oneRun }, { status: 429 });
     }
@@ -131,25 +135,30 @@ export async function POST(request: Request) {
     request.signal.addEventListener(
       "abort",
       () => {
-        inflight.finish(ownerId, owned);
+        void runGate.finish(ownerId, owned);
       },
       { once: true },
     );
 
     const env = readServerEnv(process.env);
+    const admin = createSupabaseAdmin();
+    const runSignal = generationRunSignal(request.signal);
     const result = await generateRun({
       source,
       rowsPerTable: body.rowsPerTable,
       callModel: (call) =>
-        generateTable({
-          apiKey: env.GLM_API_KEY,
-          baseUrl: env.GLM_BASE_URL,
-          model: env.GLM_MODEL,
-          irJson: call.irJson,
-          fetchImpl: fetch,
-          signal: request.signal,
-          abortMs: call.abortMs,
-        }),
+        withGlmSlot(admin, runSignal, () =>
+          generateTable({
+            apiKey: env.GLM_API_KEY,
+            baseUrl: env.GLM_BASE_URL,
+            model: env.GLM_MODEL,
+            irJson: call.irJson,
+            fetchImpl: fetch,
+            signal: runSignal,
+            abortMs: call.abortMs,
+            maxTokens: call.maxTokens,
+          }),
+        ),
     });
 
     return Response.json({
@@ -181,7 +190,7 @@ export async function POST(request: Request) {
     return Response.json({ message: copy.runFailure }, { status: 502 });
   } finally {
     if (lease && userId) {
-      inflight.finish(userId, lease);
+      await runGate.finish(userId, lease);
     }
   }
 }

@@ -6,6 +6,9 @@ it("keeps the key and the raw paste out of the route's model call site", () => {
   expect(route).toContain("generateRun");
   expect(route).toContain("readServerEnv");
   expect(route).toContain("tryStart");
+  expect(route).toContain("withGlmSlot");
+  expect(route).toContain("createRunGate");
+  expect(route).toContain("generationRunSignal");
   expect(route).toContain("request.signal");
   expect(route).toContain("runsLeft");
   expect(route).toContain("ModelQuotaError");
@@ -43,5 +46,7 @@ it("reuses a matching saved run instead of calling the model", () => {
 it("clears the schema and row count after a successful generate", () => {
   const form = readFileSync("components/schema-form.tsx", "utf8");
   expect(form).toContain("defaultWorkbenchInputs");
-  expect(form).toContain("setGeneratedSource");
+  expect(form).toContain("setSchemaName(defaults.schemaName)");
+  expect(form).toContain('name="schemaName"');
+  expect(form).toContain("required");
 });

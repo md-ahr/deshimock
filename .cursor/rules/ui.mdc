@@ -19,5 +19,5 @@ Client components are `SchemaForm`, `PreviewPanel`, `DownloadBar`, `AuthForm`, `
 - One `h1` per page. Helper text is at least 4.5:1 on `#111111`.
 - Previews use Bangladesh rows from `docs/ui.md`. No lorem, Western names, or Western streets.
 - Copy comes from `src/config/copy.ts`. It includes `Saved to your account. Not executed.` A failed run has no download. History re-download does not call Gemini.
-- Saved schemas are a select above the textarea. Ask for a name after a successful run. `Run again` spends one of the daily 20. `POST /api/generate` does not insert history.
+- Saved schemas are a select above the textarea. Schema name is required above the textarea. `Run again` spends one of the daily 20. `POST /api/generate` does not insert history.
 - Progress is `aria-live="polite"`. Errors are `assertive`. Focus the alert on error and the preview heading on success. Honor `prefers-reduced-motion`.

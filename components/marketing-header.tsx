@@ -26,12 +26,14 @@ export function MarketingHeader({ signedIn }: { signedIn: boolean }) {
               {ctas.secondary.label}
             </Button>
           ) : null}
-          <Button
-            nativeButton={false}
-            render={<Link href={ctas.primary.href} />}
-          >
-            {ctas.primary.label}
-          </Button>
+          {ctas.primary ? (
+            <Button
+              nativeButton={false}
+              render={<Link href={ctas.primary.href} />}
+            >
+              {ctas.primary.label}
+            </Button>
+          ) : null}
         </div>
       </div>
     </header>

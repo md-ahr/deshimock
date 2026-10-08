@@ -3,9 +3,7 @@ import Link from "next/link";
 import { BrandMark } from "@/components/brand-mark";
 import { copy } from "@/src/config/copy";
 import { marketingFooter, type MarketingSocialIcon } from "@/src/ui/marketing";
-
-const linkClass =
-  "inline-flex items-center gap-2 text-sm underline-offset-4 hover:underline";
+import { cn } from "cn";
 
 const socialPaths: Record<MarketingSocialIcon, string> = {
   facebook:
@@ -16,47 +14,65 @@ const socialPaths: Record<MarketingSocialIcon, string> = {
     "M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z",
 };
 
+const footerLinkClass =
+  "group inline-flex w-fit max-w-full items-center gap-2.5 rounded-md py-1 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
+
 function SocialIcon({ icon }: { icon: MarketingSocialIcon }) {
   return (
-    <svg
-      viewBox="0 0 24 24"
+    <span
+      className="border-border bg-background/60 text-muted-foreground group-hover:border-border group-hover:bg-muted/50 group-hover:text-foreground inline-flex size-8 shrink-0 items-center justify-center rounded-md border transition-colors"
       aria-hidden="true"
-      className="size-4 shrink-0"
-      fill="currentColor"
     >
-      <path d={socialPaths[icon]} />
-    </svg>
+      <svg viewBox="0 0 24 24" className="size-3.5" fill="currentColor">
+        <path d={socialPaths[icon]} />
+      </svg>
+    </span>
   );
 }
 
 function FooterNav({
   title,
   links,
+  align = "start",
 }: {
   title: string;
-  links: ReturnType<typeof marketingFooter>["product"];
+  links: ReturnType<typeof marketingFooter>["account"];
+  align?: "start" | "center";
 }) {
+  const centered = align === "center";
+
   return (
-    <nav aria-label={title} className="flex flex-col gap-4">
-      <p className="text-muted-foreground text-xs font-semibold tracking-[0.16em] uppercase">
+    <nav
+      aria-label={title}
+      className={cn(
+        "flex min-w-36 flex-col gap-5",
+        centered && "items-center text-center",
+      )}
+    >
+      <p className="text-foreground/80 text-xs font-semibold tracking-[0.14em] uppercase">
         {title}
       </p>
-      <ul className="flex flex-col gap-3">
+      <ul
+        className={cn("flex w-full flex-col gap-1", centered && "items-center")}
+      >
         {links.map((link) => (
-          <li key={link.href}>
+          <li
+            key={`${link.href}-${link.label}`}
+            className={cn(centered && "flex w-full justify-center")}
+          >
             {link.external ? (
               <a
                 href={link.href}
-                className={linkClass}
+                className={footerLinkClass}
                 rel="noreferrer"
                 target="_blank"
               >
                 {link.icon ? <SocialIcon icon={link.icon} /> : null}
-                {link.label}
+                <span>{link.label}</span>
               </a>
             ) : (
-              <Link href={link.href} className={linkClass}>
-                {link.label}
+              <Link href={link.href} className={footerLinkClass}>
+                <span>{link.label}</span>
               </Link>
             )}
           </li>
@@ -70,20 +86,19 @@ export function MarketingFooter({ signedIn }: { signedIn: boolean }) {
   const footer = marketingFooter(signedIn);
 
   return (
-    <footer className="border-border border-t">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-4 py-16">
-        <div className="flex flex-col gap-12 lg:flex-row lg:items-start lg:justify-between">
-          <div className="flex max-w-sm flex-col gap-4">
+    <footer className="border-border bg-card/30 border-t">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-16 px-4 py-20">
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,17.5rem)_1fr] lg:items-start lg:gap-16">
+          <div className="flex max-w-sm flex-col gap-5">
             <BrandMark />
-            <p className="text-muted-foreground text-sm leading-6">
+            <p className="text-muted-foreground text-sm leading-relaxed text-pretty">
               {footer.blurb}
             </p>
+            <p className="text-muted-foreground text-xs leading-relaxed">
+              {copy.marketingTrust}
+            </p>
           </div>
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-3 sm:gap-x-16 lg:shrink-0">
-            <FooterNav
-              title={copy.marketingFooterProduct}
-              links={footer.product}
-            />
+          <div className="flex flex-col items-start gap-10 sm:flex-row sm:justify-around sm:gap-x-16 lg:gap-x-20">
             <FooterNav
               title={copy.marketingFooterAccount}
               links={footer.account}
@@ -94,25 +109,27 @@ export function MarketingFooter({ signedIn }: { signedIn: boolean }) {
             />
           </div>
         </div>
-        <div className="text-muted-foreground border-border flex flex-col items-center justify-between gap-4 border-t pt-8 text-xs sm:flex-row sm:gap-1">
+        <div className="text-muted-foreground border-border/80 flex flex-col items-center justify-between gap-6 border-t pt-8 text-xs sm:flex-row">
           <p className="text-center sm:text-left">
             {footer.copyright} All rights reserved.
           </p>
-          <div className="flex items-center justify-between gap-1">
+          <nav
+            aria-label="Legal"
+            className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2"
+          >
             <Link
               href="/privacy"
-              className="text-muted-foreground hover:underline"
+              className="hover:text-foreground focus-visible:ring-ring/50 transition-colors focus-visible:ring-3 focus-visible:outline-none"
             >
               Privacy Policy
             </Link>
-            <span className="text-muted-foreground mx-1">|</span>
             <Link
               href="/terms"
-              className="text-muted-foreground hover:underline"
+              className="hover:text-foreground focus-visible:ring-ring/50 transition-colors focus-visible:ring-3 focus-visible:outline-none"
             >
               Terms of Service
             </Link>
-          </div>
+          </nav>
         </div>
       </div>
     </footer>

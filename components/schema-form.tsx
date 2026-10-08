@@ -20,7 +20,7 @@ import { limits } from "@/src/config/limits";
 import type { RowSet } from "@/src/schema/ir";
 import { parseSchema } from "@/src/schema/parse";
 import { getSession, subscribeSession, updateSession } from "@/src/ui/session";
-import { defaultSchemaName, savedSchemaOptions } from "@/src/ui/saved-schemas";
+import { savedSchemaLabel, savedSchemaOptions } from "@/src/ui/saved-schemas";
 import {
   defaultWorkbenchInputs,
   workbenchState,
@@ -40,10 +40,6 @@ export function SchemaForm() {
   const [savedLoading, setSavedLoading] = useState(true);
   const [picked, setPicked] = useState("");
   const [schemaName, setSchemaName] = useState("");
-  const [generatedRows, setGeneratedRows] = useState<number | null>(null);
-  const [generatedSource, setGeneratedSource] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [savedRunId, setSavedRunId] = useState<string | null>(null);
   const [listVersion, setListVersion] = useState(0);
   const schemaRef = useRef<HTMLTextAreaElement>(null);
   const session = useSyncExternalStore(
@@ -54,6 +50,7 @@ export function SchemaForm() {
   const parsedRows = Number(rows);
   const state = workbenchState({
     schema,
+    schemaName,
     rows: Number.isFinite(parsedRows) ? parsedRows : Number.NaN,
     phase: session.phase,
   });
@@ -66,8 +63,9 @@ export function SchemaForm() {
       : null;
   const rowMessage = state.message === copy.badRowCount ? state.message : null;
   const running = session.phase === "running";
-  const ready = session.phase === "ready" && session.exports !== null;
   const options = savedSchemaOptions(saved);
+  const schemaNameMissing =
+    schemaName.trim().length === 0 && schema.trim().length > 0;
 
   useEffect(() => {
     let active = true;
@@ -111,6 +109,7 @@ export function SchemaForm() {
         return;
       }
       setSchema(body.source);
+      setSchemaName(savedSchemaLabel(options, id));
       if (typeof body.rowsPerTable === "number") {
         setRows(String(body.rowsPerTable));
       }
@@ -122,6 +121,7 @@ export function SchemaForm() {
   function clearWorkbenchInputs() {
     const defaults = defaultWorkbenchInputs();
     setSchema(defaults.schema);
+    setSchemaName(defaults.schemaName);
     setRows(String(defaults.rows));
     setPicked("");
   }
@@ -150,7 +150,6 @@ export function SchemaForm() {
         notifyAction("error", body.message ?? copy.saveFailure);
         return { ok: false };
       }
-      setSavedRunId(body.id);
       setPicked(body.id);
       setListVersion((version) => version + 1);
       notifyAction("success", copy.savedRunSuccess);
@@ -167,7 +166,6 @@ export function SchemaForm() {
       return;
     }
 
-    setSavedRunId(null);
     updateSession({ phase: "running", step: { kind: "reading" } });
     try {
       const response = await fetch("/api/generate", {
@@ -193,11 +191,8 @@ export function SchemaForm() {
 
       const sourceForRun = schema;
       const ir = parseSchema(sourceForRun);
-      const name = defaultSchemaName(ir.tables.map((table) => table.name));
+      const name = schemaName.trim();
       const exports = { sql: body.sql, json: body.json, csv: body.csv };
-      setGeneratedSource(sourceForRun);
-      setGeneratedRows(parsedRows);
-      setSchemaName(name);
       updateSession({
         phase: "ready",
         ir,
@@ -208,7 +203,6 @@ export function SchemaForm() {
       });
 
       if (body.reused && typeof body.historyId === "string") {
-        setSavedRunId(body.historyId);
         setPicked(body.historyId);
         setListVersion((version) => version + 1);
         notifyAction("success", copy.savedRun);
@@ -238,23 +232,6 @@ export function SchemaForm() {
     schemaRef.current?.focus();
   }
 
-  async function onSave() {
-    if (!session.exports || saving || generatedRows === null) {
-      return;
-    }
-    setSaving(true);
-    const saved = await persistRun({
-      name: schemaName,
-      source: generatedSource,
-      rowsPerTable: generatedRows,
-      exports: session.exports,
-    });
-    setSaving(false);
-    if (saved.ok && session.runsLeft !== null && session.runsLeft > 0) {
-      updateSession({ runsLeft: session.runsLeft - 1 });
-    }
-  }
-
   return (
     <form
       className="flex flex-col gap-6"
@@ -280,6 +257,36 @@ export function SchemaForm() {
         </div>
       </Card>
       <Card className="flex flex-col gap-4 p-4">
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="schema-name" className="font-semibold">
+            {copy.schemaNameLabel}
+          </Label>
+          <Input
+            id="schema-name"
+            name="schemaName"
+            value={schemaName}
+            required
+            aria-invalid={schemaNameMissing}
+            aria-describedby={
+              schemaNameMissing ? "schema-name-error" : "schema-name-hint"
+            }
+            onChange={(event) => {
+              setSchemaName(event.target.value);
+            }}
+          />
+          <p id="schema-name-hint" className="text-muted-foreground text-sm">
+            {copy.storage}
+          </p>
+          {schemaNameMissing ? (
+            <p
+              id="schema-name-error"
+              role="alert"
+              className="text-destructive text-sm"
+            >
+              {copy.schemaNameRequired}
+            </p>
+          ) : null}
+        </div>
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-3">
             <Label htmlFor="schema" className="font-semibold">
@@ -351,35 +358,6 @@ export function SchemaForm() {
         >
           {running ? copy.generating : copy.generate}
         </Button>
-        {ready ? (
-          <div className="border-border flex flex-col gap-2 border-t pt-4">
-            <Label htmlFor="schema-name" className="font-semibold">
-              {copy.schemaNameLabel}
-            </Label>
-            <Input
-              id="schema-name"
-              name="schemaName"
-              value={schemaName}
-              onChange={(event) => {
-                setSchemaName(event.target.value);
-              }}
-            />
-            <p className="text-muted-foreground text-sm">{copy.storage}</p>
-            {savedRunId === null ? (
-              <Button
-                type="button"
-                variant="outline"
-                className="w-fit"
-                disabled={saving}
-                onClick={() => {
-                  void onSave();
-                }}
-              >
-                {copy.saveSchema}
-              </Button>
-            ) : null}
-          </div>
-        ) : null}
       </Card>
     </form>
   );

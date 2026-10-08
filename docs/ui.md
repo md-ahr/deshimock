@@ -14,7 +14,7 @@ Dark only. English chrome (`lang="en"`). Data locale is Bangladesh. Marketing on
 | `/signup` | Public | Name, email, password, field error, link to login |
 | `/forgot-password` | Public | Email, reset-link confirmation, link to login |
 | `/reset-password` | Signed in, from the email link | New password, confirmation, field error |
-| `/` | Public | Sticky header (Sign in + Sign up, or Open workbench), display `h1`, live schema chassis, caps band, how it works, download snippets, why, limits, footer. |
+| `/` | Public | Sticky header (Sign in + Sign up, or theme + account menu), display `h1`, live schema chassis, caps band, how it works, download snippets, why, limits, footer. |
 | `/generate` | Signed in | Schema, row count, Generate, preview, downloads |
 | `/history` | Signed in | Newest first: schema name, rows per table, local date and time, View, Delete. Runs older than 7 days are removed automatically. |
 | `/history/[id]` | Signed in | Same preview and downloads as a fresh run |
@@ -168,6 +168,7 @@ Nulls only on nullable columns. Primary keys and `NOT NULL` stay filled.
 - Unrecognized paste: `Paste a SQL CREATE TABLE statement or a Prisma model.`
 - Unreadable SQL or Prisma: `Could not read a table. Finish each CREATE TABLE with a semicolon, or close each Prisma model.`
 - Clear control: `Clear schema`. It empties the field and leaves the row count. Escape does not clear the schema.
+- Schema name: label `Schema name`. Helper `Saved to your account. Not executed.` Required: `Enter a schema name.`
 - Storage: `Saved to your account. Not executed.`
 - Empty preview: `Generated tables show up here.`
   Helper `Paste SQL or Prisma on the left, then Generate.`
@@ -195,8 +196,9 @@ Nulls only on nullable columns. Primary keys and `NOT NULL` stay filled.
 - How it works: `How it works`
 - Marketing trust: `We parse it. We do not run it.`
 - Open workbench: `Open workbench`
+- Marketing hero CTA (guest): `Try it` → workbench. Signed in: `Open workbench`.
 - Footer blurb: `Generate Bangladesh mock data from SQL or Prisma.`
-- Footer groups: `Product`, `Account`, `Social`. Social is Facebook, LinkedIn, and Twitter, each with its icon. Copyright `© 2026 DeshiMock`.
+- Footer groups: `Account`, `Social`. Guest Account is `Sign up`, `Sign in`, and `Forgot password?`. Social is Facebook, LinkedIn, and Twitter, each with its icon. Copyright `© 2026 DeshiMock`.
 - Why: `Why DeshiMock`. Points: Bangladesh-first rows, parse not run, real foreign keys, SQL JSON CSV.
 - Demo: `Try a schema`. Control `Copy schema`. Success `Copied.`
 - Limits, shown before the user hits them: `Default 20 rows, maximum 100.` `Maximum 8 tables.` `One run at a time.`
@@ -213,8 +215,8 @@ Do not say the schema is discarded. Do not offer a repair prompt.
 WCAG 2.1 AA on every shipped screen.
 
 - Every control has a visible label. Password fields include a `Show password` / `Hide password` eye control. Name, email, and password fields also show a decorative user, mail, or lock icon.
-- Tab order: quota and account, saved schema, Clear schema, textarea, row count, Generate, tabs, table, downloads.
-- Marketing tab order: wordmark, theme, header Sign in / Sign up or Open workbench, hero CTAs, demo SQL/Prisma tabs, Copy schema, sample table tabs, footer links.
+- Tab order: quota and account, saved schema, schema name, Clear schema, textarea, row count, Generate, tabs, table, downloads.
+- Marketing tab order: wordmark, theme, header Sign in / Sign up or account menu, hero CTAs, demo SQL/Prisma tabs, Copy schema, sample table tabs, footer links.
 - Progress is `aria-live="polite"`. Field validation stays on the control. Action success and error use a toast.
 - On a validation error, focus the alert. On a successful generate, focus the preview heading. Do not move focus on each progress tick.
 - Escape does not clear the schema.

@@ -94,13 +94,23 @@ model payroll_items {
 3,Nusrat Jahan,+8801712345678,Sylhet,1234567890,38000,"House 12, Road 4, Dhanmondi"`,
 };
 
+export function marketingHeroCta(signedIn: boolean): {
+  href: string;
+  label: string;
+} {
+  if (signedIn) {
+    return { href: routes.workbench, label: copy.openWorkbench };
+  }
+  return { href: routes.workbench, label: copy.marketingHeroCta };
+}
+
 export function marketingCtas(signedIn: boolean): {
-  primary: { href: string; label: string };
+  primary: { href: string; label: string } | null;
   secondary: { href: string; label: string } | null;
 } {
   if (signedIn) {
     return {
-      primary: { href: routes.workbench, label: copy.openWorkbench },
+      primary: null,
       secondary: null,
     };
   }
@@ -121,27 +131,23 @@ export type MarketingFooterLink = {
 
 export function marketingFooter(signedIn: boolean): {
   blurb: string;
-  product: MarketingFooterLink[];
   account: MarketingFooterLink[];
   social: MarketingFooterLink[];
   copyright: string;
 } {
   return {
     blurb: copy.marketingFooterBlurb,
-    product: signedIn
-      ? [{ href: routes.workbench, label: copy.openWorkbench }]
-      : [
-          { href: routes.signup, label: copy.signUpTitle },
-          { href: routes.login, label: copy.signInTitle },
-          { href: routes.workbench, label: copy.navGenerate },
-        ],
     account: signedIn
       ? [
           { href: routes.history, label: copy.historyTitle },
           { href: routes.profile, label: copy.profileTitle },
           { href: routes.settings, label: copy.settingsTitle },
         ]
-      : [{ href: routes.forgotPassword, label: copy.forgotPassword }],
+      : [
+          { href: routes.signup, label: copy.signUpTitle },
+          { href: routes.login, label: copy.signInTitle },
+          { href: routes.forgotPassword, label: copy.forgotPassword },
+        ],
     social: [
       {
         href: "https://www.facebook.com/deshimock",

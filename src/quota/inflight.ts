@@ -1,4 +1,7 @@
-export type RunLease = symbol;
+export type RunLease = {
+  runId: string;
+  backend: "memory" | "db";
+};
 
 export function createInflight(): {
   tryStart(userId: string): RunLease | null;
@@ -11,12 +14,15 @@ export function createInflight(): {
       if (active.has(userId)) {
         return null;
       }
-      const lease = Symbol(userId);
+      const lease: RunLease = {
+        runId: crypto.randomUUID(),
+        backend: "memory",
+      };
       active.set(userId, lease);
       return lease;
     },
     finish(userId, lease) {
-      if (active.get(userId) === lease) {
+      if (active.get(userId)?.runId === lease.runId) {
         active.delete(userId);
       }
     },

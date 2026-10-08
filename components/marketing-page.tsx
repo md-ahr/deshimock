@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowRightIcon } from "lucide-react";
 import { Suspense, type ReactNode } from "react";
 
 import { MarketingDemo } from "@/components/marketing-demo";
@@ -8,32 +9,27 @@ import { MarketingLimits } from "@/components/marketing-limits";
 import { MarketingScreenshot } from "@/components/marketing-screenshot";
 import { Button } from "@/components/ui/button";
 import { copy } from "@/src/config/copy";
-import { marketingCtas, marketingSample } from "@/src/ui/marketing";
+import { marketingHeroCta, marketingSample } from "@/src/ui/marketing";
 import { hasSignedInSession } from "@/src/ui/marketing-session";
 import { pageFrame } from "@/src/ui/page-frame";
 
-function MarketingCtas({ signedIn }: { signedIn: boolean }) {
-  const ctas = marketingCtas(signedIn);
+function MarketingHeroCta({ signedIn }: { signedIn: boolean }) {
+  const cta = marketingHeroCta(signedIn);
 
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="pt-2">
       <Button
-        size="lg"
         nativeButton={false}
-        render={<Link href={ctas.primary.href} />}
+        render={<Link href={cta.href} />}
+        className="ring-primary/25 h-12 gap-2 rounded-lg px-8 text-base font-semibold shadow-none ring-1 hover:bg-[color-mix(in_oklch,var(--primary),white_8%)] has-data-[icon=inline-end]:pr-7"
       >
-        {ctas.primary.label}
+        {cta.label}
+        <ArrowRightIcon
+          aria-hidden
+          data-icon="inline-end"
+          className="size-4 transition-transform duration-200 group-hover/button:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover/button:translate-x-0"
+        />
       </Button>
-      {ctas.secondary ? (
-        <Button
-          size="lg"
-          variant="outline"
-          nativeButton={false}
-          render={<Link href={ctas.secondary.href} />}
-        >
-          {ctas.secondary.label}
-        </Button>
-      ) : null}
     </div>
   );
 }
@@ -78,7 +74,7 @@ function ClosingCta({ signedIn }: { signedIn: boolean }) {
         {copy.marketingFooterBlurb}
       </h2>
       <div className="flex justify-center">
-        <MarketingCtas signedIn={false} />
+        <MarketingHeroCta signedIn={signedIn} />
       </div>
     </section>
   );
@@ -88,8 +84,8 @@ async function HeaderWithSession() {
   return <MarketingHeader signedIn={await hasSignedInSession()} />;
 }
 
-async function CtasWithSession() {
-  return <MarketingCtas signedIn={await hasSignedInSession()} />;
+async function HeroCtaWithSession() {
+  return <MarketingHeroCta signedIn={await hasSignedInSession()} />;
 }
 
 async function ClosingWithSession() {
@@ -114,8 +110,8 @@ function MarketingMain() {
           <p className="text-muted-foreground max-w-xl text-base sm:text-lg">
             {copy.marketingHelp}
           </p>
-          <Suspense fallback={<MarketingCtas signedIn={false} />}>
-            <CtasWithSession />
+          <Suspense fallback={<MarketingHeroCta signedIn={false} />}>
+            <HeroCtaWithSession />
           </Suspense>
         </div>
         <div className="mt-12 w-full max-w-6xl">
@@ -212,7 +208,7 @@ function MarketingMain() {
                 <p className="text-muted-foreground border-border border-b px-4 py-3 font-mono text-xs">
                   {label}
                 </p>
-                <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-[1.5] [tab-size:2]">
+                <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-normal tab-2">
                   {body}
                 </pre>
               </div>

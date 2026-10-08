@@ -49,6 +49,7 @@ it("uses the workbench sentences", () => {
   expect(copy.hidePassword).toBe("Hide password");
   expect(copy.nameRequired).toBe("Enter your name.");
   expect(copy.schemaNameLabel).toBe("Schema name");
+  expect(copy.schemaNameRequired).toBe("Enter a schema name.");
   expect(copy.saveSchema).toBe("Save");
   expect(copy.runAgain).toBe("Run again");
   expect(copy.accountFallback).toBe("Account");
@@ -97,6 +98,7 @@ it("uses the workbench sentences", () => {
   expect(copy.marketingQuota).toBe("30 runs per Pacific day.");
   expect(copy.marketingTrust).toBe("We parse it. We do not run it.");
   expect(copy.openWorkbench).toBe("Open workbench");
+  expect(copy.marketingHeroCta).toBe("Try it");
   expect(copy.marketingFooterBlurb).toBe(
     "Generate Bangladesh mock data from SQL or Prisma.",
   );
