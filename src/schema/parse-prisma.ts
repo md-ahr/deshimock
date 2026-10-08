@@ -1,7 +1,52 @@
 import type { ColumnIr, SchemaIr } from "./ir";
 
+const SCALAR_TYPES = new Set([
+  "Int",
+  "BigInt",
+  "String",
+  "Boolean",
+  "DateTime",
+  "Decimal",
+  "Float",
+  "Json",
+  "Bytes",
+]);
+
 function dataType(raw: string): ColumnIr["dataType"] {
-  return raw === "Int" ? "int" : "text";
+  switch (raw) {
+    case "Int":
+    case "BigInt":
+      return "int";
+    case "Boolean":
+      return "bool";
+    case "Decimal":
+    case "Float":
+      return "numeric";
+    case "DateTime":
+      return "timestamp";
+    default:
+      return "text";
+  }
+}
+
+function parseFieldLine(line: string): {
+  name: string;
+  typeName: string;
+  nullable: boolean;
+  primaryKey: boolean;
+} | null {
+  const field = line.match(/^\s*(\w+)\s+(\w+)(\[\])?(\?)?/);
+  if (!field) {
+    return null;
+  }
+  const name = field[1];
+  const typeName = field[2];
+  if (!name || !typeName) {
+    return null;
+  }
+  const primaryKey = line.includes("@id");
+  const nullable = primaryKey ? false : field[4] === "?";
+  return { name, typeName, nullable, primaryKey };
 }
 
 export function parsePrisma(source: string): SchemaIr {
@@ -27,19 +72,20 @@ export function parsePrisma(source: string): SchemaIr {
         continue;
       }
 
-      const field = line.match(/^\s*(\w+)\s+(\w+)(\?)?/);
-      const fieldName = field?.[1];
-      const rawType = field?.[2];
-      if (!field || !fieldName || !rawType) {
+      const parsed = parseFieldLine(line);
+      if (!parsed) {
         continue;
       }
 
-      const primaryKey = line.includes("@id");
+      if (line.includes("[]") || !SCALAR_TYPES.has(parsed.typeName)) {
+        continue;
+      }
+
       columns.push({
-        name: fieldName,
-        dataType: dataType(rawType),
-        nullable: primaryKey ? false : field[3] === "?",
-        primaryKey,
+        name: parsed.name,
+        dataType: dataType(parsed.typeName),
+        nullable: parsed.nullable,
+        primaryKey: parsed.primaryKey,
         references: null,
       });
     }
