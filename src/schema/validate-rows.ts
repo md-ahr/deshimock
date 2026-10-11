@@ -1,10 +1,12 @@
 import { copy } from "../config/copy";
-import { limits } from "../config/limits";
+import { limits, validationLimits } from "../config/limits";
 
 export function validateRows(
   value: number,
+  maxRows: number = validationLimits.maxRowsPerRequest,
 ): { ok: true; rows: number } | { ok: false; message: string } {
-  if (Number.isInteger(value) && value >= 1 && value <= limits.maxRows) {
+  const cap = Math.min(maxRows, limits.maxRows);
+  if (Number.isInteger(value) && value >= 1 && value <= cap) {
     return { ok: true, rows: value };
   }
 

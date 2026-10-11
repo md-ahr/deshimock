@@ -5,8 +5,8 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { createSupabaseBrowserClient } from "@/src/auth/browser";
 import { copy } from "@/src/config/copy";
-import { limits } from "@/src/config/limits";
-import { pacificDay, runsLeft } from "@/src/quota/pacific";
+import { quotaTiers } from "@/src/config/limits";
+import { dhakaDay, runsLeft } from "@/src/quota/dhaka";
 import { getSession, subscribeSession } from "@/src/ui/session";
 
 export function QuotaStatus() {
@@ -16,6 +16,7 @@ export function QuotaStatus() {
     () => getSession().runsLeft,
   );
   const [fetchedLeft, setFetchedLeft] = useState<number | null>(null);
+  const [limit, setLimit] = useState<number>(quotaTiers.free.runsPerDay);
   const left = sessionRunsLeft ?? fetchedLeft;
 
   useEffect(() => {
@@ -31,25 +32,36 @@ export function QuotaStatus() {
         const { data: userData } = await supabase.auth.getUser();
         if (!userData.user) {
           if (active) {
-            setFetchedLeft(limits.runsPerPacificDay);
+            setFetchedLeft(quotaTiers.free.runsPerDay);
+            setLimit(quotaTiers.free.runsPerDay);
           }
           return;
         }
+
+        const { data: profile } = await supabase
+          .from("users")
+          .select("quota_tier")
+          .eq("id", userData.user.id)
+          .single();
+        const tier =
+          profile?.quota_tier === "paid" ? quotaTiers.paid : quotaTiers.free;
 
         const { data } = await supabase
           .from("generation_history")
           .select("created_at")
           .eq("user_id", userData.user.id);
-        const today = pacificDay(new Date());
+        const today = dhakaDay(new Date());
         const used = ((data ?? []) as { created_at: string }[]).filter(
-          (row) => pacificDay(new Date(row.created_at)) === today,
+          (row) => dhakaDay(new Date(row.created_at)) === today,
         ).length;
         if (active) {
-          setFetchedLeft(runsLeft(used));
+          setLimit(tier.runsPerDay);
+          setFetchedLeft(runsLeft(used, tier.runsPerDay));
         }
       } catch {
         if (active) {
-          setFetchedLeft(limits.runsPerPacificDay);
+          setFetchedLeft(quotaTiers.free.runsPerDay);
+          setLimit(quotaTiers.free.runsPerDay);
         }
       }
     })();
@@ -80,7 +92,9 @@ export function QuotaStatus() {
       className="border-border bg-card w-full min-w-0 rounded-lg border px-3 py-2 sm:w-auto"
       aria-live="polite"
     >
-      <p className="text-sm font-medium tabular-nums">{copy.quota(left)}</p>
+      <p className="text-sm font-medium tabular-nums">
+        {copy.quota(left, limit)}
+      </p>
       <p className="text-muted-foreground text-xs">{copy.quotaReset}</p>
     </div>
   );

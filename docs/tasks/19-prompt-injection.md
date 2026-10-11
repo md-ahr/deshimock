@@ -1,5 +1,9 @@
 # Task 19: Prompt Injection Protection
 
+## Status
+
+✅ **Done**
+
 ## Goal
 
 Prevent prompt injection attacks via SQL/Prisma comments.
@@ -80,10 +84,10 @@ Prevent prompt injection attacks via SQL/Prisma comments.
 
 ## Acceptance Criteria
 
-- [ ] Comments stripped from schema before LLM call
-- [ ] Only column metadata sent to LLM
-- [ ] Classification validated against IR
-- [ ] Injection attempts produce normal output
+- [x] Comments stripped from schema before LLM call
+- [x] Only column metadata sent to LLM
+- [x] Classification validated against IR
+- [x] Injection attempts produce normal output
 
 ## Verification Commands
 

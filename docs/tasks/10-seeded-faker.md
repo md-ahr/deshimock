@@ -1,5 +1,9 @@
 # Task 10: Seeded Faker Wrapper
 
+## Status
+
+✅ **Done**
+
 ## Goal
 
 Create a seeded Faker.js wrapper for consistent, reproducible random data.

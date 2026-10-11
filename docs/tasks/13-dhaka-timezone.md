@@ -1,5 +1,9 @@
 # Task 13: Asia/Dhaka Timezone for Quotas
 
+## Status
+
+✅ **Done**
+
 ## Goal
 
 Change quota reset from Pacific time to Asia/Dhaka for natural UX with BD users.
@@ -50,10 +54,10 @@ Change quota reset from Pacific time to Asia/Dhaka for natural UX with BD users.
 
 ## Acceptance Criteria
 
-- [ ] Quota day calculated in Asia/Dhaka timezone
-- [ ] Reset message mentions "Bangladesh time"
-- [ ] Tests verify correct day rollover
-- [ ] All imports updated from pacific to dhaka
+- [x] Quota day calculated in Asia/Dhaka timezone
+- [x] Reset message mentions "Bangladesh time"
+- [x] Tests verify correct day rollover
+- [x] All imports updated from pacific to dhaka
 
 ## Verification Commands
 

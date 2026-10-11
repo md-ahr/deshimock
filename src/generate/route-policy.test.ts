@@ -6,17 +6,19 @@ it("keeps the key and the raw paste out of the route's model call site", () => {
   expect(route).toContain("generateRun");
   expect(route).toContain("readServerEnv");
   expect(route).toContain("tryStart");
-  expect(route).toContain("withGlmSlot");
+  expect(route).toContain("GeminiProvider");
   expect(route).toContain("createRunGate");
-  expect(route).toContain("generationRunSignal");
   expect(route).toContain("request.signal");
   expect(route).toContain("runsLeft");
-  expect(route).toContain("ModelQuotaError");
+  expect(route).toContain("getUserQuota");
+  expect(route).toContain("rateLimitHeaders");
+  expect(route).toContain("verifyTurnstile");
   expect(route).toContain("isModelTimeoutError");
   expect(route).toContain("copy.runTimeout");
   expect(route).not.toContain("console.log");
   expect(route).not.toContain("execute_sql");
   expect(route).not.toContain("user_schemas");
+  expect(route).not.toContain("generateTable");
 });
 
 it("returns stored source from history without calling the model", () => {
@@ -40,6 +42,7 @@ it("reuses a matching saved run instead of calling the model", () => {
   expect(route).toContain("force");
   expect(form).toContain("reused");
   expect(form).toContain("historyId");
+  expect(form).toContain("TurnstileWidget");
   expect(runAgain).toContain("force: true");
 });
 

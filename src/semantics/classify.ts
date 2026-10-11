@@ -6,6 +6,7 @@ import { classifyWithHeuristics } from "./classify-heuristic";
 import { classifyWithLlm } from "./classify-llm";
 import { computeSchemaHash } from "./hash";
 import type { Semantic } from "./types";
+import { validateClassification } from "./validate-classification";
 
 function logCacheEvent(event: "hit" | "miss", hash: string): void {
   if (process.env.NODE_ENV === "development") {
@@ -37,6 +38,10 @@ export async function classifySchema(
     for (const [key, semantic] of llmMappings) {
       result.set(key, semantic);
     }
+  }
+
+  if (!validateClassification(schema, result)) {
+    throw new Error("Invalid semantic classification");
   }
 
   await cache.set(hash, result);

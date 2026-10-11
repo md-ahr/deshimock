@@ -1,4 +1,7 @@
+import { validationLimits } from "../config/limits";
+
 import type { ColumnIr, SchemaIr } from "./ir";
+import { stripPrismaComments } from "./strip-comments";
 
 const SCALAR_TYPES = new Set([
   "Int",
@@ -50,9 +53,10 @@ function parseFieldLine(line: string): {
 }
 
 export function parsePrisma(source: string): SchemaIr {
+  const cleaned = stripPrismaComments(source);
   const tables: SchemaIr["tables"] = [];
 
-  for (const match of source.matchAll(/model\s+(\w+)\s*\{([^}]*)\}/g)) {
+  for (const match of cleaned.matchAll(/model\s+(\w+)\s*\{([^}]*)\}/g)) {
     const name = match[1] ?? "";
     const body = match[2] ?? "";
     const columns: ColumnIr[] = [];
@@ -90,6 +94,11 @@ export function parsePrisma(source: string): SchemaIr {
       });
     }
 
+    if (columns.length > validationLimits.maxColumnsPerTable) {
+      throw new Error(
+        `Maximum ${validationLimits.maxColumnsPerTable} columns per table`,
+      );
+    }
     tables.push({ name, columns });
   }
 

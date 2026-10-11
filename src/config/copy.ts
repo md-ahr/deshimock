@@ -1,4 +1,4 @@
-import { limits } from "./limits";
+import { limits, quotaTiers } from "./limits";
 
 export const copy = {
   schemaHelper: "SQL CREATE TABLE or Prisma. We parse it. We do not run it.",
@@ -8,11 +8,11 @@ export const copy = {
   generating: "Generating…",
   ready: "Ready",
   savedRun: "Saved run. No new generation.",
-  quota: (left: number) =>
-    `${left} of ${limits.runsPerPacificDay} runs left today`,
-  quotaReset: "Resets at midnight Pacific time.",
-  rowHint: "Default 20 rows, maximum 100.",
-  tableHint: "Maximum 8 tables.",
+  quota: (left: number, limit: number = quotaTiers.free.runsPerDay) =>
+    `${left} of ${limit} runs left today`,
+  quotaReset: "Resets at midnight Bangladesh time.",
+  rowHint: `Default ${limits.defaultRows} rows, maximum ${quotaTiers.paid.maxRowsPerTable.toLocaleString()}.`,
+  tableHint: `Maximum ${limits.maxTables} tables.`,
   oneRun: "One run at a time.",
   pageTitle: "Generate mock data",
   navGenerate: "Generate",
@@ -23,7 +23,7 @@ export const copy = {
   profileNameLabel: "Name",
   profileEmailLabel: "Email",
   profileMemberSince: "Member since",
-  profilePacific: "Pacific time",
+  profilePacific: "Bangladesh time",
   profileValueMissing: "Not set",
   profileUnavailable: "Your profile is not available right now.",
   historyEmpty: "No saved runs yet.",
@@ -91,12 +91,13 @@ export const copy = {
   passwordTooShort: "Use at least 6 characters.",
   productName: "DeshiMock",
   pasteTooLarge: "Schema is over 100 KB. Shorten it and try again.",
-  tooManyTables: "This schema has more than 8 tables.",
+  tooManyTables: `This schema has more than ${limits.maxTables} tables.`,
+  disallowedSchemaPattern: "Schema contains disallowed patterns.",
   unrecognizedSchema: "Paste a SQL CREATE TABLE statement or a Prisma model.",
   unreadableSchema:
     "Could not read a table. Finish each CREATE TABLE with a semicolon, or close each Prisma model.",
   clearSchema: "Clear schema",
-  badRowCount: "Enter a whole number from 1 to 100.",
+  badRowCount: `Enter a whole number from 1 to ${limits.maxRows.toLocaleString()}.`,
   signOut: "Sign out",
   signedInSuccess: "Signed in.",
   signedUpSuccess: "Account created.",
@@ -127,7 +128,7 @@ export const copy = {
     "employee_id matches an employees.id from the same run.",
   marketingDownloads: "Downloads",
   marketingLimits: "Limits",
-  marketingQuota: `${limits.runsPerPacificDay} runs per Pacific day.`,
+  marketingQuota: `${quotaTiers.free.runsPerDay} runs per day on the free tier.`,
   marketingTrust: "We parse it. We do not run it.",
   openWorkbench: "Open workbench",
   marketingHeroCta: "Try it",
@@ -165,7 +166,7 @@ export const copy = {
   marketingStatsDistricts: "Districts in the locale set",
   marketingStatsFormats: "Export formats",
   marketingStatsTables: "Tables per run, maximum",
-  marketingStatsRuns: "Runs per Pacific day",
+  marketingStatsRuns: "Free-tier runs per day",
   pageFailure: "Something went wrong.",
   pageFailureHelp: "This page could not be shown. Try again.",
   accountDeleted: "Your account was deleted.",

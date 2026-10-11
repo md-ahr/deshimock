@@ -3,6 +3,8 @@ min_version: 2.0.0
 pre-commit:
   parallel: false
   jobs:
+    - name: check-secrets
+      run: node .cursor/hooks/check-secrets.mjs
     - name: prettier
       glob: "*.{js,jsx,ts,tsx,mjs,cjs,json,css,md,yml,yaml}"
       exclude:

@@ -13,7 +13,7 @@ it("quotes a comma and names the file from the table", () => {
   );
   const rows = { employees: [{ id: 1, notes: "House 12, Road 4, Dhanmondi" }] };
   expect(toSqlInserts(ir, rows)).toContain(
-    `INSERT INTO employees (id, notes) VALUES (1, 'House 12, Road 4, Dhanmondi');`,
+    `INSERT INTO "employees" ("id", "notes") VALUES (1, 'House 12, Road 4, Dhanmondi');`,
   );
   expect(JSON.parse(toJsonExport(rows)).employees[0].notes).toBe(
     "House 12, Road 4, Dhanmondi",

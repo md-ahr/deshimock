@@ -1,5 +1,9 @@
 # Task 14: Per-User Quotas
 
+## Status
+
+✅ **Done** (migration applied on Supabase `deshimock`)
+
 ## Goal
 
 Change from app-wide 30 runs/day to per-user quotas with tiers.
@@ -90,11 +94,11 @@ Change from app-wide 30 runs/day to per-user quotas with tiers.
 
 ## Acceptance Criteria
 
-- [ ] Each user has independent quota
-- [ ] Free tier: 50 runs/day, 1000 rows max
-- [ ] Paid tier: 500 runs/day, 10000 rows max
-- [ ] Migration adds quota_tier column
-- [ ] API returns remaining quota
+- [x] Each user has independent quota
+- [x] Free tier: 50 runs/day, 1000 rows max
+- [x] Paid tier: 500 runs/day, 10000 rows max
+- [x] Migration adds quota_tier column
+- [x] API returns remaining quota
 
 ## Verification Commands
 

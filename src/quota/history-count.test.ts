@@ -11,7 +11,7 @@ it("counts a missing history table as zero runs today", () => {
   ).toEqual({ ok: true, count: 0 });
 });
 
-it("counts only rows from the current Pacific day", () => {
+it("counts only rows from the current Bangladesh day", () => {
   const now = new Date("2026-10-06T12:00:00.000Z");
   expect(
     runsToday({

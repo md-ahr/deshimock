@@ -1,5 +1,9 @@
 # Task 12: Integrate Hybrid Generation Pipeline
 
+## Status
+
+✅ **Done**
+
 ## Goal
 
 Update the main generation pipeline to use semantic classification + deterministic generators.
@@ -99,11 +103,11 @@ Update the main generation pipeline to use semantic classification + determinist
 
 ## Acceptance Criteria
 
-- [ ] Generation uses semantic classification
-- [ ] Rows generated deterministically with seed
-- [ ] 10,000 rows generate in < 5 seconds
-- [ ] Same seed = identical output
-- [ ] All existing tests still pass
+- [x] Generation uses semantic classification
+- [x] Rows generated deterministically with seed
+- [x] 10,000 rows generate in < 5 seconds
+- [x] Same seed = identical output
+- [x] All existing tests still pass
 
 ## Verification Commands
 

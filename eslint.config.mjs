@@ -3,6 +3,8 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 import eslintConfigPrettier from "eslint-config-prettier";
 
+import noExecuteSql from "./eslint-rules/no-execute-sql.mjs";
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -18,6 +20,18 @@ const eslintConfig = defineConfig([
       "no-console": "error",
       "no-debugger": "error",
       eqeqeq: ["error", "always"],
+    },
+  },
+  {
+    plugins: {
+      deshimock: {
+        rules: {
+          "no-execute-sql": noExecuteSql,
+        },
+      },
+    },
+    rules: {
+      "deshimock/no-execute-sql": "error",
     },
   },
   globalIgnores([

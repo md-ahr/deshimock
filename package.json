@@ -26,6 +26,7 @@
     "@base-ui/react": "^1.8.0",
     "@faker-js/faker": "^10.6.0",
     "@google/genai": "^2.28.0",
+    "@marsidev/react-turnstile": "^1.6.1",
     "@opennextjs/cloudflare": "^1.20.8",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.117.2",

@@ -1,10 +1,32 @@
-/** App caps; `runsPerPacificDay` is sized for one shared GLM Coding Legacy V1 Lite key (~120 prompts / 5h, no weekly cap). */
+/** App caps and tier quotas. */
+export const quotaTiers = {
+  free: {
+    runsPerDay: 50,
+    maxRowsPerTable: 1000,
+  },
+  paid: {
+    runsPerDay: 500,
+    maxRowsPerTable: 10_000,
+  },
+} as const;
+
+export type QuotaTier = keyof typeof quotaTiers;
+
+export const validationLimits = {
+  maxSchemaBytes: 100 * 1024,
+  maxTables: 20,
+  maxColumnsPerTable: 50,
+  maxRowsPerRequest: 10_000,
+  parseTimeoutMs: 5000,
+  maxRequestBodyBytes: 1024 * 1024,
+} as const;
+
 export const limits = {
-  maxSchemaBytes: 102_400,
-  maxTables: 8,
+  maxSchemaBytes: validationLimits.maxSchemaBytes,
+  maxTables: validationLimits.maxTables,
+  maxColumnsPerTable: validationLimits.maxColumnsPerTable,
   defaultRows: 20,
-  maxRows: 100,
-  runsPerPacificDay: 30,
+  maxRows: validationLimits.maxRowsPerRequest,
   geminiAbortMs: 30_000,
   runBudgetMs: 180_000,
   maxOutputTokens: 8192,
@@ -23,4 +45,10 @@ export const limits = {
   glmSlotTtlSeconds: 130,
   glmSlotPollMs: 200,
   generationInflightTtlSeconds: 150,
+  rateLimit: {
+    generatePerMinute: 10,
+    authPerMinute: 5,
+    apiPerMinute: 60,
+    windowMs: 60_000,
+  },
 } as const;

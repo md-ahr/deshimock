@@ -60,6 +60,8 @@ Node ≥20.9, pnpm ≥11 (`package.json` `engines`).
 4. **Assign** — PKs/FKs in topological order
 5. **Export** — SQL INSERTs, JSON, CSV, zip
 
+Never execute user SQL. ESLint rule `deshimock/no-execute-sql` blocks `execute_sql`, bare `rpc`, `raw`, `query`, and `exec` in application code.
+
 BD locale rules: names, phones, NID, districts, BDT — see `.cursor/rules/bd-locale.mdc` and `src/locale/`.
 
 ---

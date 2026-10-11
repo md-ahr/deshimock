@@ -1,4 +1,4 @@
-import { pacificDay } from "./pacific";
+import { dhakaDay } from "./dhaka";
 
 const missingHistoryTable = "PGRST205";
 
@@ -14,11 +14,11 @@ export function runsToday(input: {
     return { ok: false };
   }
 
-  const today = pacificDay(input.now);
+  const today = dhakaDay(input.now);
   return {
     ok: true,
     count: (input.rows ?? []).filter(
-      (row) => pacificDay(new Date(row.created_at)) === today,
+      (row) => dhakaDay(new Date(row.created_at)) === today,
     ).length,
   };
 }

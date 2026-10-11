@@ -1,5 +1,9 @@
 # Task 18: Input Validation Hardening
 
+## Status
+
+✅ **Done**
+
 ## Goal
 
 Strengthen input validation for schema parsing and generation requests.
@@ -90,11 +94,11 @@ Strengthen input validation for schema parsing and generation requests.
 
 ## Acceptance Criteria
 
-- [ ] Dangerous SQL patterns rejected
-- [ ] Column count limited per table
-- [ ] Parsing has timeout protection
-- [ ] Identifiers quoted in SQL export
-- [ ] Clear error messages for validation failures
+- [x] Dangerous SQL patterns rejected
+- [x] Column count limited per table
+- [x] Parsing has timeout protection
+- [x] Identifiers quoted in SQL export
+- [x] Clear error messages for validation failures
 
 ## Verification Commands
 

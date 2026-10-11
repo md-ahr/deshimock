@@ -1,4 +1,7 @@
+import { validationLimits } from "../config/limits";
+
 import type { ColumnIr, SchemaIr } from "./ir";
+import { stripSqlComments } from "./strip-comments";
 
 function splitColumns(body: string): string[] {
   const columns: string[] = [];
@@ -61,15 +64,34 @@ function parseColumn(definition: string): ColumnIr {
   };
 }
 
-export function parseSql(source: string): SchemaIr {
-  const tables: SchemaIr["tables"] = [];
+function assertParseBudget(started: number): void {
+  if (Date.now() - started > validationLimits.parseTimeoutMs) {
+    throw new Error("Schema parsing timed out");
+  }
+}
 
-  for (const match of source.matchAll(
+function enforceTableLimits(table: SchemaIr["tables"][number]): void {
+  if (table.columns.length > validationLimits.maxColumnsPerTable) {
+    throw new Error(
+      `Maximum ${validationLimits.maxColumnsPerTable} columns per table`,
+    );
+  }
+}
+
+export function parseSql(source: string): SchemaIr {
+  const cleaned = stripSqlComments(source);
+  const tables: SchemaIr["tables"] = [];
+  const started = Date.now();
+
+  for (const match of cleaned.matchAll(
     /create\s+table\s+(\w+)\s*\(([\s\S]*?)\)\s*;/gi,
   )) {
+    assertParseBudget(started);
     const name = match[1] ?? "";
     const body = match[2] ?? "";
-    tables.push({ name, columns: splitColumns(body).map(parseColumn) });
+    const table = { name, columns: splitColumns(body).map(parseColumn) };
+    enforceTableLimits(table);
+    tables.push(table);
   }
 
   return { tables };

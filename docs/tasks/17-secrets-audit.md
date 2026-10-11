@@ -1,5 +1,9 @@
 # Task 17: Secrets Audit
 
+## Status
+
+✅ **Done**
+
 ## Goal
 
 Verify no secrets are exposed in client bundles or logs.
@@ -79,11 +83,11 @@ Verify no secrets are exposed in client bundles or logs.
 
 ## Acceptance Criteria
 
-- [ ] Pre-commit hook scans for secrets
-- [ ] All secrets in redaction list
-- [ ] No `execute_sql` in codebase
-- [ ] All console.* calls use redact()
-- [ ] Client bundle verified clean
+- [x] Pre-commit hook scans for secrets
+- [x] All secrets in redaction list
+- [x] No `execute_sql` in codebase
+- [x] All console.* calls use redact()
+- [x] Client bundle verified clean
 
 ## Verification Commands
 

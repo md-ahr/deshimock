@@ -8,14 +8,21 @@ it("rejects a paste over 100 KB and keeps the reason", () => {
   expect(result).toEqual({ ok: false, message: copy.pasteTooLarge });
 });
 
-it("rejects a ninth CREATE TABLE", () => {
+it("rejects more than the table cap", () => {
   const sql = Array.from(
-    { length: 9 },
+    { length: limits.maxTables + 1 },
     (_, index) => `CREATE TABLE t${index} (id int);`,
   ).join("\n");
   expect(validatePaste(sql)).toEqual({
     ok: false,
     message: copy.tooManyTables,
+  });
+});
+
+it("rejects dangerous SQL patterns", () => {
+  expect(validatePaste("CREATE TABLE t (id int); DROP TABLE users;")).toEqual({
+    ok: false,
+    message: copy.disallowedSchemaPattern,
   });
 });
 

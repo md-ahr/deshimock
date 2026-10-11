@@ -1,7 +1,7 @@
 import { LegalDocument, LegalSection } from "@/components/legal-document";
 import { LegalShell } from "@/components/legal-shell";
 import { copy } from "@/src/config/copy";
-import { limits } from "@/src/config/limits";
+import { quotaTiers } from "@/src/config/limits";
 
 export function TermsContent() {
   const contact = copy.legalContactEmail;
@@ -59,8 +59,8 @@ export function TermsContent() {
             {copy.productName} is provided on a best-effort basis. We may change
             features, limits, or pricing tiers without notice. Free and trial
             tiers are subject to daily caps (currently up to{" "}
-            {limits.runsPerPacificDay} runs per Pacific day) and other limits
-            shown in the product.
+            {quotaTiers.free.runsPerDay} runs per Bangladesh day on the free
+            tier) and other limits shown in the product.
           </p>
           <p>
             We do not guarantee uninterrupted access, error-free generation, or

@@ -1,5 +1,7 @@
 import type { Cell, RowSet, SchemaIr } from "../schema/ir";
 
+import { sanitizeIdentifier } from "./sanitize";
+
 function sqlValue(value: Cell): string {
   if (value === null) {
     return "NULL";
@@ -17,13 +19,16 @@ export function toSqlInserts(ir: SchemaIr, rows: RowSet): string {
   const statements: string[] = [];
 
   for (const table of ir.tables) {
-    const columns = table.columns.map((column) => column.name);
+    const columns = table.columns.map((column) =>
+      sanitizeIdentifier(column.name),
+    );
+    const tableName = sanitizeIdentifier(table.name);
     for (const row of rows[table.name] ?? []) {
       const values = table.columns.map((column) =>
         sqlValue(row[column.name] ?? null),
       );
       statements.push(
-        `INSERT INTO ${table.name} (${columns.join(", ")}) VALUES (${values.join(", ")});`,
+        `INSERT INTO ${tableName} (${columns.join(", ")}) VALUES (${values.join(", ")});`,
       );
     }
   }

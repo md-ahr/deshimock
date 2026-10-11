@@ -17,6 +17,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { copy } from "@/src/config/copy";
 import { limits } from "@/src/config/limits";
+import { TurnstileWidget } from "@/src/turnstile/client";
 import type { RowSet } from "@/src/schema/ir";
 import { parseSchema } from "@/src/schema/parse";
 import { getSession, subscribeSession, updateSession } from "@/src/ui/session";
@@ -41,6 +42,7 @@ export function SchemaForm() {
   const [picked, setPicked] = useState("");
   const [schemaName, setSchemaName] = useState("");
   const [listVersion, setListVersion] = useState(0);
+  const [turnstileToken, setTurnstileToken] = useState("");
   const schemaRef = useRef<HTMLTextAreaElement>(null);
   const session = useSyncExternalStore(
     subscribeSession,
@@ -171,7 +173,11 @@ export function SchemaForm() {
       const response = await fetch("/api/generate", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ source: schema, rowsPerTable: parsedRows }),
+        body: JSON.stringify({
+          source: schema,
+          rowsPerTable: parsedRows,
+          ...(turnstileToken ? { turnstileToken } : {}),
+        }),
       });
       const body = (await response.json()) as {
         message?: string;
@@ -353,6 +359,7 @@ export function SchemaForm() {
           ) : null}
           <p className="text-muted-foreground text-sm">{copy.rowHint}</p>
         </div>
+        <TurnstileWidget onSuccess={setTurnstileToken} />
         <Button
           type="submit"
           disabled={state.generateDisabled}

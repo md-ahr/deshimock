@@ -16,9 +16,19 @@ This directory contains self-contained tasks for taking DeshiMock to production.
 | 08 | bd-generators | ✅ Done |
 | 09 | generic-generators | ✅ Done |
 | 10 | seeded-faker | ✅ Done |
-| 11–33 | … | ⬜ Pending |
+| 11 | generator-registry | ✅ Done |
+| 12 | hybrid-pipeline | ✅ Done |
+| 13 | dhaka-timezone | ✅ Done |
+| 14 | per-user-quota | ✅ Done |
+| 15 | rate-limiting | ✅ Done |
+| 16 | turnstile | ✅ Done |
+| 17 | secrets-audit | ✅ Done |
+| 18 | input-validation | ✅ Done |
+| 19 | prompt-injection | ✅ Done |
+| 20 | sql-execution-guard | ✅ Done |
+| 21–33 | … | ⬜ Pending |
 
-**Next up:** [11-generator-registry](./11-generator-registry.md)
+**Next up:** [21-posthog-analytics](./21-posthog-analytics.md)
 
 ---
 

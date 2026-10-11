@@ -1,5 +1,9 @@
 # Task 15: Request Rate Limiting
 
+## Status
+
+✅ **Done**
+
 ## Goal
 
 Implement request-level rate limiting to prevent abuse.
@@ -88,10 +92,10 @@ Implement request-level rate limiting to prevent abuse.
 
 ## Acceptance Criteria
 
-- [ ] Rate limiter blocks excessive requests
-- [ ] 429 response includes Retry-After header
-- [ ] Rate limit headers on all responses
-- [ ] Tests verify sliding window behavior
+- [x] Rate limiter blocks excessive requests
+- [x] 429 response includes Retry-After header
+- [x] Rate limit headers on all responses
+- [x] Tests verify sliding window behavior
 
 ## Verification Commands
 

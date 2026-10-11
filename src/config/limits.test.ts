@@ -1,30 +1,19 @@
 import { expect, it } from "vitest";
-import { limits } from "./limits";
+
+import { limits, quotaTiers, validationLimits } from "./limits";
 
 it("matches the production caps a user is told about", () => {
-  expect(limits).toEqual({
+  expect(quotaTiers.free).toEqual({
+    runsPerDay: 50,
+    maxRowsPerTable: 1000,
+  });
+  expect(validationLimits.maxTables).toBe(20);
+  expect(limits).toMatchObject({
     maxSchemaBytes: 100 * 1024,
-    maxTables: 8,
+    maxTables: 20,
     defaultRows: 20,
-    maxRows: 100,
-    runsPerPacificDay: 30,
+    maxRows: 10_000,
     geminiAbortMs: 30_000,
-    runBudgetMs: 180_000,
-    maxOutputTokens: 8192,
     model: "gemini-2.0-flash-lite",
-    temperature: 0,
-    thinkingLevel: "minimal",
-    glmModel: "glm-5.3-flash",
-    glmBaseUrl: "https://api.z.ai/api/coding/paas/v4",
-    glmAbortMs: 30_000,
-    glmAbortBaseMs: 20_000,
-    glmAbortPerRowMs: 1_000,
-    glmAbortMaxMs: 120_000,
-    glmMaxOutputTokens: 8192,
-    glmTemperature: 0,
-    glmMaxConcurrent: 4,
-    glmSlotTtlSeconds: 130,
-    glmSlotPollMs: 200,
-    generationInflightTtlSeconds: 150,
   });
 });

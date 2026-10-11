@@ -1,5 +1,5 @@
 import { copy } from "../config/copy";
-import { limits } from "../config/limits";
+import { validationLimits } from "../config/limits";
 import { parseSchema } from "./parse";
 
 function matchCount(source: string, pattern: RegExp): number {
@@ -16,10 +16,22 @@ function hasReadableTable(source: string): boolean {
   );
 }
 
+function containsDangerousPatterns(source: string): boolean {
+  const patterns = [
+    /;\s*drop\s+/i,
+    /;\s*delete\s+/i,
+    /;\s*truncate\s+/i,
+    /;\s*update\s+/i,
+    /;\s*insert\s+/i,
+    /;\s*exec\s*\(/i,
+  ];
+  return patterns.some((pattern) => pattern.test(source));
+}
+
 export function validatePaste(
   source: string,
 ): { ok: true } | { ok: false; message: string } {
-  if (Buffer.byteLength(source, "utf8") > limits.maxSchemaBytes) {
+  if (Buffer.byteLength(source, "utf8") > validationLimits.maxSchemaBytes) {
     return { ok: false, message: copy.pasteTooLarge };
   }
 
@@ -27,8 +39,12 @@ export function validatePaste(
     matchCount(source, /create\s+table\s+/gi) +
     matchCount(source, /^\s*model\s+\w+/gim);
 
-  if (tables > limits.maxTables) {
+  if (tables > validationLimits.maxTables) {
     return { ok: false, message: copy.tooManyTables };
+  }
+
+  if (containsDangerousPatterns(source)) {
+    return { ok: false, message: copy.disallowedSchemaPattern };
   }
 
   if (source.trim().length === 0) {

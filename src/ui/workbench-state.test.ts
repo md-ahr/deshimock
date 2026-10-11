@@ -43,9 +43,9 @@ it("disables Generate on an empty schema and hides downloads", () => {
   expect(copy.emptyPreview).toBe("Generated tables show up here.");
 });
 
-it("reports a ninth table and a bad row count without clearing the schema", () => {
+it("reports too many tables and a bad row count without clearing the schema", () => {
   const schema = Array.from(
-    { length: 9 },
+    { length: limits.maxTables + 1 },
     (_, index) => `CREATE TABLE t${index} (id int);`,
   ).join("\n");
   const state = workbenchState({

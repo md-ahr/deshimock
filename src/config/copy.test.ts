@@ -13,17 +13,17 @@ it("uses the workbench sentences", () => {
   expect(copy.generating).toBe("Generating…");
   expect(copy.ready).toBe("Ready");
   expect(copy.savedRun).toBe("Saved run. No new generation.");
-  expect(copy.quota(3)).toBe("3 of 30 runs left today");
-  expect(copy.quotaReset).toBe("Resets at midnight Pacific time.");
-  expect(copy.rowHint).toBe("Default 20 rows, maximum 100.");
-  expect(copy.tableHint).toBe("Maximum 8 tables.");
+  expect(copy.quota(3)).toBe("3 of 50 runs left today");
+  expect(copy.quotaReset).toBe("Resets at midnight Bangladesh time.");
+  expect(copy.rowHint).toBe("Default 20 rows, maximum 10,000.");
+  expect(copy.tableHint).toBe("Maximum 20 tables.");
   expect(copy.oneRun).toBe("One run at a time.");
   expect(copy.pageTitle).toBe("Generate mock data");
   expect(copy.navGenerate).toBe("Generate");
   expect(copy.historyTitle).toBe("History");
   expect(copy.profileTitle).toBe("Profile");
   expect(copy.profileHelper).toBe("Your name is shown on the account menu.");
-  expect(copy.profilePacific).toBe("Pacific time");
+  expect(copy.profilePacific).toBe("Bangladesh time");
   expect(copy.profileValueMissing).toBe("Not set");
   expect(copy.profileUnavailable).toBe(
     "Your profile is not available right now.",
@@ -95,7 +95,7 @@ it("uses the workbench sentences", () => {
   );
   expect(copy.marketingDownloads).toBe("Downloads");
   expect(copy.marketingLimits).toBe("Limits");
-  expect(copy.marketingQuota).toBe("30 runs per Pacific day.");
+  expect(copy.marketingQuota).toBe("50 runs per day on the free tier.");
   expect(copy.marketingTrust).toBe("We parse it. We do not run it.");
   expect(copy.openWorkbench).toBe("Open workbench");
   expect(copy.marketingHeroCta).toBe("Try it");

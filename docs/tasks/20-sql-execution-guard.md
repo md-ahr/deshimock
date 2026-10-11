@@ -1,5 +1,9 @@
 # Task 20: SQL Execution Prevention ESLint Rule
 
+## Status
+
+✅ **Done**
+
 ## Goal
 
 Add defense-in-depth ESLint rule blocking SQL execution imports.
@@ -98,10 +102,10 @@ Add defense-in-depth ESLint rule blocking SQL execution imports.
 
 ## Acceptance Criteria
 
-- [ ] ESLint rule blocks execute_sql imports
-- [ ] ESLint rule blocks rpc, raw, query calls
-- [ ] Existing code passes lint
-- [ ] Documentation updated
+- [x] ESLint rule blocks execute_sql imports
+- [x] ESLint rule blocks rpc, raw, query calls
+- [x] Existing code passes lint
+- [x] Documentation updated
 
 ## Verification Commands
 

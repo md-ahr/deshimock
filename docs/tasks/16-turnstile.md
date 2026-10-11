@@ -1,5 +1,9 @@
 # Task 16: Cloudflare Turnstile Integration
 
+## Status
+
+✅ **Done** (set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` in production to enforce)
+
 ## Goal
 
 Add Turnstile CAPTCHA to auth and generate endpoints to prevent bot abuse.
@@ -84,11 +88,11 @@ Add Turnstile CAPTCHA to auth and generate endpoints to prevent bot abuse.
 
 ## Acceptance Criteria
 
-- [ ] Invisible Turnstile on generate form
-- [ ] Token verified server-side
-- [ ] 403 response on failed verification
-- [ ] Graceful degradation if widget fails to load
-- [ ] Environment variables documented
+- [x] Invisible Turnstile on generate form
+- [x] Token verified server-side
+- [x] 403 response on failed verification
+- [x] Graceful degradation if widget fails to load
+- [x] Environment variables documented
 
 ## Verification Commands
 

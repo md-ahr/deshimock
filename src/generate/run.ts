@@ -1,60 +1,14 @@
-import { glmAbortMsForRows, glmRowChunks } from "../config/model-budget";
 import { toCsvByTable, toJsonExport, toSqlInserts } from "../export/format";
-import { acceptModelJson } from "../gemini/accept";
+import { generateCell } from "../generators/generate-row";
+import type { LLMProvider } from "../llm/provider";
 import { repairColumn } from "../locale/bd";
-import {
-  glmColumns,
-  glmMaxOutputTokens,
-  mergeModelRow,
-  modelPayloadJson,
-} from "./model-payload";
-import { assignKeys, orderTables } from "../relations/keys";
+import { assignKeys } from "../relations/keys";
 import type { Row, RowSet, TableIr } from "../schema/ir";
 import { parseSchema } from "../schema/parse";
 import { validatePaste } from "../schema/validate-paste";
 import { validateRows } from "../schema/validate-rows";
-
-export type ModelCall = {
-  table: string;
-  irJson: string;
-  rows: number;
-  abortMs: number;
-  maxTokens: number;
-};
-
-async function modelRowsForTable(
-  table: TableIr,
-  rowsPerTable: number,
-  callModel: (call: ModelCall) => Promise<string>,
-): Promise<Row[]> {
-  const modelCols = glmColumns(table);
-  if (modelCols.length === 0) {
-    return Array.from({ length: rowsPerTable }, (_, index) =>
-      mergeModelRow(table, {}, index),
-    );
-  }
-
-  const chunks = glmRowChunks(rowsPerTable, modelCols.length);
-  const combined: Row[] = [];
-
-  for (const chunkRows of chunks) {
-    const text = await callModel({
-      table: table.name,
-      irJson: modelPayloadJson(table, chunkRows),
-      rows: chunkRows,
-      abortMs: glmAbortMsForRows(chunkRows),
-      maxTokens: glmMaxOutputTokens(chunkRows, modelCols.length),
-    });
-    const offset = combined.length;
-    combined.push(
-      ...acceptModelJson(text).rows.map((row, index) =>
-        mergeModelRow(table, row, offset + index),
-      ),
-    );
-  }
-
-  return combined.slice(0, rowsPerTable);
-}
+import { classifySchema } from "../semantics/classify";
+import type { Semantic } from "../semantics/types";
 
 function repairTableRows(table: TableIr, rows: Row[]): Row[] {
   return rows.map((row) => {
@@ -70,10 +24,20 @@ function repairTableRows(table: TableIr, rows: Row[]): Row[] {
   });
 }
 
+function columnSemantic(
+  semantics: Map<string, Semantic>,
+  table: string,
+  column: string,
+): Semantic {
+  return semantics.get(`${table}.${column}`) ?? "generic.text";
+}
+
 export async function generateRun(input: {
   source: string;
   rowsPerTable: number;
-  callModel: (call: ModelCall) => Promise<string>;
+  provider: LLMProvider;
+  seed?: number;
+  maxRows?: number;
 }): Promise<{
   rows: RowSet;
   sql: string;
@@ -85,48 +49,41 @@ export async function generateRun(input: {
     throw new Error(paste.message);
   }
 
-  const rowCount = validateRows(input.rowsPerTable);
+  const rowCount = validateRows(input.rowsPerTable, input.maxRows);
   if (!rowCount.ok) {
     throw new Error(rowCount.message);
   }
 
   const ir = parseSchema(input.source);
-  const placeholders: RowSet = {};
+  const semantics = await classifySchema(input.provider, ir);
+  const seed = input.seed ?? Date.now();
+
+  const rawRows: RowSet = {};
   for (const table of ir.tables) {
-    placeholders[table.name] = Array.from(
-      { length: rowCount.rows },
-      () => ({}),
+    rawRows[table.name] = Array.from({ length: rowCount.rows }, (_, index) => {
+      const row: Row = {};
+      for (const column of table.columns) {
+        const semantic = columnSemantic(semantics, table.name, column.name);
+        row[column.name] = generateCell(column, semantic, index, seed);
+      }
+      return row;
+    });
+  }
+
+  const withKeys = assignKeys(ir, rawRows);
+
+  const repairedRows: RowSet = {};
+  for (const table of ir.tables) {
+    repairedRows[table.name] = repairTableRows(
+      table,
+      withKeys[table.name] ?? [],
     );
   }
 
-  const accepted = await Promise.all(
-    orderTables(ir).map(async (tableName) => {
-      const table = ir.tables.find((item) => item.name === tableName);
-      if (!table) {
-        throw new Error(`missing table ${tableName}`);
-      }
-
-      const rows = await modelRowsForTable(
-        table,
-        rowCount.rows,
-        input.callModel,
-      );
-
-      return { table, body: { table: table.name, rows } };
-    }),
-  );
-
-  const combined: RowSet = {};
-  for (const { table, body } of accepted) {
-    combined[table.name] = repairTableRows(table, body.rows);
-  }
-
-  const rows = assignKeys(ir, combined);
-
   return {
-    rows,
-    sql: toSqlInserts(ir, rows),
-    json: toJsonExport(rows),
-    csv: toCsvByTable(rows),
+    rows: repairedRows,
+    sql: toSqlInserts(ir, repairedRows),
+    json: toJsonExport(repairedRows),
+    csv: toCsvByTable(repairedRows),
   };
 }

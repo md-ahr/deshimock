@@ -1,5 +1,9 @@
 # Task 11: Generator Registry
 
+## Status
+
+✅ **Done**
+
 ## Goal
 
 Create a registry that maps semantic types to their generator functions.
@@ -122,11 +126,11 @@ Create a registry that maps semantic types to their generator functions.
 
 ## Acceptance Criteria
 
-- [ ] All semantic types mapped to generators
-- [ ] `getGenerator` returns correct function
-- [ ] FK/PK semantics throw appropriate errors
-- [ ] `generateCell` handles nullability
-- [ ] Tests verify all mappings
+- [x] All semantic types mapped to generators
+- [x] `getGenerator` returns correct function
+- [x] FK/PK semantics throw appropriate errors
+- [x] `generateCell` handles nullability
+- [x] Tests verify all mappings
 
 ## Verification Commands
 
