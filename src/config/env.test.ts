@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ConfigError, readServerEnv } from "./env";
 
 const complete = {
-  GLM_API_KEY: "server-glm",
+  GEMINI_API_KEY: "server-gemini",
   NEXT_PUBLIC_SUPABASE_URL: "https://example.supabase.co",
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "publishable",
   SUPABASE_SERVICE_ROLE_KEY: "service-role",
@@ -11,14 +11,13 @@ const complete = {
 describe("readServerEnv", () => {
   it("returns the server values when every required name is set", () => {
     expect(readServerEnv(complete)).toMatchObject(complete);
-    expect(readServerEnv(complete).GEMINI_API_KEY).toBe("");
   });
 
   it("names every missing or blank variable and does not include a value", () => {
     expect(() =>
       readServerEnv({
         ...complete,
-        GLM_API_KEY: "  ",
+        GEMINI_API_KEY: "  ",
         SUPABASE_SERVICE_ROLE_KEY: "",
       }),
     ).toThrow(ConfigError);
@@ -29,7 +28,7 @@ describe("readServerEnv", () => {
     } catch (error) {
       expect(error).toBeInstanceOf(ConfigError);
       expect((error as ConfigError).missing).toEqual([
-        "GLM_API_KEY",
+        "GEMINI_API_KEY",
         "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
         "SUPABASE_SERVICE_ROLE_KEY",
       ]);
@@ -39,12 +38,6 @@ describe("readServerEnv", () => {
   });
 
   it("rejects a secret placed on a NEXT_PUBLIC name", () => {
-    expect(() =>
-      readServerEnv({
-        ...complete,
-        NEXT_PUBLIC_GLM_API_KEY: "leaked",
-      }),
-    ).toThrow(ConfigError);
     expect(() =>
       readServerEnv({
         ...complete,
@@ -64,7 +57,7 @@ describe("readServerEnv", () => {
     }
   });
 
-  it("keeps an optional GEMINI_API_KEY when set", () => {
+  it("trims GEMINI_API_KEY whitespace", () => {
     expect(
       readServerEnv({ ...complete, GEMINI_API_KEY: " server-gemini " })
         .GEMINI_API_KEY,

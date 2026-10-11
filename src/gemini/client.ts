@@ -98,7 +98,7 @@ function responseSchema(irJson: string): {
   };
 }
 
-function requestBody(irJson: string): string {
+function requestBody(irJson: string, maxTokens: number): string {
   return JSON.stringify({
     systemInstruction: {
       parts: [{ text: "Return only the JSON value." }],
@@ -107,7 +107,7 @@ function requestBody(irJson: string): string {
     generationConfig: {
       responseMimeType: "application/json",
       temperature: limits.temperature,
-      maxOutputTokens: limits.maxOutputTokens,
+      maxOutputTokens: maxTokens,
       responseSchema: responseSchema(irJson),
       thinkingConfig: {
         thinkingLevel: limits.thinkingLevel,
@@ -187,8 +187,8 @@ export function retryDelayMs(header: string | null, body: string): number {
   return 0;
 }
 
-function callSignal(caller?: AbortSignal): AbortSignal {
-  const timeout = AbortSignal.timeout(limits.geminiAbortMs);
+function callSignal(abortMs: number, caller?: AbortSignal): AbortSignal {
+  const timeout = AbortSignal.timeout(abortMs);
   if (!caller) {
     return timeout;
   }
@@ -240,6 +240,8 @@ async function waitForRetry(
 async function postTable(
   apiKey: string,
   irJson: string,
+  maxTokens: number,
+  abortMs: number,
   fetchImpl: typeof fetch,
   signal?: AbortSignal,
 ): Promise<Response> {
@@ -249,8 +251,8 @@ async function postTable(
       "content-type": "application/json",
       "x-goog-api-key": apiKey,
     },
-    body: requestBody(irJson),
-    signal: callSignal(signal),
+    body: requestBody(irJson, maxTokens),
+    signal: callSignal(abortMs, signal),
   });
 }
 
@@ -259,11 +261,17 @@ export async function generateTable(input: {
   irJson: string;
   fetchImpl: typeof fetch;
   signal?: AbortSignal;
+  abortMs?: number;
+  maxTokens?: number;
 }): Promise<string> {
+  const abortMs = input.abortMs ?? limits.geminiAbortMs;
+  const maxTokens = input.maxTokens ?? limits.maxOutputTokens;
   throwIfAborted(input.signal);
   let response = await postTable(
     input.apiKey,
     input.irJson,
+    maxTokens,
+    abortMs,
     input.fetchImpl,
     input.signal,
   );
@@ -273,16 +281,18 @@ export async function generateTable(input: {
       response.headers.get("retry-after"),
       await response.text(),
     );
-    if (response.status === 429 && delay >= limits.geminiAbortMs) {
+    if (response.status === 429 && delay >= abortMs) {
       throw new ModelQuotaError(delay);
     }
-    if (delay >= limits.geminiAbortMs) {
+    if (delay >= abortMs) {
       throw new Error("model request failed");
     }
     await waitForRetry(delay, input.signal);
     response = await postTable(
       input.apiKey,
       input.irJson,
+      maxTokens,
+      abortMs,
       input.fetchImpl,
       input.signal,
     );

@@ -12,247 +12,182 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # DeshiMock
 
-**AI-powered mock data generator for Bangladesh developers.** Paste SQL `CREATE TABLE` or Prisma schemas → get relational rows with BD-localized data (Bengali names, 01x mobiles, districts, NIDs) → export as `.sql`, `.json`, `.csv`, or `.zip`.
+**AI-powered mock data generator for Bangladesh developers.** Paste SQL `CREATE TABLE` or Prisma schemas → relational rows with BD-localized data (Bengali names, 01x mobiles, districts, NIDs) → export as `.sql`, `.json`, `.csv`, or `.zip`.
 
 Live: https://deshimock.drawtheme.com/
 
+**Agents:** Core constraints live in `.cursor/rules/deshimock.mdc` (always on). For modes, TDD loop, hooks, and review checklists, read **[`docs/AGENTIC_WORKFLOW.md`](docs/AGENTIC_WORKFLOW.md)**. For production-sized work items, see **[`docs/tasks/00-README.md`](docs/tasks/00-README.md)**.
+
 ---
 
-## Quick Reference
+## Quick reference
 
-| Command                        | Purpose                             |
-| ------------------------------ | ----------------------------------- |
-| `pnpm dev`                     | Next.js dev server (localhost:3000) |
-| `pnpm test`                    | Run Vitest tests                    |
-| `pnpm test -- src/foo.test.ts` | Run specific test file              |
-| `pnpm typecheck`               | TypeScript check                    |
-| `pnpm lint`                    | ESLint with zero warnings           |
-| `pnpm format`                  | Prettier format                     |
-| `pnpm preview`                 | Cloudflare Workers local preview    |
-| `pnpm deploy`                  | Deploy to Cloudflare Workers        |
+| Command                             | Purpose                             |
+| ----------------------------------- | ----------------------------------- |
+| `pnpm dev`                          | Next.js dev server (localhost:3000) |
+| `pnpm test`                         | Vitest (all tests)                  |
+| `pnpm test -- src/foo.test.ts`      | Single test file                    |
+| `pnpm typecheck`                    | TypeScript                          |
+| `pnpm lint` / `pnpm lint:fix`       | ESLint (zero warnings)              |
+| `pnpm format` / `pnpm format:check` | Prettier                            |
+| `pnpm build:cloudflare`             | OpenNext build for Workers          |
+| `pnpm preview`                      | Local Workers preview               |
+| `pnpm deploy`                       | Deploy to Cloudflare Workers        |
+
+Node ≥20.9, pnpm ≥11 (`package.json` `engines`).
 
 ---
 
 ## Stack
 
-- **Framework:** Next.js 16 (App Router, Server Components)
-- **UI:** Tailwind 4, shadcn/ui (Base UI), Geist font
-- **Database:** Supabase Postgres with RLS
-- **Auth:** Supabase Auth (email/password)
-- **LLM:** Server-side only (Gemini API for semantic classification)
-- **Generators:** Deterministic seeded Faker + BD locale code
-- **Deploy:** Cloudflare Workers via OpenNext
-- **Testing:** Vitest (~200 tests), Lefthook pre-commit
+| Layer   | Choice                                                                                                                  |
+| ------- | ----------------------------------------------------------------------------------------------------------------------- |
+| App     | Next.js 16 App Router, Server Components                                                                                |
+| UI      | Tailwind 4, shadcn/ui (Base UI), Geist                                                                                  |
+| Data    | Supabase Postgres + Auth (RLS)                                                                                          |
+| LLM     | Server-side only — **GLM** today (`/api/generate`); **Gemini** migration in progress (classification / hybrid pipeline) |
+| Rows    | Deterministic seeded generators + BD locale (`src/locale/`)                                                             |
+| Deploy  | Cloudflare Workers via OpenNext                                                                                         |
+| Quality | Vitest (67 files, ~146 tests), Lefthook pre-commit                                                                      |
 
 ---
 
-## Project Structure
+## Pipeline (do not break)
+
+1. **Parse** — SQL/Prisma text → `SchemaIr` (never execute user SQL)
+2. **Classify** — column semantics (heuristics + LLM), cached by schema hash
+3. **Generate** — semantics → seeded generators (not LLM row text)
+4. **Assign** — PKs/FKs in topological order
+5. **Export** — SQL INSERTs, JSON, CSV, zip
+
+BD locale rules: names, phones, NID, districts, BDT — see `.cursor/rules/bd-locale.mdc` and `src/locale/`.
+
+---
+
+## Repository map
 
 ```
-src/
-├── auth/        # Supabase client, admin client
-├── config/      # limits.ts, env.ts, copy.ts (user-facing text)
-├── export/      # SQL/JSON/CSV formatting, zip
-├── generate/    # Main generation pipeline
-├── llm/         # LLM provider abstraction, Gemini client
-├── semantics/   # Column classification, caching, heuristics
-├── generators/  # Deterministic seeded generators (Faker + BD)
-├── locale/      # BD data validation: names, phones, districts
-├── quota/       # Per-user quotas (Asia/Dhaka), inflight limits
-├── relations/   # Foreign key ordering and assignment
-├── schema/      # SQL/Prisma parsing to IR
-└── ui/          # Server component helpers
-
-app/
-├── api/         # Route handlers (generate, history, account)
-├── generate/    # Workbench page
-├── history/     # History list and detail
-├── login/       # Auth pages
-└── ...
-
-components/
-├── ui/          # shadcn primitives (do not modify)
-└── *.tsx        # Product components
-
-docs/
-├── PRD.md              # Product requirements
-├── ui.md               # UI specification
-├── ARCHITECTURE.md     # System architecture
-├── PRODUCTION_PLAN.md  # Go-to-production roadmap
-├── AGENTIC_WORKFLOW.md # How agents work here
-└── tasks/              # Agent task breakdowns
-
-.cursor/
-├── rules/       # Always-on and conditional rules
-├── skills/      # Repeatable workflow guides
-└── hooks/       # Automation scripts
+src/           # Domain: schema, semantics, generate, export, locale, quota, auth helpers
+app/           # Routes and API handlers
+components/    # Product UI (not components/ui/* — shadcn primitives)
+docs/          # PRD, architecture, UI spec, agent workflow, tasks/
+.cursor/       # rules/, skills/, hooks/ — agent automation
+supabase/      # Migrations (operator applies; agents author SQL only)
 ```
 
 ---
 
-## Core Invariants
+## Cursor: rules, skills, hooks
 
-### Security: SQL is Never Executed
+### Rules (`.cursor/rules/*.mdc`)
 
-The app parses SQL/Prisma as text to extract table structure. **Never** call `execute_sql`, run queries with user input, or connect to user databases. This is the foundation of trust with agency customers under NDA.
+| Rule                   | When loaded                         | Topic                            |
+| ---------------------- | ----------------------------------- | -------------------------------- |
+| `deshimock.mdc`        | Always                              | Invariants, TDD, key doc links   |
+| `security.mdc`         | `src/**`, `app/api/**`              | No SQL exec, secrets, validation |
+| `llm.mdc`              | `src/llm/**`, `src/semantics/**`, … | Prompts, JSON, providers         |
+| `route-handlers.mdc`   | `app/api/**`                        | Auth, payloads, errors           |
+| `next-app.mdc`         | `app/**`                            | App Router patterns              |
+| `ui.mdc`, `shadcn.mdc` | `app/**`, `components/**`           | `docs/ui.md`, primitives         |
+| `testing.mdc`          | `**/*.test.ts`                      | Vitest conventions               |
+| `bd-locale.mdc`        | On demand                           | BD formats                       |
+| `supabase.mdc`         | On demand                           | Auth, history, RLS               |
+| `cloudflare.mdc`       | Wrangler / OpenNext files           | Workers limits, deploy           |
 
-### Data Flow: Schema → IR → Classification → Rows → Export
+### Skills (`.cursor/skills/*/SKILL.md`)
 
-1. **Parse**: SQL/Prisma text → `SchemaIr` (tables, columns, types, FKs)
-2. **Classify**: IR → LLM classifies columns → closed semantic enum (cached by schema hash)
-3. **Generate**: Semantics → deterministic seeded generators (Faker + BD locale)
-4. **Assign**: Code assigns PKs and FKs in topological order
-5. **Export**: Rows → SQL INSERTs, JSON, CSV
+| Skill                       | Use for                       |
+| --------------------------- | ----------------------------- |
+| `deshimock-tdd`             | Any behavior change           |
+| `deshimock-ui`              | Screens per `docs/ui.md`      |
+| `deshimock-next`            | Routes, layouts, handlers     |
+| `deshimock-generate`        | Ingest, pipeline, exports     |
+| `deshimock-gemini`          | Gemini client / JSON contract |
+| `deshimock-semantic`        | New semantic + generator      |
+| `deshimock-generator-tests` | Generator test patterns       |
+| `deshimock-export`          | New export formats            |
+| `deshimock-supabase`        | Auth, history, client         |
+| `deshimock-migration`       | Supabase migration files      |
+| `deshimock-shadcn`          | New shadcn primitives         |
+| `deshimock-deploy`          | Cloudflare release            |
+| `deshimock-debug`           | Production issues             |
 
-### Locale: Bangladesh First
+Invoke by name in the prompt, e.g. “Follow the `deshimock-semantic` skill.”
 
-- Names: Latin-script Bengali (`Fatema Akter`, not `John Smith`)
-- Phones: 11 digits, prefix `017`/`018`/`019`
-- NID: 10, 13, or 17 digits
-- Districts: Official 64 from `src/locale/districts.ts`
-- Currency: BDT numeric; `৳` only in display
-- Timezone: Asia/Dhaka for user-facing dates
+### Hooks (`.cursor/hooks.json`)
 
-### Testing: TDD with Vitest
+| Hook                  | Role                                               |
+| --------------------- | -------------------------------------------------- |
+| `block-secrets.mjs`   | Block reads/edits of `.env*` / `.dev.vars*`        |
+| `block-dangerous.mjs` | Block destructive shell patterns                   |
+| `format-lint.mjs`     | Prettier + ESLint on edited files                  |
+| `verify-stop.mjs`     | Typecheck + targeted tests on agent stop (loop ≤3) |
 
-Behavior changes start with one failing test, then minimum code. The `stop` hook re-runs related tests automatically. See `.cursor/skills/deshimock-tdd/SKILL.md`.
-
----
-
-## Agent Guidelines
-
-### Rules and Skills
-
-1. Read `.cursor/rules/deshimock.mdc` (always applied)
-2. Load relevant rules via `globs` or `alwaysApply`
-3. Use skills for repeatable workflows (generation, UI, testing)
-4. Follow `docs/ui.md` for any screen changes
-
-### What Agents Should Do
-
-- Write tests first for behavior changes
-- Keep changes minimal and focused
-- Use existing patterns from the codebase
-- Validate BD data passes locale checks
-- Never expose secrets to client or logs
-
-### What Agents Should NOT Do
-
-- Execute SQL from user input
-- Add new dependencies without justification
-- Modify `components/ui/*` (shadcn primitives)
-- Skip tests for behavior changes
-- Put secrets in client-visible code
-- Use LLM for row data generation (classification only, generators are deterministic)
+Docs-only changes: `touch .cursor/skip-test-loop` (see AGENTIC_WORKFLOW).
 
 ---
 
-## Key Files
+## Key files
 
-| File                         | Purpose                                 |
-| ---------------------------- | --------------------------------------- |
-| `src/config/limits.ts`       | Quotas, timeouts, model config          |
-| `src/config/env.ts`          | Environment variable validation         |
-| `src/generate/run.ts`        | Main generation orchestration           |
-| `src/llm/provider.ts`        | LLM provider interface                  |
-| `src/semantics/classify.ts`  | Column semantic classification          |
-| `src/generators/registry.ts` | Semantic → generator mapping            |
-| `src/locale/bd.ts`           | BD data validation and repair           |
-| `src/schema/parse.ts`        | SQL/Prisma parsing entry point          |
-| `src/relations/keys.ts`      | FK ordering algorithm                   |
-| `app/api/generate/route.ts`  | Generation API endpoint                 |
-| `docs/PRD.md`                | Product requirements (source of truth)  |
-| `docs/ui.md`                 | UI specification                        |
-| `docs/tasks/`                | Agent task breakdown                    |
+| Path                         | Role                                                   |
+| ---------------------------- | ------------------------------------------------------ |
+| `src/config/env.ts`          | Server env validation (blocks `NEXT_PUBLIC_*` secrets) |
+| `src/config/limits.ts`       | Quotas, timeouts, models                               |
+| `src/schema/parse.ts`        | SQL/Prisma → IR                                        |
+| `src/semantics/classify.ts`  | Column classification                                  |
+| `src/generators/registry.ts` | Semantic → generator                                   |
+| `src/generate/run.ts`        | Generation orchestration                               |
+| `src/locale/bd.ts`           | BD validation/repair                                   |
+| `src/relations/keys.ts`      | FK ordering                                            |
+| `app/api/generate/route.ts`  | Generate API                                           |
+| `docs/PRD.md`                | Product source of truth                                |
+| `docs/ui.md`                 | UI contracts                                           |
 
 ---
 
-## Environment Variables
+## Environment variables
 
-Server-only (never prefix with `NEXT_PUBLIC_`):
+Validated in `src/config/env.ts` and documented in `.env.example`. **Never** put API keys in `NEXT_PUBLIC_*`.
 
-| Variable                    | Required | Purpose                      |
-| --------------------------- | -------- | ---------------------------- |
-| `GEMINI_API_KEY`            | Yes      | Gemini API key (billing)     |
-| `SUPABASE_SERVICE_ROLE_KEY` | Yes      | Supabase admin access        |
+| Variable                               | Required | Notes                                                              |
+| -------------------------------------- | -------- | ------------------------------------------------------------------ |
+| `GEMINI_API_KEY`                       | Yes      | Gemini API (`src/llm/gemini-client.ts`, `/api/generate`)           |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Yes      |                                                                    |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Yes      | Anon key                                                           |
+| `SUPABASE_SERVICE_ROLE_KEY`            | Yes      | Server only                                                        |
+| `NEXT_PUBLIC_APP_URL`                  | Auth     | Canonical origin for email links (see `docs/deploy-cloudflare.md`) |
 
-Public:
-
-| Variable                               | Required | Purpose                          |
-| -------------------------------------- | -------- | -------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`             | Yes      | Supabase project URL             |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Yes      | Supabase anon key                |
-| `NEXT_PUBLIC_APP_URL`                  | Yes      | Canonical origin for auth emails |
+Workers secrets: `docs/deploy-cloudflare.md` and `deshimock-deploy` skill.
 
 ---
 
-## Common Tasks
+## Common tasks (pointers)
 
-### Add a New BD Data Type
-
-Use the `deshimock-semantic` skill. Summary:
-
-1. Add semantic type to `src/semantics/types.ts`
-2. Add heuristic pattern to `src/semantics/heuristics.ts`
-3. Add generator to `src/generators/bd.ts`
-4. Register in `src/generators/registry.ts`
-5. Add validator to `src/locale/bd.ts`
-6. Write tests in `src/generators/bd.test.ts`
-
-### Add an Export Format
-
-Use the `deshimock-export` skill. Summary:
-
-1. Add formatter to `src/export/format.ts`
-2. Update `src/export/zip.ts` if multi-file
-3. Add download button to `components/download-bar.tsx`
-4. Write tests in `src/export/format.test.ts`
-
-### Add a Database Migration
-
-Use the `deshimock-migration` skill. Summary:
-
-1. Create `supabase/migrations/NNNN_description.sql`
-2. Document in migration file header
-3. Do NOT execute via agent — operator applies manually
-4. Update relevant TypeScript types
-
-### Deploy to Production
-
-Use the `deshimock-deploy` skill. Summary:
-
-1. Verify tests pass: `pnpm test`
-2. Verify build: `pnpm build:cloudflare`
-3. Set secrets: `wrangler secret put KEY_NAME`
-4. Deploy: `pnpm deploy`
-5. Verify smoke test on production URL
+| Goal               | Skill / doc                                                                       |
+| ------------------ | --------------------------------------------------------------------------------- |
+| New BD data type   | `deshimock-semantic`                                                              |
+| New export format  | `deshimock-export`                                                                |
+| DB schema change   | `deshimock-migration` (do not run SQL on user paste; operator applies migrations) |
+| Ship to production | `deshimock-deploy`                                                                |
+| UI change          | `docs/ui.md` + `deshimock-ui`                                                     |
 
 ---
 
-## Documentation
+## Documentation index
 
-| Document                    | Purpose                                |
-| --------------------------- | -------------------------------------- |
-| `docs/PRD.md`               | Product requirements, model boundaries |
-| `docs/ui.md`                | UI specification, component contracts  |
-| `docs/ARCHITECTURE.md`      | System architecture, ADRs              |
-| `docs/PRODUCTION_PLAN.md`   | Roadmap to production                  |
-| `docs/AGENTIC_WORKFLOW.md`  | How to work with agents                |
-| `docs/deploy-cloudflare.md` | Cloudflare Workers deployment          |
+| Document                    | Purpose                               |
+| --------------------------- | ------------------------------------- |
+| `docs/PRD.md`               | Requirements, model boundaries        |
+| `docs/ARCHITECTURE.md`      | System design, ADRs                   |
+| `docs/ui.md`                | Workbench UI spec                     |
+| `docs/PRODUCTION_PLAN.md`   | Roadmap                               |
+| `docs/AGENTIC_WORKFLOW.md`  | Agent modes, hooks, review checklist  |
+| `docs/deploy-cloudflare.md` | Workers deploy                        |
+| `docs/tasks/00-README.md`   | Phased production tasks (01–33)       |
+| `docs/superpowers/`         | Archived plans/specs (reference only) |
 
 ---
 
-## Commit Convention
+## Commits
 
-Follow [Conventional Commits](https://www.conventionalcommits.org/):
-
-```
-feat: add district autocomplete
-fix: repair phone validation for 019 prefix
-chore: update dependencies
-docs: add architecture decision record
-refactor: extract semantic classification
-test: add edge cases for NID validation
-```
-
-Commitlint enforces this in pre-commit hooks.
+[Conventional Commits](https://www.conventionalcommits.org/); subject ≤50 chars. Examples: `feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:`. Commitlint via Lefthook.

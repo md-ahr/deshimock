@@ -5,8 +5,8 @@ import { copy } from "@/src/config/copy";
 import { generationRunSignal } from "@/src/config/generation-run-signal";
 import { readServerEnv } from "@/src/config/env";
 import { redact } from "@/src/config/redact";
-import { generateTable, ModelQuotaError } from "@/src/glm/client";
-import { isModelTimeoutError } from "@/src/glm/timeout-error";
+import { generateTable, ModelQuotaError } from "@/src/gemini/client";
+import { isModelTimeoutError } from "@/src/llm/timeout-error";
 import { generateRun } from "@/src/generate/run";
 import { runsToday } from "@/src/quota/history-count";
 import { createSupabaseAdmin } from "@/src/auth/admin-client";
@@ -149,9 +149,7 @@ export async function POST(request: Request) {
       callModel: (call) =>
         withGlmSlot(admin, runSignal, () =>
           generateTable({
-            apiKey: env.GLM_API_KEY,
-            baseUrl: env.GLM_BASE_URL,
-            model: env.GLM_MODEL,
+            apiKey: env.GEMINI_API_KEY,
             irJson: call.irJson,
             fetchImpl: fetch,
             signal: runSignal,
@@ -182,7 +180,6 @@ export async function POST(request: Request) {
 
     process.stderr.write(
       `${redact(message.length > 0 ? message : copy.runFailure, [
-        process.env.GLM_API_KEY ?? "",
         process.env.GEMINI_API_KEY ?? "",
         source,
       ])}\n`,

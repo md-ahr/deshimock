@@ -5,35 +5,29 @@ alwaysApply: true
 
 # DeshiMock
 
-AI-powered mock data generator: paste SQL or Prisma, return Bangladesh relational mock data. **Never execute pasted SQL.**
+BD relational mock data from pasted SQL or Prisma. **SQL is text only** — parse to IR; never `execute_sql`, run user SQL, or connect to user databases.
 
-## Stack
+## Invariants
 
-- Next.js 16 App Router, Tailwind 4, shadcn/ui
-- Supabase Auth + Postgres (RLS enforced)
-- LLM server-side only (migrating from Z.ai GLM to Gemini)
-- Cloudflare Workers via OpenNext
+1. **Secrets server-only.** No `NEXT_PUBLIC_` for API keys. `src/config/env.ts` validates at startup.
+2. **BD locale first.** Names, phones, districts, NID from `src/locale/`. No Western defaults.
+3. **LLM = classification only.** Rows come from deterministic seeded generators, not model prose.
+4. **TDD.** Behavior changes: one failing Vitest first; stop hook re-runs related tests. Least code that passes.
+5. **UI.** `docs/ui.md`; pages use `components/*`, not inline control markup. Do not edit `components/ui/*`.
 
-## Core Invariants
+## LLM I/O
 
-1. **SQL is text only.** Parse to IR. Never call `execute_sql` or run user SQL.
-2. **Secrets are server-only.** No `NEXT_PUBLIC_` for API keys. Use `src/config/env.ts`.
-3. **BD locale first.** Names, phones, districts from `src/locale/`. No Western data.
-4. **TDD.** Behavior changes start with one failing Vitest. The stop hook re-runs tests.
-5. **Minimal code.** Write the least code that passes the test.
+Compact JSON in/out; one call per table, parallel. No echoed schema or chattiness.
 
-## UI
+## Where detail lives
 
-Follow `docs/ui.md`. Pages import `components/*`. No control markup in page files.
+| Need | Read |
+| --- | --- |
+| Commands, env, rules/skills index | `AGENTS.md` |
+| Modes, hooks, review checklist | `docs/AGENTIC_WORKFLOW.md` |
+| Product / architecture / roadmap | `docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/PRODUCTION_PLAN.md` |
+| Phased tasks | `docs/tasks/00-README.md` |
 
-## Key Docs
+## Agent tone
 
-- `docs/PRD.md` — Product requirements, model boundaries
-- `docs/ARCHITECTURE.md` — System architecture, ADRs
-- `docs/PRODUCTION_PLAN.md` — Go-to-production roadmap
-- `AGENTS.md` — Project overview and commands
-
-## Tokens
-
-- Short replies. Do not restate requirements.
-- LLM calls: compact JSON in/out, one call per table, parallel. No prose or echoed schema.
+Short replies; do not restate requirements.

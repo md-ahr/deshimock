@@ -219,7 +219,6 @@ Rules are in `.cursor/rules/*.mdc`. They're loaded based on `alwaysApply` and `g
 | `ui.mdc` | `app/**,components/**` | Tokens, copy, accessibility |
 | `shadcn.mdc` | `app/**,components/**` | Primitive usage |
 | `bd-locale.mdc` | On demand | BD data formats, FK rules |
-| `gemini.mdc` | On demand | Model boundaries |
 | `supabase.mdc` | On demand | Auth, RLS, history schema |
 | `cloudflare.mdc` | `wrangler.jsonc` | Workers limits, secrets |
 

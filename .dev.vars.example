@@ -1,9 +1,8 @@
 # Local Workers preview (`pnpm preview`). Copy to `.dev.vars` (gitignored).
 NEXTJS_ENV=development
 
-GLM_API_KEY=
-# GLM_BASE_URL=https://api.z.ai/api/coding/paas/v4
-# GLM_MODEL=glm-5.3-flash
+# Billing-enabled Google Cloud project (Gemini API).
+GEMINI_API_KEY=
 
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=

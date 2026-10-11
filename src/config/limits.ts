@@ -8,7 +8,7 @@ export const limits = {
   geminiAbortMs: 30_000,
   runBudgetMs: 180_000,
   maxOutputTokens: 8192,
-  model: "gemini-3-flash-preview",
+  model: "gemini-2.0-flash-lite",
   temperature: 0,
   thinkingLevel: "minimal",
   glmModel: "glm-5.3-flash",
