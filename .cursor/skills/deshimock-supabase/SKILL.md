@@ -8,7 +8,7 @@ description: Sets up DeshiMock Supabase Auth, RLS, and saved schemas. Use when a
 MCP server `supabase` in `.cursor/mcp.json`. Sign in once in Cursor Settings. Use `search_docs` for one question. Do not dump tool results into chat.
 
 - Package `@supabase/ssr`. Server client in route handlers, browser client in `AuthForm` and `AppHeader`.
-- The task that writes `supabase/migrations/0001_deshimock.sql` does not connect and does not run the SQL. Applying it is a later operator step with `apply_migration`, after the user signs in to the Supabase MCP.
+- Migration files go in `supabase/migrations/`. Applying is a later operator step with `apply_migration`, after signing in to the Supabase MCP.
 - `get_project_url` and `get_publishable_keys` for env names. Never print the service role.
 - After the project exists, drop `account` from the MCP `features` query to shrink the tool list.
 

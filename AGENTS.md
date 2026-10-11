@@ -39,7 +39,8 @@ Live: https://deshimock.drawtheme.com/
 - **UI:** Tailwind 4, shadcn/ui (Base UI), Geist font
 - **Database:** Supabase Postgres with RLS
 - **Auth:** Supabase Auth (email/password)
-- **LLM:** Server-side only (currently Z.ai GLM, migrating to Gemini)
+- **LLM:** Server-side only (Gemini API for semantic classification)
+- **Generators:** Deterministic seeded Faker + BD locale code
 - **Deploy:** Cloudflare Workers via OpenNext
 - **Testing:** Vitest (~200 tests), Lefthook pre-commit
 
@@ -53,9 +54,11 @@ src/
 ├── config/      # limits.ts, env.ts, copy.ts (user-facing text)
 ├── export/      # SQL/JSON/CSV formatting, zip
 ├── generate/    # Main generation pipeline
-├── glm/         # LLM client (rename to src/llm/)
+├── llm/         # LLM provider abstraction, Gemini client
+├── semantics/   # Column classification, caching, heuristics
+├── generators/  # Deterministic seeded generators (Faker + BD)
 ├── locale/      # BD data validation: names, phones, districts
-├── quota/       # Per-user quotas, inflight limits
+├── quota/       # Per-user quotas (Asia/Dhaka), inflight limits
 ├── relations/   # Foreign key ordering and assignment
 ├── schema/      # SQL/Prisma parsing to IR
 └── ui/          # Server component helpers
@@ -76,7 +79,8 @@ docs/
 ├── ui.md               # UI specification
 ├── ARCHITECTURE.md     # System architecture
 ├── PRODUCTION_PLAN.md  # Go-to-production roadmap
-└── AGENTIC_WORKFLOW.md # How agents work here
+├── AGENTIC_WORKFLOW.md # How agents work here
+└── tasks/              # Agent task breakdowns
 
 .cursor/
 ├── rules/       # Always-on and conditional rules
@@ -92,12 +96,12 @@ docs/
 
 The app parses SQL/Prisma as text to extract table structure. **Never** call `execute_sql`, run queries with user input, or connect to user databases. This is the foundation of trust with agency customers under NDA.
 
-### Data Flow: Schema → IR → Rows → Export
+### Data Flow: Schema → IR → Classification → Rows → Export
 
 1. **Parse**: SQL/Prisma text → `SchemaIr` (tables, columns, types, FKs)
-2. **Generate**: IR → LLM call per table → raw rows
-3. **Repair**: Validate BD locale (phones, names, districts)
-4. **Assign**: Code assigns PKs and FKs, not LLM
+2. **Classify**: IR → LLM classifies columns → closed semantic enum (cached by schema hash)
+3. **Generate**: Semantics → deterministic seeded generators (Faker + BD locale)
+4. **Assign**: Code assigns PKs and FKs in topological order
 5. **Export**: Rows → SQL INSERTs, JSON, CSV
 
 ### Locale: Bangladesh First
@@ -139,24 +143,27 @@ Behavior changes start with one failing test, then minimum code. The `stop` hook
 - Modify `components/ui/*` (shadcn primitives)
 - Skip tests for behavior changes
 - Put secrets in client-visible code
-- Use LLM for row-level generation (classification only after hybrid migration)
+- Use LLM for row data generation (classification only, generators are deterministic)
 
 ---
 
 ## Key Files
 
-| File                        | Purpose                                |
-| --------------------------- | -------------------------------------- |
-| `src/config/limits.ts`      | Quotas, timeouts, model config         |
-| `src/config/env.ts`         | Environment variable validation        |
-| `src/generate/run.ts`       | Main generation orchestration          |
-| `src/glm/client.ts`         | LLM API client                         |
-| `src/locale/bd.ts`          | BD data validation and repair          |
-| `src/schema/parse.ts`       | SQL/Prisma parsing entry point         |
-| `src/relations/keys.ts`     | FK ordering algorithm                  |
-| `app/api/generate/route.ts` | Generation API endpoint                |
-| `docs/PRD.md`               | Product requirements (source of truth) |
-| `docs/ui.md`                | UI specification                       |
+| File                         | Purpose                                 |
+| ---------------------------- | --------------------------------------- |
+| `src/config/limits.ts`       | Quotas, timeouts, model config          |
+| `src/config/env.ts`          | Environment variable validation         |
+| `src/generate/run.ts`        | Main generation orchestration           |
+| `src/llm/provider.ts`        | LLM provider interface                  |
+| `src/semantics/classify.ts`  | Column semantic classification          |
+| `src/generators/registry.ts` | Semantic → generator mapping            |
+| `src/locale/bd.ts`           | BD data validation and repair           |
+| `src/schema/parse.ts`        | SQL/Prisma parsing entry point          |
+| `src/relations/keys.ts`      | FK ordering algorithm                   |
+| `app/api/generate/route.ts`  | Generation API endpoint                 |
+| `docs/PRD.md`                | Product requirements (source of truth)  |
+| `docs/ui.md`                 | UI specification                        |
+| `docs/tasks/`                | Agent task breakdown                    |
 
 ---
 
@@ -164,13 +171,10 @@ Behavior changes start with one failing test, then minimum code. The `stop` hook
 
 Server-only (never prefix with `NEXT_PUBLIC_`):
 
-| Variable                    | Required | Purpose                  |
-| --------------------------- | -------- | ------------------------ |
-| `GLM_API_KEY`               | Yes      | LLM API key              |
-| `SUPABASE_SERVICE_ROLE_KEY` | Yes      | Supabase admin access    |
-| `GLM_BASE_URL`              | No       | Override LLM endpoint    |
-| `GLM_MODEL`                 | No       | Override model name      |
-| `GEMINI_API_KEY`            | No       | Gemini API (alternative) |
+| Variable                    | Required | Purpose                      |
+| --------------------------- | -------- | ---------------------------- |
+| `GEMINI_API_KEY`            | Yes      | Gemini API key (billing)     |
+| `SUPABASE_SERVICE_ROLE_KEY` | Yes      | Supabase admin access        |
 
 Public:
 
@@ -186,13 +190,18 @@ Public:
 
 ### Add a New BD Data Type
 
+Use the `deshimock-semantic` skill. Summary:
+
 1. Add semantic type to `src/semantics/types.ts`
-2. Add generator to `src/generators/bd.ts`
-3. Add validator to `src/locale/bd.ts`
-4. Add heuristic pattern to `src/semantics/heuristics.ts`
-5. Write test in `src/locale/bd.test.ts`
+2. Add heuristic pattern to `src/semantics/heuristics.ts`
+3. Add generator to `src/generators/bd.ts`
+4. Register in `src/generators/registry.ts`
+5. Add validator to `src/locale/bd.ts`
+6. Write tests in `src/generators/bd.test.ts`
 
 ### Add an Export Format
+
+Use the `deshimock-export` skill. Summary:
 
 1. Add formatter to `src/export/format.ts`
 2. Update `src/export/zip.ts` if multi-file
@@ -201,12 +210,16 @@ Public:
 
 ### Add a Database Migration
 
+Use the `deshimock-migration` skill. Summary:
+
 1. Create `supabase/migrations/NNNN_description.sql`
 2. Document in migration file header
 3. Do NOT execute via agent — operator applies manually
 4. Update relevant TypeScript types
 
 ### Deploy to Production
+
+Use the `deshimock-deploy` skill. Summary:
 
 1. Verify tests pass: `pnpm test`
 2. Verify build: `pnpm build:cloudflare`
