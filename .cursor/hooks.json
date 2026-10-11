@@ -1,6 +1,24 @@
 {
   "version": 1,
   "hooks": {
+    "beforeFileRead": [
+      {
+        "command": "node .cursor/hooks/block-secrets.mjs read",
+        "timeout": 2
+      }
+    ],
+    "beforeFileEdit": [
+      {
+        "command": "node .cursor/hooks/block-secrets.mjs edit",
+        "timeout": 2
+      }
+    ],
+    "beforeShell": [
+      {
+        "command": "node .cursor/hooks/block-dangerous.mjs",
+        "timeout": 2
+      }
+    ],
     "afterFileEdit": [
       {
         "command": "node .cursor/hooks/record-edit.mjs",

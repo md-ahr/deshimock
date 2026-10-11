@@ -1,21 +1,39 @@
 ---
-description: DeshiMock constraints and token budget
+description: DeshiMock core constraints. Always applied.
 alwaysApply: true
 ---
 
 # DeshiMock
 
-Paste SQL or Prisma, return Bangladesh relational mock data. Never execute pasted SQL.
+AI-powered mock data generator: paste SQL or Prisma, return Bangladesh relational mock data. **Never execute pasted SQL.**
 
-- Stack: Next.js 16 App Router, Tailwind 4, route handlers, Gemini 3 Flash server-side only, Supabase Auth + Postgres. Free tiers only.
-- MVP: FR-01 ingest, FR-02 parse, FR-03 BD data, FR-04 real foreign keys, FR-05 `.sql` INSERT + `.json` + `.csv`, FR-06 email/password history.
-- UI: `docs/ui.md`. Pages import `components/*`. Add a missing component, then use it. No page-level markup.
-- Behavior changes: one failing Vitest, then the minimum code. The stop hook re-runs related tests.
-- Implement `docs/superpowers/plans/2026-10-05-deshimock-execution.md` Tasks 1–33 in order. The feature plan is an index of those tasks, not a second sequence.
-- Stay on the current branch. Do not create or switch branches unless the user asks.
+## Stack
 
-Tokens:
+- Next.js 16 App Router, Tailwind 4, shadcn/ui
+- Supabase Auth + Postgres (RLS enforced)
+- LLM server-side only (migrating from Z.ai GLM to Gemini)
+- Cloudflare Workers via OpenNext
 
-- Short replies. Do not restate this rule or `docs/PRD.md`.
-- Open `docs/PRD.md` only to check one requirement you are unsure of.
-- Gemini calls use compact JSON in and out. One call per table, in parallel. No prose, echoed schema, raw paste, or markdown fences.
+## Core Invariants
+
+1. **SQL is text only.** Parse to IR. Never call `execute_sql` or run user SQL.
+2. **Secrets are server-only.** No `NEXT_PUBLIC_` for API keys. Use `src/config/env.ts`.
+3. **BD locale first.** Names, phones, districts from `src/locale/`. No Western data.
+4. **TDD.** Behavior changes start with one failing Vitest. The stop hook re-runs tests.
+5. **Minimal code.** Write the least code that passes the test.
+
+## UI
+
+Follow `docs/ui.md`. Pages import `components/*`. No control markup in page files.
+
+## Key Docs
+
+- `docs/PRD.md` — Product requirements, model boundaries
+- `docs/ARCHITECTURE.md` — System architecture, ADRs
+- `docs/PRODUCTION_PLAN.md` — Go-to-production roadmap
+- `AGENTS.md` — Project overview and commands
+
+## Tokens
+
+- Short replies. Do not restate requirements.
+- LLM calls: compact JSON in/out, one call per table, parallel. No prose or echoed schema.

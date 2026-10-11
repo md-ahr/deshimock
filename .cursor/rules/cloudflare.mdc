@@ -1,0 +1,78 @@
+---
+description: Cloudflare Workers constraints for DeshiMock. Use when working on deployment, edge config, or runtime limits.
+globs: wrangler.jsonc,open-next.config.ts,src/**/*.cloudflare.ts
+alwaysApply: false
+---
+
+# Cloudflare Workers
+
+DeshiMock runs on Cloudflare Workers via OpenNext (`@opennextjs/cloudflare`).
+
+## Runtime Limits
+
+| Limit | Free | Paid | Our Setting |
+|-------|------|------|-------------|
+| CPU time | 10ms | 30s (expandable) | 300s (`wrangler.jsonc`) |
+| Memory | 128 MB | 128 MB | 128 MB |
+| Request body | 100 MB | 100 MB | 1 MB (app limit) |
+| Subrequest timeout | 30s | 30s | 30s |
+
+## wrangler.jsonc
+
+```jsonc
+{
+  "name": "deshimock",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-03-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "limits": { "cpu_ms": 300000 },
+  "observability": { "enabled": true }
+}
+```
+
+## Secrets Management
+
+Set secrets via Wrangler, not in `wrangler.jsonc`:
+
+```bash
+pnpm exec wrangler secret put GLM_API_KEY
+pnpm exec wrangler secret put SUPABASE_SERVICE_ROLE_KEY
+```
+
+Public vars can go in dashboard or `vars` section.
+
+## Cache Components
+
+`DESHIMOCK_DEPLOY_TARGET=cloudflare` disables Next.js Cache Components. See `src/config/cloudflare-cache-aliases.ts`.
+
+For caching on Workers, use:
+- Cloudflare KV for semantic mappings
+- Cache API for static responses
+
+## Deployment
+
+```bash
+pnpm preview           # Local Workers preview
+pnpm deploy            # Production deploy
+pnpm build:cloudflare  # Build only
+```
+
+## Performance
+
+- Generation must complete within 30s CPU
+- Stream large exports (>1 MB) instead of buffering
+- Use KV for read-heavy caching (80%+ hit rate target)
+- Static assets cached at edge automatically
+
+## OpenNext Config
+
+`open-next.config.ts` handles Next.js ↔ Workers adaptation. Do not modify unless necessary.
+
+## Local Development
+
+```bash
+pnpm dev              # Node runtime (faster iteration)
+pnpm preview          # Workers runtime (production parity)
+```
+
+Use `pnpm preview` to test Workers-specific behavior before deploying.

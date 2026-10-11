@@ -1,0 +1,81 @@
+---
+description: LLM integration rules for DeshiMock. Use when writing model clients, prompts, or response handling.
+globs: src/llm/**/*.ts,src/glm/**/*.ts,src/gemini/**/*.ts,src/semantics/**/*.ts
+alwaysApply: false
+---
+
+# LLM Integration
+
+## Provider Abstraction
+
+Use `src/llm/provider.ts` interface. Currently Z.ai GLM, migrating to Gemini.
+
+```typescript
+interface LLMProvider {
+  classifyColumns(schema: SchemaIr): Promise<ColumnSemantics[]>;
+}
+```
+
+## Closed Semantic Sets
+
+LLM classifies columns into **enumerated** types only:
+
+```typescript
+const SEMANTICS = [
+  'bd.name', 'bd.name_bn', 'bd.mobile', 'bd.mobile_intl',
+  'bd.nid', 'bd.district', 'bd.division', 'bd.thana',
+  'bd.address', 'bd.postcode', 'bd.email', 'bd.company',
+  'bdt.amount', 'bdt.salary',
+  'generic.text', 'generic.int', 'generic.bool', 'generic.uuid', 'generic.timestamp',
+  'fk.reference', 'pk.auto'
+] as const;
+```
+
+Any value outside this set is rejected.
+
+## Zod Validation
+
+Every LLM response must pass Zod validation:
+
+```typescript
+const ClassificationSchema = z.object({
+  mappings: z.record(z.string(), z.enum(SEMANTICS))
+});
+
+const result = ClassificationSchema.parse(JSON.parse(response));
+```
+
+No fallback parsing. Invalid JSON fails the request.
+
+## Caching
+
+Cache classification by schema hash (SHA-256 of normalized IR):
+
+```typescript
+const hash = crypto.subtle.digest('SHA-256', JSON.stringify(normalizeIr(ir)));
+const cached = await cache.get(hash);
+if (cached) return cached; // Skip LLM call
+```
+
+## Cost Awareness
+
+- Track tokens per call (prompt + completion)
+- Log estimated cost per run
+- Alert on anomalies (>2x expected cost)
+- Target: <$0.001/run after cache warm-up
+
+## Request Shape
+
+- Temperature: 0 (deterministic)
+- Max tokens: 2048 for classification
+- Timeout: 10 seconds
+- One retry on 429/503, respect `Retry-After`
+
+## No Client-Side LLM
+
+All LLM calls are server-side in route handlers. Never expose:
+
+- API keys
+- Raw prompts
+- Raw responses
+- Token counts (except in admin analytics)
