@@ -1,10 +1,16 @@
 import { GoogleGenAI } from "@google/genai";
 import type { ZodType } from "zod";
 
+import { readServerEnv } from "../config/env";
 import { limits } from "../config/limits";
-import type { SchemaIr } from "../schema/ir";
+import { ClassificationSchema } from "../semantics/schema";
+import { SEMANTICS } from "../semantics/types";
 
-import type { ColumnSemantics, LLMProvider } from "./provider";
+import type {
+  ClassifyColumnInput,
+  ClassificationResult,
+  LLMProvider,
+} from "./provider";
 
 export const GEMINI_REQUEST_ABORT_MS = 10_000;
 export const GEMINI_MAX_OUTPUT_TOKENS = 2048;
@@ -96,10 +102,54 @@ function responseJsonSchema(schema: ZodType): unknown {
   return payload;
 }
 
+export function buildClassificationPrompt(
+  columns: ClassifyColumnInput[],
+): string {
+  const keys = columns.map((entry) => `${entry.table}.${entry.column}`);
+  return JSON.stringify({
+    task: "Classify each column into exactly one semantic type.",
+    rules: [
+      "Use only semantic values from allowedSemantics.",
+      "Return mappings keyed by table.column (see keys).",
+      "Every key must appear exactly once in mappings.",
+    ],
+    allowedSemantics: SEMANTICS,
+    keys,
+    columns,
+    responseShape: { mappings: { "table.column": "semantic" } },
+  });
+}
+
+export type GeminiProviderOptions = {
+  apiKey?: string;
+  fetchImpl?: typeof fetch;
+};
+
 export class GeminiProvider implements LLMProvider {
-  async classifyColumns(schema: SchemaIr): Promise<ColumnSemantics[]> {
-    void schema;
-    return [];
+  private readonly apiKey: string | undefined;
+  private readonly fetchImpl: typeof fetch | undefined;
+
+  constructor(options: GeminiProviderOptions = {}) {
+    this.apiKey = options.apiKey;
+    this.fetchImpl = options.fetchImpl;
+  }
+
+  async classifyColumns(
+    columns: ClassifyColumnInput[],
+  ): Promise<ClassificationResult> {
+    if (columns.length === 0) {
+      return { mappings: {} };
+    }
+
+    const apiKey = this.apiKey ?? readServerEnv(process.env).GEMINI_API_KEY;
+    const prompt = buildClassificationPrompt(columns);
+
+    return generateContent({
+      apiKey,
+      prompt,
+      schema: ClassificationSchema,
+      fetchImpl: this.fetchImpl,
+    });
   }
 }
 

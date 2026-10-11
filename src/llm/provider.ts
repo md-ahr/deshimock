@@ -1,12 +1,18 @@
-import type { SchemaIr } from "../schema/ir";
+import type { Semantic } from "../semantics/types";
 
-import type { Semantic } from "./types";
-
-export interface ColumnSemantics {
+export type ClassifyColumnInput = {
+  table: string;
   column: string;
-  semantic: Semantic;
-}
+  type: string;
+  nullable: boolean;
+};
+
+export type ClassificationResult = {
+  mappings: Record<string, Semantic>;
+};
 
 export interface LLMProvider {
-  classifyColumns(schema: SchemaIr): Promise<ColumnSemantics[]>;
+  classifyColumns(
+    columns: ClassifyColumnInput[],
+  ): Promise<ClassificationResult>;
 }

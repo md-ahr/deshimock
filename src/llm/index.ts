@@ -1,11 +1,16 @@
 import { GeminiProvider } from "./gemini-client";
 import type { LLMProvider } from "./provider";
 
-export type { ColumnSemantics, LLMProvider } from "./provider";
+export type {
+  ClassifyColumnInput,
+  ClassificationResult,
+  LLMProvider,
+} from "./provider";
 export {
   GEMINI_MAX_OUTPUT_TOKENS,
   GEMINI_REQUEST_ABORT_MS,
   GeminiProvider,
+  buildClassificationPrompt,
   generateContent,
   retryDelayMs,
 } from "./gemini-client";
