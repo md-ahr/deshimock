@@ -54,7 +54,21 @@ function requestSignal(caller?: AbortSignal): AbortSignal {
   if (!caller) {
     return timeout;
   }
-  return AbortSignal.any([timeout, caller]);
+
+  const controller = new AbortController();
+  const abortFrom = (signal: AbortSignal) => {
+    if (!controller.signal.aborted) {
+      controller.abort(signal.reason);
+    }
+  };
+  for (const signal of [timeout, caller]) {
+    if (signal.aborted) {
+      abortFrom(signal);
+      return controller.signal;
+    }
+    signal.addEventListener("abort", () => abortFrom(signal), { once: true });
+  }
+  return controller.signal;
 }
 
 function fetchWithRetry(baseFetch: typeof fetch): typeof fetch {

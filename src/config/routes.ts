@@ -8,4 +8,6 @@ export const routes = {
   settings: "/settings",
   forgotPassword: "/forgot-password",
   resetPassword: "/reset-password",
+  privacy: "/privacy",
+  terms: "/terms",
 } as const;

@@ -120,6 +120,10 @@ export function marketingCtas(signedIn: boolean): {
   };
 }
 
+export function marketingCopyright(year = new Date().getFullYear()): string {
+  return `© ${year} ${copy.productName}`;
+}
+
 export type MarketingSocialIcon = "facebook" | "linkedin" | "twitter";
 
 export type MarketingFooterLink = {
@@ -133,7 +137,6 @@ export function marketingFooter(signedIn: boolean): {
   blurb: string;
   account: MarketingFooterLink[];
   social: MarketingFooterLink[];
-  copyright: string;
 } {
   return {
     blurb: copy.marketingFooterBlurb,
@@ -168,7 +171,6 @@ export function marketingFooter(signedIn: boolean): {
         external: true,
       },
     ],
-    copyright: copy.marketingCopyright,
   };
 }
 

@@ -1,8 +1,14 @@
 import Link from "next/link";
+import { connection } from "next/server";
+import { Suspense } from "react";
 
 import { BrandMark } from "@/components/brand-mark";
 import { copy } from "@/src/config/copy";
-import { marketingFooter, type MarketingSocialIcon } from "@/src/ui/marketing";
+import {
+  marketingCopyright,
+  marketingFooter,
+  type MarketingSocialIcon,
+} from "@/src/ui/marketing";
 import { cn } from "cn";
 
 const socialPaths: Record<MarketingSocialIcon, string> = {
@@ -16,6 +22,11 @@ const socialPaths: Record<MarketingSocialIcon, string> = {
 
 const footerLinkClass =
   "group inline-flex w-fit max-w-full items-center gap-2.5 rounded-md py-1 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
+
+async function CopyrightLine() {
+  await connection();
+  return <>{marketingCopyright()} All rights reserved.</>;
+}
 
 function SocialIcon({ icon }: { icon: MarketingSocialIcon }) {
   return (
@@ -111,7 +122,9 @@ export function MarketingFooter({ signedIn }: { signedIn: boolean }) {
         </div>
         <div className="text-muted-foreground border-border/80 flex flex-col items-center justify-between gap-6 border-t pt-8 text-xs sm:flex-row">
           <p className="text-center sm:text-left">
-            {footer.copyright} All rights reserved.
+            <Suspense fallback={`© ${copy.productName} All rights reserved.`}>
+              <CopyrightLine />
+            </Suspense>
           </p>
           <nav
             aria-label="Legal"

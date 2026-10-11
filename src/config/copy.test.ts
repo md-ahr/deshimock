@@ -108,7 +108,8 @@ it("uses the workbench sentences", () => {
   expect(copy.facebook).toBe("Facebook");
   expect(copy.linkedin).toBe("LinkedIn");
   expect(copy.twitter).toBe("Twitter");
-  expect(copy.marketingCopyright).toBe("© 2026 DeshiMock");
+  expect(copy.legalContactEmail).toBe("hello@deshimock.com");
+  expect(copy.legalPrivacyTitle).toBe("Privacy Policy - DeshiMock");
   expect(copy.marketingWhy).toBe("Why DeshiMock");
   expect(copy.marketingPointParseTitle).toBe("Parse. Do not run.");
   expect(copy.copySchema).toBe("Copy schema");

@@ -138,7 +138,13 @@ export const copy = {
   facebook: "Facebook",
   linkedin: "LinkedIn",
   twitter: "Twitter",
-  marketingCopyright: "© 2026 DeshiMock",
+  legalContactEmail: "hello@deshimock.com",
+  legalPrivacyTitle: "Privacy Policy - DeshiMock",
+  legalTermsTitle: "Terms of Service - DeshiMock",
+  legalPrivacyMetaDescription:
+    "How DeshiMock collects, stores, and processes account data, pasted schemas, and generation history.",
+  legalTermsMetaDescription:
+    "Terms of use for DeshiMock, including acceptable use, availability, and liability.",
   marketingWhy: "Why DeshiMock",
   marketingPointLocaleTitle: "Bangladesh-first rows",
   marketingPointLocaleBody:

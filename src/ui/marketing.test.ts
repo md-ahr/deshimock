@@ -84,7 +84,6 @@ it("uses Bangladesh fixture rows and account CTAs", () => {
         external: true,
       },
     ],
-    copyright: copy.marketingCopyright,
   });
   expect(marketingFooter(true).account).toEqual([
     { href: routes.history, label: copy.historyTitle },
