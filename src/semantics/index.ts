@@ -4,6 +4,12 @@ export type { Semantic } from "./types";
 export { SEMANTICS } from "./types";
 export { ClassificationSchema, SemanticSchema } from "./schema";
 export { classifySchema } from "./classify";
+export {
+  createMemoryCache,
+  getDefaultSemanticCache,
+  type SemanticCache,
+} from "./cache";
+export { computeSchemaHash, normalizeIr } from "./hash";
 export { classifyWithLlm } from "./classify-llm";
 export {
   classifyColumnHeuristic,

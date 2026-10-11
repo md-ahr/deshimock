@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { LLMProvider } from "../llm/provider";
 import type { ColumnIr, SchemaIr } from "../schema/ir";
 
+import { createMemoryCache } from "./cache";
 import { columnKey } from "./classify-heuristic";
 import { classifySchema } from "./classify";
 
@@ -36,7 +37,7 @@ describe("classifySchema", () => {
       classifyColumns: vi.fn(),
     };
 
-    const result = await classifySchema(provider, schema);
+    const result = await classifySchema(provider, schema, createMemoryCache());
 
     expect(result.get(columnKey("users", "email"))).toBe("generic.email");
     expect(provider.classifyColumns).not.toHaveBeenCalled();
@@ -66,7 +67,7 @@ describe("classifySchema", () => {
       }),
     };
 
-    const result = await classifySchema(provider, schema);
+    const result = await classifySchema(provider, schema, createMemoryCache());
 
     expect(result.get(columnKey("products", "id"))).toBe("pk.auto");
     expect(result.get(columnKey("products", "sku"))).toBe("generic.text");
