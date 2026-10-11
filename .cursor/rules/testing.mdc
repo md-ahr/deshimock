@@ -1,0 +1,110 @@
+---
+description: Testing standards for DeshiMock. Use when writing or modifying tests.
+globs: "**/*.test.ts"
+alwaysApply: false
+---
+
+# Testing
+
+## TDD Loop
+
+1. State one behavior
+2. Add `*.test.ts` beside the module
+3. Run: `pnpm test -- path/to/file.test.ts`
+4. Confirm it fails (behavior missing)
+5. Write minimum code to pass
+6. Re-run, refactor only while green
+7. Stop. The `stop` hook re-runs related tests.
+
+## File Naming
+
+```
+src/foo.ts        # Implementation
+src/foo.test.ts   # Tests (same directory)
+```
+
+## Test Structure
+
+```typescript
+import { describe, it, expect } from 'vitest';
+import { functionUnderTest } from './module';
+
+describe('functionUnderTest', () => {
+  it('handles typical case', () => {
+    expect(functionUnderTest('input')).toBe('expected');
+  });
+
+  it('handles edge case', () => {
+    expect(functionUnderTest('')).toBeNull();
+  });
+
+  it('throws on invalid input', () => {
+    expect(() => functionUnderTest(null)).toThrow('message');
+  });
+});
+```
+
+## What to Test
+
+- Domain logic: parsing, validation, formatting
+- BD locale: phones, names, districts, NIDs
+- Export formats: SQL, JSON, CSV quoting
+- FK ordering and assignment
+- Quota calculations
+
+## What NOT to Test
+
+- UI components (no React Testing Library yet)
+- External APIs (mock at HTTP boundary)
+- Supabase queries (use RLS rules instead)
+
+## Mocking LLM
+
+```typescript
+const mockFetch = vi.fn().mockResolvedValue({
+  ok: true,
+  json: () => Promise.resolve({
+    choices: [{ message: { content: '{"table":"x","rows":[]}' } }]
+  })
+});
+
+await generateTable({ fetchImpl: mockFetch, ... });
+```
+
+## Assertions for BD Data
+
+```typescript
+// Phone
+expect(isBdMobile('01712345678')).toBe(true);
+expect(isBdMobile('+8801712345678')).toBe(true);
+expect(isBdMobile('5551234567')).toBe(false);
+
+// District
+expect(DISTRICTS).toContain('Dhaka');
+expect(DISTRICTS).toHaveLength(64);
+
+// Name repair
+expect(repairColumn(nameCol, 'John Smith')).not.toBe('John Smith');
+```
+
+## Coverage
+
+Target: 80%+ for `src/` domain logic. Not enforced in CI yet.
+
+## Commands
+
+```bash
+pnpm test                        # All tests
+pnpm test -- src/foo.test.ts     # Single file
+pnpm test -- --watch             # Watch mode
+```
+
+## Skip Test Loop
+
+For config-only changes (no behavior):
+
+```bash
+touch .cursor/skip-test-loop
+```
+
+The hook deletes this file after one skip.

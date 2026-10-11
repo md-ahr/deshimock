@@ -1,0 +1,68 @@
+---
+description: Security constraints for DeshiMock. Use when handling user input, secrets, or external calls.
+globs: src/**/*.ts,app/api/**/*.ts
+alwaysApply: false
+---
+
+# Security
+
+## SQL Execution: Forbidden
+
+The app parses SQL as text. **Never** execute user-provided SQL.
+
+```typescript
+// FORBIDDEN - do not use
+supabase.rpc('execute_sql', { query: userInput })
+await sql`${userInput}`
+db.execute(userInput)
+```
+
+```typescript
+// CORRECT - parse as text
+const ir = parseSchema(userInput); // Returns AST, not query result
+```
+
+## Secrets
+
+1. Server-only: `GLM_API_KEY`, `GEMINI_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
+2. Never prefix secrets with `NEXT_PUBLIC_`
+3. `src/config/env.ts` blocks exposed secrets at startup
+4. Use `src/config/redact.ts` in all error logging
+
+## Input Validation
+
+- Schema: Max 100 KB (`src/schema/validate-paste.ts`)
+- Tables: Max 8 per schema
+- Rows: Max 10,000 per table (100 before hybrid migration)
+- Columns: Max 50 per table
+- Parsing: 5-second timeout
+
+## Output Sanitization
+
+- SQL export: Quote identifiers with double quotes
+- Never include raw LLM response in client payload
+- Validate LLM JSON with Zod before use
+
+## Prompt Injection
+
+1. Strip comments from schema before LLM call
+2. Send only column names, types, constraints (no user text)
+3. Validate LLM output matches expected schema exactly
+4. Fail on unexpected fields or malformed JSON
+
+## Rate Limiting
+
+- Cloudflare: 10 req/min per IP for `/api/generate`
+- App: Per-user quotas (50/day free, 500/day paid)
+- Return 429 with `Retry-After` header
+
+## Logging
+
+```typescript
+// CORRECT
+process.stderr.write(redact(error.message, [env.GLM_API_KEY]));
+
+// WRONG - may leak secrets
+console.error(error);
+console.log(rawResponse);
+```

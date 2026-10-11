@@ -1,15 +1,81 @@
 ---
-description: DeshiMock route-handler security and payload limits
+description: Route handler security and payload constraints for DeshiMock.
 globs: app/api/**/*.ts
 alwaysApply: false
 ---
 
-# Route handlers
+# Route Handlers
 
-- `GEMINI_API_KEY` and the Supabase service role stay in server code.
-- Treat pasted SQL and Prisma as text. Do not run them on Supabase or any database.
-- `POST /api/generate` does not insert history. After the user names the schema, `POST /api/history` inserts `user_schemas.raw_sql` and the `generation_history` export columns for that user.
-- Call Gemini only for a signed-in user who is under the section 8 caps (one in-flight run, 20 successful runs per Pacific day, 8 tables, 100 KB). A second in-flight run or a spent daily cap returns `429`. A missing session returns `401`.
-- Cap schema text (100 KB) before a model call. Send the IR, not the raw paste. Do not call `execute_sql`.
-- Return rows plus export text. Do not return the prompt or the raw model transcript.
-- One `generateContent` per table, in parallel, after a local IR parse. Assign keys in code. Abort each call at 6 seconds. No per-row model calls.
+## Authentication
+
+```typescript
+const userId = await sessionUserId();
+if (!userId) {
+  return Response.json({ message: 'Sign in' }, { status: 401 });
+}
+```
+
+## Authorization
+
+- Check per-user quota before generation
+- Verify ownership before history access (RLS handles this)
+- One in-flight run per user
+
+## Secrets
+
+Server-only: `GLM_API_KEY`, `GEMINI_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
+
+Never expose in responses or logs.
+
+## SQL Execution: Forbidden
+
+Treat all SQL and Prisma as text. **Never** call `execute_sql` or run queries with user input.
+
+## Request Limits
+
+| Limit | Value | Enforcement |
+|-------|-------|-------------|
+| Schema size | 100 KB | `validate-paste.ts` |
+| Tables | 8 | `validate-paste.ts` |
+| Rows | 100 (10k after hybrid) | `validate-rows.ts` |
+| Body size | 1 MB | Route handler |
+| Timeout | 30s | Workers limit |
+
+## Response Shape
+
+```typescript
+// Success
+return Response.json({
+  rows: result.rows,
+  sql: result.sql,
+  json: result.json,
+  csv: result.csv,
+  runsLeft: remaining
+});
+
+// Error
+return Response.json({ message: 'User-facing message' }, { status: 4xx });
+```
+
+Never include: prompt, raw LLM response, internal errors.
+
+## Error Handling
+
+```typescript
+try {
+  // ... generation logic
+} catch (error) {
+  if (error instanceof ModelQuotaError) {
+    return Response.json({ message: error.message }, { status: 429 });
+  }
+  process.stderr.write(redact(error.message, [env.GLM_API_KEY]));
+  return Response.json({ message: copy.runFailure }, { status: 502 });
+}
+```
+
+## History Flow
+
+1. `POST /api/generate` — generates rows, does NOT save
+2. User names schema
+3. `POST /api/history` — saves to `user_schemas` and `generation_history`
+4. Re-download from history does NOT call LLM

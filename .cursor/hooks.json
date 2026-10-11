@@ -1,16 +1,38 @@
 {
   "version": 1,
   "hooks": {
+    "beforeFileRead": [
+      {
+        "command": "node .cursor/hooks/block-secrets.mjs read",
+        "timeout": 2
+      }
+    ],
+    "beforeFileEdit": [
+      {
+        "command": "node .cursor/hooks/block-secrets.mjs edit",
+        "timeout": 2
+      }
+    ],
+    "beforeShell": [
+      {
+        "command": "node .cursor/hooks/block-dangerous.mjs",
+        "timeout": 2
+      }
+    ],
     "afterFileEdit": [
       {
         "command": "node .cursor/hooks/record-edit.mjs",
         "timeout": 5
+      },
+      {
+        "command": "node .cursor/hooks/format-lint.mjs",
+        "timeout": 20
       }
     ],
     "stop": [
       {
-        "command": "node .cursor/hooks/tdd-stop.mjs",
-        "timeout": 90,
+        "command": "node .cursor/hooks/verify-stop.mjs",
+        "timeout": 120,
         "loop_limit": 3
       }
     ]
