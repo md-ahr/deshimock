@@ -69,11 +69,11 @@ Create a seeded Faker.js wrapper for consistent, reproducible random data.
 
 ## Acceptance Criteria
 
-- [ ] Seeded Faker produces reproducible values
-- [ ] `bn_BD` locale used for Bengali data
-- [ ] `seededChoice` helper works correctly
-- [ ] Same seed across runs = identical output
-- [ ] Tests verify reproducibility
+- [x] Seeded Faker produces reproducible values
+- [x] `bn_BD` locale used for Bengali data
+- [x] `seededChoice` helper works correctly
+- [x] Same seed across runs = identical output
+- [x] Tests verify reproducibility
 
 ## Verification Commands
 

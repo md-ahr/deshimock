@@ -8,23 +8,27 @@ import {
   BD_SURNAMES_BN,
   BD_THANAS,
 } from "./bd-data";
+import { seededChoice, seededNumber } from "./seeded";
+
+const MOBILE_PREFIXES = ["017", "018", "019"] as const;
+const NID_LENGTHS = [10, 13, 17] as const;
 
 export { BD_COMPANIES, BD_DIVISIONS, BD_NAMES, BD_THANAS } from "./bd-data";
 
 export function generateBdName(index: number, seed: number): string {
-  const nameIdx = (index + seed) % BD_NAMES.length;
-  const surnameIdx = (index + seed + 1) % BD_SURNAMES.length;
-  return `${BD_NAMES[nameIdx]} ${BD_SURNAMES[surnameIdx]}`;
+  const name = seededChoice(BD_NAMES, index, seed);
+  const surname = seededChoice(BD_SURNAMES, index + 1, seed);
+  return `${name} ${surname}`;
 }
 
 export function generateBdNameBn(index: number, seed: number): string {
-  const nameIdx = (index + seed) % BD_NAMES_BN.length;
-  const surnameIdx = (index + seed + 1) % BD_SURNAMES_BN.length;
-  return `${BD_NAMES_BN[nameIdx]} ${BD_SURNAMES_BN[surnameIdx]}`;
+  const name = seededChoice(BD_NAMES_BN, index, seed);
+  const surname = seededChoice(BD_SURNAMES_BN, index + 1, seed);
+  return `${name} ${surname}`;
 }
 
 export function generateBdMobile(index: number, seed: number): string {
-  const prefix = ["017", "018", "019"][(index + seed) % 3];
+  const prefix = seededChoice(MOBILE_PREFIXES, index, seed);
   const number = String(index + seed)
     .padStart(8, "0")
     .slice(-8);
@@ -36,28 +40,27 @@ export function generateBdMobileIntl(index: number, seed: number): string {
 }
 
 export function generateBdNid(index: number, seed: number): string {
-  const lengths = [10, 13, 17];
-  const length = lengths[(index + seed) % 3];
+  const length = seededChoice(NID_LENGTHS, index, seed);
   return String(index + seed)
     .padStart(length, "0")
     .slice(-length);
 }
 
 export function generateBdDistrict(index: number, seed: number): string {
-  return DISTRICTS[(index + seed) % DISTRICTS.length];
+  return seededChoice(DISTRICTS, index, seed);
 }
 
 export function generateBdDivision(index: number, seed: number): string {
-  return BD_DIVISIONS[(index + seed) % BD_DIVISIONS.length];
+  return seededChoice(BD_DIVISIONS, index, seed);
 }
 
 export function generateBdThana(index: number, seed: number): string {
-  return BD_THANAS[(index + seed) % BD_THANAS.length];
+  return seededChoice(BD_THANAS, index, seed);
 }
 
 export function generateBdAddress(index: number, seed: number): string {
   const house = (index % 100) + 1;
-  const road = ((index + seed) % 20) + 1;
+  const road = seededNumber(1, 20, index, seed);
   const thana = generateBdThana(index, seed);
   const district = generateBdDistrict(index, seed);
   return `House ${house}, Road ${road}, ${thana}, ${district}`;
@@ -73,5 +76,5 @@ export function generateBdEmail(index: number, seed: number): string {
 }
 
 export function generateBdCompany(index: number, seed: number): string {
-  return BD_COMPANIES[(index + seed) % BD_COMPANIES.length];
+  return seededChoice(BD_COMPANIES, index, seed);
 }

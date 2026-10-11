@@ -15,10 +15,10 @@ This directory contains self-contained tasks for taking DeshiMock to production.
 | 07 | semantic-cache | ✅ Done |
 | 08 | bd-generators | ✅ Done |
 | 09 | generic-generators | ✅ Done |
-| 10 | seeded-faker | ⬜ Pending |
+| 10 | seeded-faker | ✅ Done |
 | 11–33 | … | ⬜ Pending |
 
-**Next up:** [10-seeded-faker](./10-seeded-faker.md)
+**Next up:** [11-generator-registry](./11-generator-registry.md)
 
 ---
 
