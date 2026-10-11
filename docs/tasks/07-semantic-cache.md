@@ -1,5 +1,9 @@
 # Task 07: Schema Hash Caching for Classifications
 
+## Status
+
+✅ **Done**
+
 ## Goal
 
 Cache semantic classifications by schema hash to avoid repeated LLM calls.
@@ -87,11 +91,11 @@ Cache semantic classifications by schema hash to avoid repeated LLM calls.
 
 ## Acceptance Criteria
 
-- [ ] Same schema produces same hash
-- [ ] Cache hit returns stored mappings
-- [ ] Cache miss triggers classification
-- [ ] TTL expiration works correctly
-- [ ] In-memory cache works for development
+- [x] Same schema produces same hash
+- [x] Cache hit returns stored mappings
+- [x] Cache miss triggers classification
+- [x] TTL expiration works correctly
+- [x] In-memory cache works for development
 
 ## Verification Commands
 

@@ -1,5 +1,9 @@
 # Task 06: LLM-Based Semantic Classification
 
+## Status
+
+✅ **Done**
+
 ## Goal
 
 Implement LLM-based column classification for columns that heuristics cannot identify.
@@ -75,11 +79,11 @@ Implement LLM-based column classification for columns that heuristics cannot ide
 
 ## Acceptance Criteria
 
-- [ ] LLM prompt uses closed semantic enum
-- [ ] Response validated with Zod schema
-- [ ] Invalid responses throw clear errors
-- [ ] Heuristics are tried first
-- [ ] Only unclassified columns sent to LLM
+- [x] LLM prompt uses closed semantic enum
+- [x] Response validated with Zod schema
+- [x] Invalid responses throw clear errors
+- [x] Heuristics are tried first
+- [x] Only unclassified columns sent to LLM
 
 ## Verification Commands
 

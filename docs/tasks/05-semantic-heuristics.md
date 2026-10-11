@@ -1,5 +1,9 @@
 # Task 05: Semantic Heuristic Classification
 
+## Status
+
+✅ **Done**
+
 ## Goal
 
 Implement regex-based heuristics to classify columns without LLM calls for common patterns.
@@ -88,11 +92,11 @@ Implement regex-based heuristics to classify columns without LLM calls for commo
 
 ## Acceptance Criteria
 
-- [ ] 80%+ of common BD columns classified correctly
-- [ ] Type-based fallback works
-- [ ] Returns null for unrecognized patterns
-- [ ] Tests cover all heuristic patterns
-- [ ] No false positives on edge cases
+- [x] 80%+ of common BD columns classified correctly
+- [x] Type-based fallback works
+- [x] Returns null for unrecognized patterns
+- [x] Tests cover all heuristic patterns
+- [x] No false positives on edge cases
 
 ## Verification Commands
 

@@ -1,5 +1,9 @@
 # Task 08: Bangladesh-Specific Generators
 
+## Status
+
+✅ **Done**
+
 ## Goal
 
 Implement deterministic seeded generators for all BD-specific semantic types.
@@ -100,11 +104,11 @@ Implement deterministic seeded generators for all BD-specific semantic types.
 
 ## Acceptance Criteria
 
-- [ ] All BD semantic types have generators
-- [ ] Generators are deterministic
-- [ ] Generated values pass `src/locale/bd.ts` validation
-- [ ] Tests cover all generators
-- [ ] Names are culturally appropriate (no Western names)
+- [x] All BD semantic types have generators
+- [x] Generators are deterministic
+- [x] Generated values pass `src/locale/bd.ts` validation
+- [x] Tests cover all generators
+- [x] Names are culturally appropriate (no Western names)
 
 ## Verification Commands
 

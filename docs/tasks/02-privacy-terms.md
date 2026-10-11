@@ -1,5 +1,9 @@
 # Task 02: Privacy Policy and Terms of Service Pages
 
+## Status
+
+✅ **Done**
+
 ## Goal
 
 Add `/privacy` and `/terms` pages to resolve 404 errors and establish legal compliance.
@@ -62,12 +66,12 @@ None - can run in parallel with task 01.
 
 ## Acceptance Criteria
 
-- [ ] `/privacy` renders privacy policy
-- [ ] `/terms` renders terms of service
-- [ ] Footer links navigate correctly
-- [ ] Pages follow UI tokens (dark theme, correct fonts)
-- [ ] No TypeScript errors
-- [ ] No accessibility violations (heading order, landmarks)
+- [x] `/privacy` renders privacy policy
+- [x] `/terms` renders terms of service
+- [x] Footer links navigate correctly
+- [x] Pages follow UI tokens (dark theme, correct fonts)
+- [x] No TypeScript errors
+- [x] No accessibility violations (heading order, landmarks)
 
 ## Verification Commands
 

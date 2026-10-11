@@ -2,6 +2,26 @@
 
 This directory contains self-contained tasks for taking DeshiMock to production. Each task is sized for a single Cursor agent session (~400 lines changed, single PR).
 
+## Completion Status
+
+| Task | Name | Status |
+|------|------|--------|
+| 01 | gemini-provider | ✅ Done |
+| 02 | privacy-terms | ✅ Done |
+| 03 | llm-abstraction | ✅ Done |
+| 04 | semantic-types | ✅ Done |
+| 05 | semantic-heuristics | ✅ Done |
+| 06 | semantic-llm-classify | ✅ Done |
+| 07 | semantic-cache | ✅ Done |
+| 08 | bd-generators | ✅ Done |
+| 09 | generic-generators | ✅ Done |
+| 10 | seeded-faker | ⬜ Pending |
+| 11–33 | … | ⬜ Pending |
+
+**Next up:** [10-seeded-faker](./10-seeded-faker.md)
+
+---
+
 ## Quick Start
 
 1. Pick the next available task from the execution order below

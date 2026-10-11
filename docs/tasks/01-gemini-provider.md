@@ -1,5 +1,9 @@
 # Task 01: Replace Z.ai GLM with Gemini API
 
+## Status
+
+✅ **Done**
+
 ## Goal
 
 Switch from Z.ai GLM Coding Plan key (violates terms) to Google Gemini API with billing-enabled project.
@@ -53,11 +57,11 @@ None - this is the first task.
 
 ## Acceptance Criteria
 
-- [ ] `GEMINI_API_KEY` required in env validation
-- [ ] Old GLM env vars removed
-- [ ] Gemini client passes unit tests
-- [ ] `src/glm/` directory deleted
-- [ ] All existing tests pass
+- [x] `GEMINI_API_KEY` required in env validation
+- [x] Old GLM env vars removed
+- [x] Gemini client passes unit tests
+- [x] `src/glm/` directory deleted
+- [x] All existing tests pass
 
 ## Verification Commands
 

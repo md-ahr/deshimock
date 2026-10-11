@@ -1,5 +1,9 @@
 # Task 04: Define Semantic Type Enum
 
+## Status
+
+✅ **Done**
+
 ## Goal
 
 Define the closed set of semantic types that columns can be classified into.
@@ -86,11 +90,11 @@ Define the closed set of semantic types that columns can be classified into.
 
 ## Acceptance Criteria
 
-- [ ] All semantic types defined in `SEMANTICS` array
-- [ ] Type guard function works correctly
-- [ ] Zod schemas validate correctly
-- [ ] Tests cover all semantic types
-- [ ] TypeScript strict mode passes
+- [x] All semantic types defined in `SEMANTICS` array
+- [x] Type guard function works correctly
+- [x] Zod schemas validate correctly
+- [x] Tests cover all semantic types
+- [x] TypeScript strict mode passes
 
 ## Verification Commands
 
