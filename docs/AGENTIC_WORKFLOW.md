@@ -15,51 +15,71 @@ DeshiMock uses Cursor with rules, skills, and hooks to guide agents. The workflo
 
 ---
 
-## Agent Modes
+## Cursor Modes
 
-### Chat Mode
+### Ask Mode
 
-For exploration, questions, and quick edits.
+For exploration, questions, and understanding.
 
 **Use when:**
 - Understanding the codebase
 - Asking about requirements
-- Making small, isolated changes
-- Debugging with guidance
+- Getting explanations of code
+- Quick questions about rules or conventions
 
 **Tips:**
 - Reference files with `@src/locale/bd.ts`
 - Ask about rules with "what does the security rule say?"
-- Request code reviews
+- Request code reviews without changes
 
-### Composer Mode
+### Agent Mode
 
-For multi-file changes with context.
+For implementing changes with full autonomy.
 
 **Use when:**
 - Implementing features across multiple files
 - Refactoring modules
 - Adding new data types with tests
+- Making multi-step changes
 
 **Tips:**
-- Start with "implement the bd.bank_account semantic" 
-- Composer maintains context across files
+- Start with clear intent: "implement the bd.bank_account semantic"
+- Agent maintains context across files and runs tools
 - Review the diff before accepting
+- Agent can run tests, lint, and format automatically
 
-### Background Agents (Cloud)
+### Plan Mode
 
-For long-running autonomous tasks.
+For structured planning before implementation.
 
 **Use when:**
-- Large refactoring
-- Running test suites
-- Implementing entire features
-- PR preparation
+- Complex features requiring multiple steps
+- Understanding dependencies between changes
+- Breaking down large tasks
+- Reviewing approach before coding
 
 **Tips:**
-- Clear instructions in the prompt
-- Set up rules for unsupervised work
-- Review PRs carefully
+- Use for features touching 3+ files
+- Plan generates a checklist of steps
+- Review and adjust the plan before executing
+- Switch to Agent mode to implement the plan
+
+### Cloud Agents (Background)
+
+For long-running autonomous tasks that run in the background.
+
+**Use when:**
+- Large refactoring across many files
+- Running full test suites
+- Implementing entire features end-to-end
+- PR preparation and review
+
+**Tips:**
+- Provide detailed instructions in the prompt
+- Rules and skills guide unsupervised work
+- Cloud agents work on their own branch
+- Review PRs carefully before merging
+- Use for tasks that would take >5 minutes interactively
 
 ---
 
@@ -217,7 +237,8 @@ Skills are repeatable workflows in `.cursor/skills/*/SKILL.md`.
 | `deshimock-gemini` | LLM integration |
 | `deshimock-supabase` | Auth, history, migrations |
 | `deshimock-shadcn` | Adding UI primitives |
-| `deshimock-semantic` | Adding data types |
+| `deshimock-semantic` | Adding data types/generators |
+| `deshimock-generator-tests` | Writing tests for generators (determinism, validity, FKs) |
 | `deshimock-export` | Adding export formats |
 | `deshimock-migration` | Database changes |
 | `deshimock-deploy` | Production deployment |
@@ -228,22 +249,33 @@ Skills are repeatable workflows in `.cursor/skills/*/SKILL.md`.
 Follow the deshimock-semantic skill to add support for BD division names.
 ```
 
+```
+Follow the deshimock-generator-tests skill to add tests for the new phone generator.
+```
+
 ---
 
 ## Hooks Reference
 
-Hooks in `.cursor/hooks.json` run automatically.
+Hooks in `.cursor/hooks.json` run automatically at specific lifecycle events.
 
-| Hook | Trigger | Purpose |
-|------|---------|---------|
-| `block-secrets.mjs` | Before read/edit | Block `.env*`, `.dev.vars*` |
-| `block-dangerous.mjs` | Before shell | Block `rm -rf /`, secret echo |
-| `record-edit.mjs` | After edit | Track edited files for TDD |
-| `tdd-stop.mjs` | On stop | Re-run related tests, loop if fail |
+| Hook | Event | Purpose |
+|------|-------|---------|
+| `block-secrets.mjs` | `beforeFileRead`, `beforeFileEdit` | Block `.env*`, `.dev.vars*` files |
+| `block-dangerous.mjs` | `beforeShell` | Block `rm -rf /`, secret echo, force push |
+| `record-edit.mjs` | `afterFileEdit` | Track edited files for verification |
+| `format-lint.mjs` | `afterFileEdit` | Format and lint edited files with Prettier/ESLint |
+| `verify-stop.mjs` | `stop` | Run typecheck and related tests before agent finishes |
 
-### Skip TDD Hook
+### How Hooks Work
 
-For docs/config only changes:
+1. **Blocking hooks** (`before*`) can reject operations with a reason
+2. **After-edit hooks** run on each file edit to maintain code quality
+3. **Stop hook** runs when the agent completes, can loop up to 3 times if issues found
+
+### Skip Verification Hook
+
+For docs/config only changes (no code):
 
 ```bash
 touch .cursor/skip-test-loop
