@@ -2,6 +2,9 @@ import { GoogleGenAI } from "@google/genai";
 import type { ZodType } from "zod";
 
 import { limits } from "../config/limits";
+import type { SchemaIr } from "../schema/ir";
+
+import type { ColumnSemantics, LLMProvider } from "./provider";
 
 export const GEMINI_REQUEST_ABORT_MS = 10_000;
 export const GEMINI_MAX_OUTPUT_TOKENS = 2048;
@@ -91,6 +94,13 @@ function responseJsonSchema(schema: ZodType): unknown {
     return rest;
   }
   return payload;
+}
+
+export class GeminiProvider implements LLMProvider {
+  async classifyColumns(schema: SchemaIr): Promise<ColumnSemantics[]> {
+    void schema;
+    return [];
+  }
 }
 
 export async function generateContent<T>(input: {
