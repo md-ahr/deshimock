@@ -28,7 +28,7 @@ it("parses JSON through the zod schema", async () => {
     fetchImpl,
   });
 
-  expect(result).toEqual({ label: "bd.mobile" });
+  expect(result.value).toEqual({ label: "bd.mobile" });
 });
 
 it("retries once after a 429 with Retry-After", async () => {
@@ -56,7 +56,7 @@ it("retries once after a 429 with Retry-After", async () => {
     const result = await pending;
 
     expect(calls).toBe(2);
-    expect(result).toEqual({ label: "ok" });
+    expect(result.value).toEqual({ label: "ok" });
   } finally {
     vi.useRealTimers();
   }

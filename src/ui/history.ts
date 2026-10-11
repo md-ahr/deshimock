@@ -57,6 +57,9 @@ export type SaveHistoryInput = {
   sql: string;
   json: string;
   csv: Record<string, string>;
+  promptTokens?: number;
+  completionTokens?: number;
+  costUsd?: number;
 };
 
 type HistoryDetailRecord = {
@@ -184,6 +187,9 @@ export async function saveHistory(
         sql_export: input.sql,
         json_export: input.json,
         csv_export: JSON.stringify(input.csv),
+        prompt_tokens: input.promptTokens ?? null,
+        completion_tokens: input.completionTokens ?? null,
+        cost_usd: input.costUsd ?? null,
       })
       .eq("id", runMatch.id)
       .eq("user_id", userId);
@@ -230,6 +236,9 @@ export async function saveHistory(
       sql_export: input.sql,
       json_export: input.json,
       csv_export: JSON.stringify(input.csv),
+      prompt_tokens: input.promptTokens ?? null,
+      completion_tokens: input.completionTokens ?? null,
+      cost_usd: input.costUsd ?? null,
     })
     .select("id")
     .single();

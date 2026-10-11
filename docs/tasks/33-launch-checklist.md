@@ -1,5 +1,9 @@
 # Task 33: Launch Checklist
 
+## Status
+
+✅ **Done**
+
 ## Goal
 
 Final verification before production launch.
@@ -7,12 +11,13 @@ Final verification before production launch.
 ## Context & Relevant Files
 
 - `docs/PRODUCTION_PLAN.md` - Phase 8
-- All previous tasks complete
+- Tasks 01–29 complete
+- Tasks 30–32 (payments) are locked for v2 and out of scope
 
 ## Dependencies
 
 - Task 29 (semantic caching) must be complete
-- Task 32 (Paddle) must be complete
+- Tasks 30–32 are not required
 
 ## Step-by-Step Scope
 
@@ -26,8 +31,7 @@ Final verification before production launch.
    - [ ] Privacy policy reviewed
    - [ ] Terms of service reviewed
    - [ ] Gemini API billing enabled
-   - [ ] SSLCommerz merchant verified
-   - [ ] Paddle seller account active
+   - Payments (bKash, SSLCommerz, Paddle) are v2 — skip them
    
    ### Infrastructure
    - [ ] Production Supabase project
@@ -40,8 +44,6 @@ Final verification before production launch.
    - [ ] GEMINI_API_KEY set
    - [ ] SUPABASE_SERVICE_ROLE_KEY set
    - [ ] TURNSTILE_SECRET_KEY set
-   - [ ] SSLCOMMERZ credentials set
-   - [ ] PADDLE_API_KEY set
    - [ ] SENTRY_DSN set
    - [ ] POSTHOG_KEY set
    
@@ -107,13 +109,14 @@ Final verification before production launch.
 - Do NOT automate all checks
 - Do NOT add feature flags
 - Do NOT add A/B testing
+- Do NOT implement payments (tasks 30–32 are locked for v2)
 
 ## Acceptance Criteria
 
-- [ ] Launch checklist documented
-- [ ] Smoke test script works
-- [ ] Runbook covers common issues
-- [ ] All pre-launch items verified
+- [x] Launch checklist documented (`docs/LAUNCH_CHECKLIST.md`)
+- [x] Smoke test script works (`scripts/smoke-test.sh`)
+- [x] Runbook covers common issues (`docs/RUNBOOK.md`)
+- [ ] All pre-launch items verified (operator sign-off in `LAUNCH_CHECKLIST.md`)
 
 ## Verification Commands
 

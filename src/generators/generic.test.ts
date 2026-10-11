@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
+import { DEPARTMENT_NAMES } from "./generic-data";
 import {
   generateGenericBool,
   generateGenericDate,
+  generateGenericDepartment,
   generateGenericEmail,
   generateGenericFloat,
   generateGenericInt,
+  generateGenericLocation,
   generateGenericText,
   generateGenericTimestamp,
   generateGenericUrl,
@@ -29,10 +32,36 @@ describe("generic generators", () => {
       expectDeterministic(generateGenericText);
     });
 
-    it("returns space-separated words", () => {
+    it("returns realistic sentence text, not lorem placeholders", () => {
       const text = generateGenericText(0, SEED);
-      expect(text.split(" ").length).toBeGreaterThanOrEqual(3);
-      expect(text).toMatch(/^[A-Za-z]+( [A-Za-z]+)+$/);
+      expect(text.length).toBeGreaterThan(0);
+      expect(text.toLowerCase()).not.toContain("lorem ipsum");
+    });
+  });
+
+  describe("generateGenericDepartment", () => {
+    it("is deterministic", () => {
+      expectDeterministic(generateGenericDepartment);
+    });
+
+    it("returns known department names", () => {
+      for (let i = 0; i < 50; i++) {
+        expect(DEPARTMENT_NAMES).toContain(generateGenericDepartment(i, SEED));
+      }
+    });
+  });
+
+  describe("generateGenericLocation", () => {
+    it("is deterministic", () => {
+      expectDeterministic(generateGenericLocation);
+    });
+
+    it("returns Bangladesh office-style locations", () => {
+      for (let i = 0; i < 50; i++) {
+        const loc = generateGenericLocation(i, SEED);
+        expect(loc).toMatch(/, /);
+        expect(loc.toLowerCase()).not.toContain("lorem");
+      }
     });
   });
 
@@ -98,6 +127,14 @@ describe("generic generators", () => {
         expect(new Date(ts).toISOString()).toBe(ts);
       }
     });
+
+    it("handles run seeds from Date.now()", () => {
+      const runSeed = 1_728_000_000_000;
+      for (let i = 0; i < 20; i++) {
+        const ts = generateGenericTimestamp(i, runSeed);
+        expect(new Date(ts).toISOString()).toBe(ts);
+      }
+    });
   });
 
   describe("generateGenericDate", () => {
@@ -123,9 +160,11 @@ describe("generic generators", () => {
       expectDeterministic(generateGenericEmail);
     });
 
-    it("returns example.com emails", () => {
+    it("returns realistic emails without example.com", () => {
       for (let i = 0; i < 50; i++) {
-        expect(generateGenericEmail(i, SEED)).toMatch(/^user\d+@example\.com$/);
+        const email = generateGenericEmail(i, SEED);
+        expect(email).toMatch(/^[^\s@]+@[^\s@]+\.[^\s@]+$/);
+        expect(email).not.toMatch(/example\.com/);
       }
     });
   });
@@ -135,11 +174,11 @@ describe("generic generators", () => {
       expectDeterministic(generateGenericUrl);
     });
 
-    it("returns example.com URLs", () => {
+    it("returns realistic https URLs", () => {
       for (let i = 0; i < 50; i++) {
-        expect(generateGenericUrl(i, SEED)).toMatch(
-          /^https:\/\/example\.com\/page\/\d+$/,
-        );
+        const url = generateGenericUrl(i, SEED);
+        expect(url).toMatch(/^https:\/\//);
+        expect(url).not.toMatch(/example\.com/);
       }
     });
   });

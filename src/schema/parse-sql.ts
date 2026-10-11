@@ -50,7 +50,21 @@ function references(definition: string): ColumnIr["references"] {
   return { table, column };
 }
 
-function parseColumn(definition: string): ColumnIr {
+function isTableConstraint(definition: string): boolean {
+  const upper = definition.trim().toUpperCase();
+  return (
+    upper.startsWith("FOREIGN KEY") ||
+    upper.startsWith("PRIMARY KEY") ||
+    upper.startsWith("UNIQUE") ||
+    upper.startsWith("CONSTRAINT") ||
+    upper.startsWith("CHECK")
+  );
+}
+
+function parseColumn(definition: string): ColumnIr | null {
+  if (isTableConstraint(definition)) {
+    return null;
+  }
   const [name = "", rawType = ""] = definition.trim().split(/\s+/);
   const upper = definition.toUpperCase();
   const primaryKey = upper.includes("PRIMARY KEY");
@@ -89,7 +103,12 @@ export function parseSql(source: string): SchemaIr {
     assertParseBudget(started);
     const name = match[1] ?? "";
     const body = match[2] ?? "";
-    const table = { name, columns: splitColumns(body).map(parseColumn) };
+    const table = {
+      name,
+      columns: splitColumns(body)
+        .map(parseColumn)
+        .filter((column): column is ColumnIr => column !== null),
+    };
     enforceTableLimits(table);
     tables.push(table);
   }

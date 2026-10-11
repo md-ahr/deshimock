@@ -59,7 +59,10 @@ describe("GeminiProvider.classifyColumns", () => {
       },
     ]);
 
-    expect(result).toEqual({ mappings: { "products.sku": "generic.text" } });
+    expect(result).toEqual({
+      mappings: { "products.sku": "generic.text" },
+      usage: { promptTokens: 0, completionTokens: 0 },
+    });
     expect(prompt).toContain("generic.text");
     expect(prompt).toContain("bd.mobile");
     expect(prompt).toContain("products.sku");

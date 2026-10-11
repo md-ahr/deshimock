@@ -74,6 +74,25 @@ it("repairs Western text in notes and person name parts", () => {
   expect(repairRow("name_bn", "John Smith", false)).toBe("ফাতেমা আক্তার");
 });
 
+it("does not treat payment_method as a money column", () => {
+  expect(repairRow("payment_method", "bKash", false)).toBe("bKash");
+});
+
+it("replaces dummy lorem and example.com strings", () => {
+  expect(repairRow("notes", "Lorem ipsum dolor sit amet", false)).not.toMatch(
+    /lorem/i,
+  );
+  expect(repairRow("email", "user99@example.com", false)).not.toMatch(
+    /example\.com/,
+  );
+  expect(repairRow("department_name", "Lorem ipsum", false)).not.toMatch(
+    /lorem/i,
+  );
+  expect(repairRow("website", "https://example.com/page/1", false)).not.toMatch(
+    /example\.com/,
+  );
+});
+
 it("skips locale repair on primary keys and foreign keys", () => {
   const pk = {
     name: "id",

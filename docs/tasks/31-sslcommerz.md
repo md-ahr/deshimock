@@ -1,5 +1,7 @@
 # Task 31: SSLCommerz Integration
 
+> **Status: Locked for v2 — out of scope.** Do not implement. The current launch ships free-tier quotas without payments. Reopen only when v2 monetization starts.
+
 ## Goal
 
 Integrate SSLCommerz for automated BDT payments.
@@ -107,9 +109,11 @@ pnpm lint
 ## Agent Prompt
 
 ```
-Complete task 31-sslcommerz from docs/tasks/.
+LOCKED FOR V2 — OUT OF SCOPE. Do not implement task 31-sslcommerz.
 
-Goal: Integrate SSLCommerz for automated BDT payments.
+This task is deferred. Stop and pick task 33-launch-checklist instead.
+
+Goal (v2 only): Integrate SSLCommerz for automated BDT payments.
 
 Create:
 1. src/payments/sslcommerz.ts - API client

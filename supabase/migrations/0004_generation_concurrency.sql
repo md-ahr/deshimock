@@ -1,3 +1,5 @@
+-- Rollback: DROP TABLE generation_inflight; DROP TABLE glm_slots; (and related policies/functions).
+
 CREATE TABLE generation_inflight (
   user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
   run_id UUID NOT NULL,

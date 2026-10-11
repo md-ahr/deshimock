@@ -7,8 +7,14 @@ export type ClassifyColumnInput = {
   nullable: boolean;
 };
 
+export type LlmTokenUsage = {
+  promptTokens: number;
+  completionTokens: number;
+};
+
 export type ClassificationResult = {
   mappings: Record<string, Semantic>;
+  usage?: LlmTokenUsage;
 };
 
 export interface LLMProvider {

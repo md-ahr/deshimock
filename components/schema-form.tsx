@@ -15,6 +15,8 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { EVENTS } from "@/src/analytics/events";
+import { trackEvent } from "@/src/analytics/posthog";
 import { copy } from "@/src/config/copy";
 import { limits } from "@/src/config/limits";
 import { TurnstileWidget } from "@/src/turnstile/client";
@@ -133,6 +135,9 @@ export function SchemaForm() {
     source: string;
     rowsPerTable: number;
     exports: { sql: string; json: string; csv: Record<string, string> };
+    promptTokens?: number;
+    completionTokens?: number;
+    costUsd?: number;
   }): Promise<{ ok: true; id: string } | { ok: false }> {
     try {
       const response = await fetch("/api/history", {
@@ -145,6 +150,9 @@ export function SchemaForm() {
           sql: input.exports.sql,
           json: input.exports.json,
           csv: input.exports.csv,
+          promptTokens: input.promptTokens,
+          completionTokens: input.completionTokens,
+          costUsd: input.costUsd,
         }),
       });
       const body = (await response.json()) as { id?: string; message?: string };
@@ -170,6 +178,17 @@ export function SchemaForm() {
 
     updateSession({ phase: "running", step: { kind: "reading" } });
     try {
+      let tableCount = 0;
+      try {
+        tableCount = parseSchema(schema).tables.length;
+        trackEvent(EVENTS.SCHEMA_PASTED, { tableCount });
+      } catch {
+        // Validation errors surface after the API call.
+      }
+      trackEvent(EVENTS.GENERATION_STARTED, {
+        tableCount,
+        rowsPerTable: parsedRows,
+      });
       const response = await fetch("/api/generate", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -188,12 +207,19 @@ export function SchemaForm() {
         runsLeft?: number;
         historyId?: string;
         reused?: boolean;
+        llmUsage?: { promptTokens: number; completionTokens: number };
+        costUsd?: number;
       };
       if (!response.ok || !body.rows || !body.sql || !body.json || !body.csv) {
         updateSession({ phase: "error" });
+        trackEvent(EVENTS.GENERATION_FAILED, { tableCount });
         notifyAction("error", body.message ?? copy.runFailure);
         return;
       }
+      trackEvent(EVENTS.GENERATION_COMPLETED, {
+        tableCount,
+        rowsPerTable: parsedRows,
+      });
 
       const sourceForRun = schema;
       const ir = parseSchema(sourceForRun);
@@ -221,6 +247,9 @@ export function SchemaForm() {
         source: sourceForRun,
         rowsPerTable: parsedRows,
         exports,
+        promptTokens: body.llmUsage?.promptTokens,
+        completionTokens: body.llmUsage?.completionTokens,
+        costUsd: body.costUsd,
       });
       if (saved.ok && typeof body.runsLeft === "number" && body.runsLeft > 0) {
         updateSession({ runsLeft: body.runsLeft - 1 });
@@ -313,6 +342,7 @@ export function SchemaForm() {
           <Textarea
             ref={schemaRef}
             id="schema"
+            data-testid="schema-input"
             name="schema"
             placeholder={copy.placeholderSchema}
             value={schema}

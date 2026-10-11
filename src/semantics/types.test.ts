@@ -6,7 +6,7 @@ import { SEMANTICS, type Semantic } from "./types";
 
 describe("SEMANTICS", () => {
   it("includes every closed semantic type", () => {
-    expect(SEMANTICS).toHaveLength(25);
+    expect(SEMANTICS).toHaveLength(55);
     for (const semantic of SEMANTICS) {
       expect(isSemantic(semantic)).toBe(true);
     }

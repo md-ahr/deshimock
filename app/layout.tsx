@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Suspense } from "react";
 
+import { AnalyticsProvider } from "@/components/analytics-provider";
 import { AppToaster } from "@/components/app-toaster";
 import { ThemeProvider } from "@/components/theme-toggle";
 import { shell } from "@/src/config/shell";
@@ -44,10 +45,12 @@ export default function RootLayout({
         className={`${geistSans.variable} flex min-h-full flex-col font-normal`}
       >
         <ThemeProvider>
-          {children}
-          <Suspense fallback={null}>
-            <AppToaster />
-          </Suspense>
+          <AnalyticsProvider>
+            {children}
+            <Suspense fallback={null}>
+              <AppToaster />
+            </Suspense>
+          </AnalyticsProvider>
         </ThemeProvider>
       </body>
     </html>

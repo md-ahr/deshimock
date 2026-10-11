@@ -61,8 +61,8 @@ describe("createMemoryCache", () => {
 
 describe("classifySchema cache integration", () => {
   it("skips the LLM on cache hit", async () => {
-    const sku: ColumnIr = {
-      name: "sku",
+    const metadata: ColumnIr = {
+      name: "metadata",
       dataType: "jsonb" as ColumnIr["dataType"],
       nullable: true,
       primaryKey: false,
@@ -73,14 +73,14 @@ describe("classifySchema cache integration", () => {
       tables: [
         {
           name: "products",
-          columns: [column("id", "int", { primaryKey: true }), sku],
+          columns: [column("id", "int", { primaryKey: true }), metadata],
         },
       ],
     };
 
     const provider: LLMProvider = {
       classifyColumns: vi.fn().mockResolvedValue({
-        mappings: { [columnKey("products", "sku")]: "generic.text" },
+        mappings: { [columnKey("products", "metadata")]: "generic.text" },
       }),
     };
 

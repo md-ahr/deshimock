@@ -1,5 +1,7 @@
 # Task 30: Manual bKash/Nagad Payments
 
+> **Status: Locked for v2 — out of scope.** Do not implement. The current launch ships free-tier quotas without payments. Reopen only when v2 monetization starts.
+
 ## Goal
 
 Add manual mobile payment flow for BD users.
@@ -100,9 +102,11 @@ pnpm build
 ## Agent Prompt
 
 ```
-Complete task 30-manual-bkash from docs/tasks/.
+LOCKED FOR V2 — OUT OF SCOPE. Do not implement task 30-manual-bkash.
 
-Goal: Add manual mobile payment flow for credits.
+This task is deferred. Stop and pick task 33-launch-checklist instead.
+
+Goal (v2 only): Add manual mobile payment flow for credits.
 
 Create:
 1. app/pricing/page.tsx - pricing display

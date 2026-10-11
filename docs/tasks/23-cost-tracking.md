@@ -1,5 +1,9 @@
 # Task 23: LLM Cost Tracking
 
+## Status
+
+✅ **Done**
+
 ## Goal
 
 Track LLM token usage and cost per generation run.

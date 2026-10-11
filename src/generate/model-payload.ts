@@ -179,7 +179,11 @@ function localColumnValue(column: ColumnIr, rowIndex: number): Cell {
     return DISTRICTS[rowIndex % DISTRICTS.length];
   }
   if (isEmailColumn(name)) {
-    return `user${rowIndex + 1}@example.com.bd`;
+    const local = BD_FULL_NAMES[rowIndex % BD_FULL_NAMES.length]
+      .toLowerCase()
+      .replace(/\s+/g, ".");
+    const domains = ["gmail.com", "yahoo.com", "outlook.com"] as const;
+    return `${local}@${domains[rowIndex % domains.length]}`;
   }
   if (isGivenFamilyNameColumn(name)) {
     const parts = bdNameParts(rowIndex);

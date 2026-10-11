@@ -1,5 +1,9 @@
 # Task 25: Playwright E2E Tests
 
+## Status
+
+✅ **Done**
+
 ## Goal
 
 Add Playwright E2E tests for critical user flows.

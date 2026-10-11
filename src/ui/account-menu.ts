@@ -1,4 +1,5 @@
 import { copy } from "../config/copy";
+import { routes } from "../config/routes";
 
 export function accountMenuIdentity(input: {
   name: string | undefined;
@@ -15,6 +16,7 @@ export function accountMenuIdentity(input: {
 export function accountMenuLinks(): { href: string; label: string }[] {
   return [
     { href: "/profile", label: copy.profileTitle },
+    { href: routes.history, label: copy.historyTitle },
     { href: "/settings", label: copy.settingsTitle },
   ];
 }

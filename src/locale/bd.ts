@@ -1,4 +1,15 @@
 import type { ColumnIr } from "../schema/ir";
+import {
+  BD_OFFICE_LOCATIONS,
+  DEPARTMENT_NAMES,
+} from "../generators/generic-data";
+import {
+  generateRealisticEmail,
+  generateRealisticText,
+  generateRealisticUrl,
+  isDummyPlaceholder,
+} from "../generators/realistic-content";
+import { seededChoice } from "../generators/seeded";
 import { BD_COMPANIES, DIVISIONS, THANAS, WESTERN_CITIES } from "./bd-fixtures";
 import { DISTRICTS } from "./districts";
 
@@ -178,14 +189,42 @@ function isTechnicalColumn(column: string): boolean {
   );
 }
 
+function isEntityNameColumn(column: string): boolean {
+  return /(?:^|_)(department|dept|product|company|brand|category|job|role|team|project|store|shop|vendor|schema|table|column|field|menu|course|subject|chapter|unit|module|branch|office|location|city|country|tag|item|sku|organization|supplier|warehouse)(?:_|$)/.test(
+    column,
+  );
+}
+
+function isForeignKeyColumn(column: string): boolean {
+  const lower = column.toLowerCase();
+  return lower.endsWith("_id") && lower !== "id";
+}
+
+function isDepartmentColumn(column: string): boolean {
+  return (
+    /(?:^|_)(department|dept)(?:_|$)/.test(column) && column !== "department_id"
+  );
+}
+
+function isLocationColumn(column: string): boolean {
+  return /(?:^|_)(location|office_?location|work_?location|workplace|site)(?:$|_)/.test(
+    column,
+  );
+}
+
+function isUrlColumn(column: string): boolean {
+  return /(?:^|_)(url|website|link|homepage)(?:$|_)/.test(column);
+}
+
 function isPersonNameColumn(column: string): boolean {
-  if (isTechnicalColumn(column)) {
+  if (isTechnicalColumn(column) || isEntityNameColumn(column)) {
     return false;
   }
   return (
     /(?:^|_)(name|first_name|last_name|full_name|contact_person|guardian|father|mother|spouse)(?:$|_)/.test(
       column,
-    ) || column.endsWith("_name")
+    ) ||
+    (column.endsWith("_name") && !isEntityNameColumn(column))
   );
 }
 
@@ -204,6 +243,13 @@ function isNotesColumn(column: string): boolean {
 }
 
 function isMoneyColumn(column: string): boolean {
+  if (
+    /(?:^|_)(payment_?method|pay_?method|account_?no|account_?number)(?:$|_)/.test(
+      column,
+    )
+  ) {
+    return false;
+  }
   return /(?:^|_)(salary|amount|price|fee|cost|total|bdt|taka|wage|payment|payroll|unit_price)(?:$|_)/.test(
     column,
   );
@@ -329,7 +375,7 @@ function repairCity(value: string): string {
 }
 
 function repairEmail(value: string): string {
-  if (!emailPattern.test(value)) {
+  if (!emailPattern.test(value) || isDummyPlaceholder(value)) {
     return DEFAULT_EMAIL;
   }
   const local = value.split("@")[0]?.toLowerCase() ?? "";
@@ -340,6 +386,38 @@ function repairEmail(value: string): string {
     return DEFAULT_EMAIL;
   }
   return value;
+}
+
+function stableSeed(column: string, value: string): number {
+  let hash = 0;
+  const input = `${column}:${value}`;
+  for (let i = 0; i < input.length; i += 1) {
+    hash = (hash + input.charCodeAt(i) * (i + 1)) % 1_000_000;
+  }
+  return hash;
+}
+
+function repairDummyString(column: string, value: string): string {
+  const index = stableSeed(column, value);
+  const seed = stableSeed(value, column);
+  const col = column.toLowerCase();
+
+  if (isEmailColumn(col)) {
+    return generateRealisticEmail(index, seed);
+  }
+  if (isUrlColumn(col)) {
+    return generateRealisticUrl(index, seed);
+  }
+  if (isDepartmentColumn(col)) {
+    return seededChoice(DEPARTMENT_NAMES, index, seed);
+  }
+  if (isLocationColumn(col)) {
+    return seededChoice(BD_OFFICE_LOCATIONS, index, seed);
+  }
+  if (isNotesColumn(col) || isAddressColumn(col)) {
+    return generateRealisticText(index, seed);
+  }
+  return generateRealisticText(index, seed);
 }
 
 function repairNationality(value: string): string {
@@ -371,7 +449,13 @@ function repairWesternText(value: string): string {
   return value;
 }
 
-function requiredFallback(column: string): Cell {
+function requiredFallback(
+  column: string,
+  dataType: ColumnIr["dataType"],
+): Cell {
+  if (isForeignKeyColumn(column)) {
+    return dataType === "int" ? 1 : "1";
+  }
   if (isPersonNameColumn(column)) {
     return "Fatema Akter";
   }
@@ -428,7 +512,7 @@ export function repairColumn(column: ColumnIr, value: Cell): Cell {
     if (column.nullable) {
       return null;
     }
-    return requiredFallback(col);
+    return requiredFallback(col, column.dataType);
   }
 
   if (isMoneyColumn(col)) {
@@ -517,6 +601,10 @@ export function repairColumn(column: ColumnIr, value: Cell): Cell {
     (isWesternName(value) || westernAddressPattern.test(value))
   ) {
     return repairWesternText(value);
+  }
+
+  if (isDummyPlaceholder(value)) {
+    return repairDummyString(col, value);
   }
 
   return value;

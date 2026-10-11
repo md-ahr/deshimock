@@ -1,6 +1,7 @@
 import type { ColumnIr } from "../schema/ir";
 import type { Semantic } from "../semantics/types";
 
+import { columnSeed } from "./column-seed";
 import { getGenerator } from "./registry";
 import type { Cell } from "./types";
 
@@ -18,5 +19,5 @@ export function generateCell(
     return null;
   }
 
-  return getGenerator(semantic)(index, seed);
+  return getGenerator(semantic)(index, columnSeed(column, seed));
 }

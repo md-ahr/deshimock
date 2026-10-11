@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DISTRICTS } from "../locale/districts";
 import { isBdAddress, isBdMobile, isNid, isWesternName } from "../locale/bd";
 import { BD_COMPANIES, BD_DIVISIONS, BD_THANAS } from "./bd-data";
+import { INSTITUTION_NAMES } from "./domain-data";
 import {
   generateBdAddress,
   generateBdCompany,
@@ -157,7 +158,8 @@ describe("BD generators", () => {
 
     it("returns a valid email shape", () => {
       for (let i = 0; i < 50; i++) {
-        expect(generateBdEmail(i, SEED)).toMatch(/^[^\s@]+@example\.com$/);
+        expect(generateBdEmail(i, SEED)).toMatch(/^[^\s@]+@[^\s@]+\.[^\s@]+$/);
+        expect(generateBdEmail(i, SEED)).not.toMatch(/example\.com/);
       }
     });
   });
@@ -167,9 +169,10 @@ describe("BD generators", () => {
       expectDeterministic(generateBdCompany);
     });
 
-    it("returns a BD company name", () => {
-      for (let i = 0; i < 20; i++) {
-        expect(BD_COMPANIES).toContain(generateBdCompany(i, SEED));
+    it("returns a BD organization name", () => {
+      const orgs = [...BD_COMPANIES, ...INSTITUTION_NAMES];
+      for (let i = 0; i < 40; i++) {
+        expect(orgs).toContain(generateBdCompany(i, SEED));
       }
     });
   });

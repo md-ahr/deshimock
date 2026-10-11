@@ -48,6 +48,9 @@ jobs:
       - name: Test
         run: pnpm test
 
+      - name: Migration safety
+        run: bash scripts/check-migrations.sh
+
       - name: Build
         run: pnpm build
 

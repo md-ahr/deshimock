@@ -11,6 +11,8 @@ import { useRouter } from "next/navigation";
 
 import { notifyAction } from "@/components/notify-action";
 import { Button } from "@/components/ui/button";
+import { EVENTS } from "@/src/analytics/events";
+import { trackEvent } from "@/src/analytics/posthog";
 import { copy } from "@/src/config/copy";
 import { downloadName } from "@/src/export/format";
 import { zipCsvs } from "@/src/export/zip";
@@ -87,6 +89,7 @@ export function DownloadBar(props: {
           title={control.name}
           aria-label={control.name}
           onClick={() => {
+            trackEvent(EVENTS.DOWNLOAD_CLICKED, { format: control.format });
             download(control.format, control.name);
           }}
         >

@@ -1,5 +1,9 @@
 # Task 26: PR Preview Deploys
 
+## Status
+
+✅ **Done**
+
 ## Goal
 
 Add automatic preview deployments on pull requests.

@@ -6,11 +6,18 @@ import { limits } from "../config/limits";
 import { ClassificationSchema } from "../semantics/schema";
 import { SEMANTICS } from "../semantics/types";
 
+import type { TokenUsage } from "../monitoring/cost";
+
 import type {
   ClassifyColumnInput,
   ClassificationResult,
   LLMProvider,
 } from "./provider";
+
+export type GenerateContentResult<T> = {
+  value: T;
+  usage: TokenUsage;
+};
 
 export const GEMINI_REQUEST_ABORT_MS = 10_000;
 export const GEMINI_MAX_OUTPUT_TOKENS = 2048;
@@ -144,12 +151,13 @@ export class GeminiProvider implements LLMProvider {
     const apiKey = this.apiKey ?? readServerEnv(process.env).GEMINI_API_KEY;
     const prompt = buildClassificationPrompt(columns);
 
-    return generateContent({
+    const { value, usage } = await generateContent({
       apiKey,
       prompt,
       schema: ClassificationSchema,
       fetchImpl: this.fetchImpl,
     });
+    return { mappings: value.mappings, usage };
   }
 }
 
@@ -159,7 +167,7 @@ export async function generateContent<T>(input: {
   schema: ZodType<T>;
   fetchImpl?: typeof fetch;
   signal?: AbortSignal;
-}): Promise<T> {
+}): Promise<GenerateContentResult<T>> {
   throwIfAborted(input.signal);
   const fetchImpl = fetchWithRetry(input.fetchImpl ?? fetch);
   const ai = new GoogleGenAI({
@@ -183,5 +191,12 @@ export async function generateContent<T>(input: {
   });
 
   const text = response.text ?? "";
-  return input.schema.parse(JSON.parse(text));
+  const usage: TokenUsage = {
+    promptTokens: response.usageMetadata?.promptTokenCount ?? 0,
+    completionTokens: response.usageMetadata?.candidatesTokenCount ?? 0,
+  };
+  return {
+    value: input.schema.parse(JSON.parse(text)),
+    usage,
+  };
 }

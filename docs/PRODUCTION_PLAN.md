@@ -17,7 +17,7 @@ DeshiMock is a well-engineered MVP with ~197 Vitest tests, CI/CD on GitHub Actio
 | P2 | Pacific timezone quota reset | Confusing for BD users |
 | P2 | No analytics or error tracking | Blind to usage and failures |
 | P2 | No rate limiting or abuse protection | Bot abuse, prompt injection |
-| P3 | No payment integration | Cannot monetize |
+| P3 | No payment integration | Deferred to v2 — out of scope for this launch |
 
 ---
 
@@ -655,7 +655,9 @@ DeshiMock is a well-engineered MVP with ~197 Vitest tests, CI/CD on GitHub Actio
 
 ---
 
-## Phase 7: Payments (Week 8-10)
+## Phase 7: Payments (locked for v2 — out of scope)
+
+**Status:** Do not implement for the current launch. Tasks [30](./tasks/30-manual-bkash.md)–[32](./tasks/32-paddle.md) stay as the v2 backlog. Launch (Phase 8) does not wait on them. The free tier ships with per-user quotas and no checkout.
 
 ### 7.1 Manual bKash/Nagad (MVP)
 
@@ -812,5 +814,5 @@ Key files in the current codebase:
 | 4: Observability | Week 5-6 | Analytics, error tracking, cost tracking |
 | 5: Testing | Week 6-7 | E2E tests, preview deploys |
 | 6: Performance | Week 7-8 | Caching, Workers optimization |
-| 7: Payments | Week 8-10 | Manual payments, SSLCommerz, Paddle |
-| 8: Launch | Week 10 | Go-live, monitoring, iteration |
+| 7: Payments | v2 | Locked — out of scope for this launch |
+| 8: Launch | After Phase 6 | Go-live, monitoring, iteration |

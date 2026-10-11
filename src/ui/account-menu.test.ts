@@ -18,9 +18,10 @@ it("shows the account name on the trigger and keeps the email for the menu", () 
   });
 });
 
-it("puts Profile and Settings in the account menu", () => {
+it("puts Profile, History, and Settings in the account menu", () => {
   expect(accountMenuLinks()).toEqual([
     { href: "/profile", label: "Profile" },
+    { href: "/history", label: "History" },
     { href: "/settings", label: "Settings" },
   ]);
 });

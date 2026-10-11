@@ -26,9 +26,23 @@ This directory contains self-contained tasks for taking DeshiMock to production.
 | 18 | input-validation | ✅ Done |
 | 19 | prompt-injection | ✅ Done |
 | 20 | sql-execution-guard | ✅ Done |
-| 21–33 | … | ⬜ Pending |
+| 21 | posthog-analytics | ✅ Done |
+| 22 | sentry-errors | ✅ Done |
+| 23 | cost-tracking | ✅ Done |
+| 24 | structured-logging | ✅ Done |
+| 25 | e2e-playwright | ✅ Done |
+| 26 | preview-deploys | ✅ Done |
+| 27 | migration-workflow | ✅ Done |
+| 28 | workers-limits | ✅ Done |
+| 29 | semantic-caching | ✅ Done |
+| 30 | manual-bkash | 🔒 v2 — out of scope |
+| 31 | sslcommerz | 🔒 v2 — out of scope |
+| 32 | paddle | 🔒 v2 — out of scope |
+| 33 | launch-checklist | ✅ Done |
 
-**Next up:** [21-posthog-analytics](./21-posthog-analytics.md)
+**Next up:** Launch sign-off via [LAUNCH_CHECKLIST.md](../LAUNCH_CHECKLIST.md) (operator items).
+
+Payments (30–32) are locked for v2. Do not implement them for the current launch. Free-tier quotas ship without checkout.
 
 ---
 
@@ -95,7 +109,7 @@ graph TD
         T29[29-semantic-caching]
     end
 
-    subgraph "Phase 7: Payments"
+    subgraph "Phase 7: Payments (v2, out of scope)"
         T30[30-manual-bkash]
         T31[31-sslcommerz]
         T32[32-paddle]
@@ -147,7 +161,6 @@ graph TD
     T31 --> T32
 
     T29 --> T33
-    T32 --> T33
 ```
 
 ---
@@ -163,8 +176,8 @@ graph TD
 | 4 | 21-24 | Observability | Sequential |
 | 5 | 25-27 | Testing and CI/CD | Sequential |
 | 6 | 28-29 | Performance optimization | Sequential |
-| 7 | 30-32 | Payment integration | Sequential |
-| 8 | 33 | Launch | Final |
+| 7 | 30-32 | Payment integration | Locked for v2 — out of scope |
+| 8 | 33 | Launch | Final (does not wait on 30–32) |
 
 ---
 
@@ -217,13 +230,15 @@ graph TD
 28. **28-workers-limits** - Cloudflare optimization
 29. **29-semantic-caching** - KV caching
 
-### Payments (requires 14)
+### Payments — locked for v2 (out of scope)
+
+Do not start these for the current launch. They stay sequenced for v2, after task 14.
 
 30. **30-manual-bkash** - Manual payment flow
 31. **31-sslcommerz** - SSLCommerz integration
 32. **32-paddle** - Paddle for international
 
-### Launch (requires 29, 32)
+### Launch (requires 29)
 
 33. **33-launch-checklist** - Final verification
 

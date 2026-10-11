@@ -18,6 +18,25 @@
     "enabled": true,
   },
   "limits": {
-    "cpu_ms": 300000,
+    "cpu_ms": 30000,
+  },
+  "kv_namespaces": [
+    {
+      "binding": "SEMANTIC_CACHE",
+      "id": "9babee6c1bff4ea18ea9b96bfecd5c2e",
+      "preview_id": "3d5be80069d2496eb9a4c3e3c295762f",
+    },
+  ],
+  "env": {
+    "preview": {
+      "name": "deshimock-pr-${PR_NUMBER}",
+      "routes": [],
+      "kv_namespaces": [
+        {
+          "binding": "SEMANTIC_CACHE",
+          "id": "3d5be80069d2496eb9a4c3e3c295762f",
+        },
+      ],
+    },
   },
 }

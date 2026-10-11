@@ -1,3 +1,5 @@
+import type { TokenUsage } from "../monitoring/cost";
+import { emptyUsage } from "../monitoring/cost";
 import type { ClassifyColumnInput, LLMProvider } from "../llm/provider";
 import type { ColumnIr } from "../schema/ir";
 
@@ -7,9 +9,9 @@ import type { Semantic } from "./types";
 export async function classifyWithLlm(
   provider: LLMProvider,
   columns: Array<{ table: string; column: ColumnIr }>,
-): Promise<Map<string, Semantic>> {
+): Promise<{ mappings: Map<string, Semantic>; usage: TokenUsage }> {
   if (columns.length === 0) {
-    return new Map();
+    return { mappings: new Map(), usage: emptyUsage() };
   }
 
   const payload: ClassifyColumnInput[] = columns.map((entry) => ({
@@ -21,6 +23,10 @@ export async function classifyWithLlm(
 
   const result = await provider.classifyColumns(payload);
   const parsed = ClassificationSchema.parse(result);
+  const usage = result.usage ?? emptyUsage();
 
-  return new Map(Object.entries(parsed.mappings));
+  return {
+    mappings: new Map(Object.entries(parsed.mappings)),
+    usage,
+  };
 }

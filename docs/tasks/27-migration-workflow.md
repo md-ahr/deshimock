@@ -1,5 +1,9 @@
 # Task 27: Migration Safety Workflow
 
+## Status
+
+✅ **Done**
+
 ## Goal
 
 Document migration workflow and add safety checks in CI.

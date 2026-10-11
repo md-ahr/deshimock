@@ -7,6 +7,8 @@ import { MarketingFooter } from "@/components/marketing-footer";
 import { MarketingHeader } from "@/components/marketing-header";
 import { MarketingLimits } from "@/components/marketing-limits";
 import { MarketingScreenshot } from "@/components/marketing-screenshot";
+import { MarketingStats } from "@/components/marketing-stats";
+import { MarketingWhy } from "@/components/marketing-why";
 import { Button } from "@/components/ui/button";
 import { copy } from "@/src/config/copy";
 import { marketingHeroCta, marketingSample } from "@/src/ui/marketing";
@@ -125,6 +127,20 @@ function MarketingMain() {
         </div>
       </section>
 
+      <section className="mx-auto w-full max-w-4xl px-4 pb-16">
+        <div className="mb-12 flex flex-col gap-6 text-center">
+          <h2 className="text-3xl font-semibold tracking-tight">
+            {copy.marketingDemo}
+          </h2>
+          <p className="text-muted-foreground text-base">
+            {copy.marketingDemoHelp}
+          </p>
+        </div>
+        <MarketingDemo />
+      </section>
+
+      <MarketingStats />
+
       {/* Feature A */}
       <section className="mx-auto flex w-full max-w-6xl flex-col gap-16 px-4 py-32 md:flex-row md:items-center">
         <div className="flex flex-1 flex-col gap-4">
@@ -217,20 +233,9 @@ function MarketingMain() {
         </Section>
       </section>
 
-      <MarketingLimits />
+      <MarketingWhy />
 
-      {/* Demo */}
-      <section className="border-border mx-auto w-full max-w-4xl border-t px-4 py-24">
-        <div className="mb-12 flex flex-col gap-6 text-center">
-          <h2 className="text-3xl font-semibold tracking-tight">
-            {copy.marketingDemo}
-          </h2>
-          <p className="text-muted-foreground text-base">
-            {copy.marketingDemoHelp}
-          </p>
-        </div>
-        <MarketingDemo />
-      </section>
+      <MarketingLimits />
 
       <Suspense fallback={<ClosingCta signedIn={false} />}>
         <ClosingWithSession />

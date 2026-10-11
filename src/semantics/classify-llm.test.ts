@@ -38,7 +38,7 @@ describe("classifyWithLlm", () => {
         nullable: true,
       },
     ]);
-    expect(result.get(key)).toBe("generic.text");
+    expect(result.mappings.get(key)).toBe("generic.text");
   });
 
   it("returns an empty map when there is nothing to classify", async () => {
@@ -48,7 +48,7 @@ describe("classifyWithLlm", () => {
 
     const result = await classifyWithLlm(provider, []);
 
-    expect(result.size).toBe(0);
+    expect(result.mappings.size).toBe(0);
     expect(provider.classifyColumns).not.toHaveBeenCalled();
   });
 

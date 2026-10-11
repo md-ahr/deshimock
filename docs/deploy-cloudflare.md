@@ -11,7 +11,7 @@ DeshiMock runs on Cloudflare via [OpenNext](https://opennext.js.org/cloudflare) 
 
 ## 1. Supabase
 
-1. Run migrations on the Supabase project (SQL editor or `supabase db push`).
+1. Run migrations on the Supabase project in order (`supabase/migrations/0001` … `0006`). Latest: `0006_cost_tracking.sql` adds `prompt_tokens`, `completion_tokens`, and `cost_usd` on `generation_history`. Use the SQL editor, `supabase db push`, or operator MCP `apply_migration`.
 2. In **Authentication → URL configuration**, set:
    - **Site URL**: `https://<your-worker>.<your-subdomain>.workers.dev` (or your custom domain). Do not leave `http://localhost:3000` here in production.
    - **Redirect URLs**: same origin plus `/auth/confirm` (and paths under it, e.g. `https://…/auth/confirm?next=/generate`).
@@ -40,6 +40,11 @@ pnpm exec wrangler login
 # Secrets (not committed; set once per Worker)
 pnpm exec wrangler secret put GLM_API_KEY
 pnpm exec wrangler secret put SUPABASE_SERVICE_ROLE_KEY
+pnpm exec wrangler secret put GEMINI_API_KEY
+# Optional observability:
+# pnpm exec wrangler secret put POSTHOG_API_KEY
+# NEXT_PUBLIC_POSTHOG_KEY / NEXT_PUBLIC_SENTRY_DSN can be Worker vars (publishable)
+# DESHIMOCK_ADMIN_USER_IDS — comma-separated UUIDs for /api/admin/costs
 # Optional overrides:
 # pnpm exec wrangler secret put GLM_MODEL
 # pnpm exec wrangler secret put GLM_BASE_URL
@@ -74,7 +79,19 @@ On **Node** (`pnpm dev` / `pnpm build`), the app uses Cache Components (`use cac
 
 Do not put a fake `database_id` in `wrangler.jsonc`; `pnpm deploy` will fail when OpenNext tries to run remote D1 setup.
 
-## 7. Limits and GLM (Legacy V1 Lite)
+## 7. Semantic cache (KV)
+
+Production KV is bound as `SEMANTIC_CACHE` in `wrangler.jsonc`. To recreate namespaces in another account:
+
+```bash
+bash scripts/setup-kv.sh
+# Paste returned ids into wrangler.jsonc (production id + preview_id)
+pnpm cf-typegen
+```
+
+PR preview Workers use the preview namespace under `env.preview` in `wrangler.jsonc`.
+
+## 8. Limits and GLM (Legacy V1 Lite)
 
 - App caps: `src/config/limits.ts` (100 KB schema, 8 tables, **30** Pacific-day runs per user for a shared **GLM Coding Legacy Plan V1 Lite** key: ~120 prompts per 5-hour window, no weekly cap).
 - Worker CPU: `wrangler.jsonc` → `limits.cpu_ms` (300000 = 5 minutes on Paid). Free tier ignores high values.
@@ -89,3 +106,4 @@ Do not put a fake `database_id` in `wrangler.jsonc`; `pnpm deploy` will fail whe
 | `pnpm deploy` | Build + deploy to Cloudflare |
 | `pnpm build:cloudflare` | OpenNext build only |
 | `pnpm cf-typegen` | Generate `cloudflare-env.d.ts` |
+| `bash scripts/smoke-test.sh <origin>` | Post-deploy health/home/privacy checks |

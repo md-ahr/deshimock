@@ -1,3 +1,5 @@
+-- Rollback: drop policies, tables, and handle_new_user trigger in reverse dependency order.
+
 CREATE TABLE users (
   id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
   email TEXT UNIQUE NOT NULL,

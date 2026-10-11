@@ -1,5 +1,7 @@
 # Task 32: Paddle Integration for International Payments
 
+> **Status: Locked for v2 — out of scope.** Do not implement. The current launch ships free-tier quotas without payments. Reopen only when v2 monetization starts.
+
 ## Goal
 
 Add Paddle for USD subscriptions targeting international users.
@@ -99,9 +101,11 @@ pnpm lint
 ## Agent Prompt
 
 ```
-Complete task 32-paddle from docs/tasks/.
+LOCKED FOR V2 — OUT OF SCOPE. Do not implement task 32-paddle.
 
-Goal: Add Paddle for international USD subscriptions.
+This task is deferred. Stop and pick task 33-launch-checklist instead.
+
+Goal (v2 only): Add Paddle for international USD subscriptions.
 
 Install: pnpm add @paddle/paddle-node-sdk
 

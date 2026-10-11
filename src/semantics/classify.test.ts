@@ -37,15 +37,19 @@ describe("classifySchema", () => {
       classifyColumns: vi.fn(),
     };
 
-    const result = await classifySchema(provider, schema, createMemoryCache());
+    const { semantics } = await classifySchema(
+      provider,
+      schema,
+      createMemoryCache(),
+    );
 
-    expect(result.get(columnKey("users", "email"))).toBe("generic.email");
+    expect(semantics.get(columnKey("users", "email"))).toBe("bd.email");
     expect(provider.classifyColumns).not.toHaveBeenCalled();
   });
 
   it("sends only unrecognized columns to the LLM", async () => {
-    const sku: ColumnIr = {
-      name: "sku",
+    const metadata: ColumnIr = {
+      name: "metadata",
       dataType: "jsonb" as ColumnIr["dataType"],
       nullable: true,
       primaryKey: false,
@@ -56,26 +60,37 @@ describe("classifySchema", () => {
       tables: [
         {
           name: "products",
-          columns: [column("id", "int", { primaryKey: true }), sku],
+          columns: [
+            column("id", "int", { primaryKey: true }),
+            column("sku", "text"),
+            metadata,
+          ],
         },
       ],
     };
 
     const provider: LLMProvider = {
       classifyColumns: vi.fn().mockResolvedValue({
-        mappings: { [columnKey("products", "sku")]: "generic.text" },
+        mappings: { [columnKey("products", "metadata")]: "generic.text" },
       }),
     };
 
-    const result = await classifySchema(provider, schema, createMemoryCache());
+    const { semantics } = await classifySchema(
+      provider,
+      schema,
+      createMemoryCache(),
+    );
 
-    expect(result.get(columnKey("products", "id"))).toBe("pk.auto");
-    expect(result.get(columnKey("products", "sku"))).toBe("generic.text");
+    expect(semantics.get(columnKey("products", "id"))).toBe("pk.auto");
+    expect(semantics.get(columnKey("products", "sku"))).toBe("generic.code");
+    expect(semantics.get(columnKey("products", "metadata"))).toBe(
+      "generic.text",
+    );
     expect(provider.classifyColumns).toHaveBeenCalledTimes(1);
     expect(provider.classifyColumns).toHaveBeenCalledWith([
       {
         table: "products",
-        column: "sku",
+        column: "metadata",
         type: "jsonb",
         nullable: true,
       },

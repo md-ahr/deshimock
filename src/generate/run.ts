@@ -1,4 +1,8 @@
-import { toCsvByTable, toJsonExport, toSqlInserts } from "../export/format";
+import { toCsvByTable, toJsonExport } from "../export/format";
+import { toSqlInsertsStreamed } from "../export/streaming";
+import type { TokenUsage } from "../monitoring/cost";
+import { calculateRunCost } from "../monitoring/cost";
+import { withTimeout } from "../performance/timing";
 import { generateCell } from "../generators/generate-row";
 import type { LLMProvider } from "../llm/provider";
 import { repairColumn } from "../locale/bd";
@@ -32,6 +36,8 @@ function columnSemantic(
   return semantics.get(`${table}.${column}`) ?? "generic.text";
 }
 
+const GENERATION_TIMEOUT_MS = 25_000;
+
 export async function generateRun(input: {
   source: string;
   rowsPerTable: number;
@@ -43,6 +49,9 @@ export async function generateRun(input: {
   sql: string;
   json: string;
   csv: Record<string, string>;
+  llmUsage: TokenUsage;
+  costUsd: number;
+  durationMs: number;
 }> {
   const paste = validatePaste(input.source);
   if (!paste.ok) {
@@ -54,8 +63,13 @@ export async function generateRun(input: {
     throw new Error(rowCount.message);
   }
 
+  const started = performance.now();
   const ir = parseSchema(input.source);
-  const semantics = await classifySchema(input.provider, ir);
+  const { semantics, usage: llmUsage } = await withTimeout(
+    classifySchema(input.provider, ir),
+    GENERATION_TIMEOUT_MS,
+    "Generation timed out",
+  );
   const seed = input.seed ?? Date.now();
 
   const rawRows: RowSet = {};
@@ -80,10 +94,17 @@ export async function generateRun(input: {
     );
   }
 
+  const sql = toSqlInsertsStreamed(ir, repairedRows);
+  const json = toJsonExport(repairedRows);
+  const csv = toCsvByTable(repairedRows);
+
   return {
     rows: repairedRows,
-    sql: toSqlInserts(ir, repairedRows),
-    json: toJsonExport(repairedRows),
-    csv: toCsvByTable(repairedRows),
+    sql,
+    json,
+    csv,
+    llmUsage,
+    costUsd: calculateRunCost(llmUsage),
+    durationMs: performance.now() - started,
   };
 }

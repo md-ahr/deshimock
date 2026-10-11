@@ -2,6 +2,7 @@
 
 import {
   ChevronDownIcon,
+  HistoryIcon,
   LogOutIcon,
   SettingsIcon,
   UserRoundIcon,
@@ -30,6 +31,7 @@ import { cn } from "cn";
 
 const accountMenuIcons: Record<string, typeof UserRoundIcon> = {
   "/profile": UserRoundIcon,
+  "/history": HistoryIcon,
   "/settings": SettingsIcon,
 };
 

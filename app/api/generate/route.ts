@@ -1,6 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
+import { EVENTS } from "@/src/analytics/events";
+import { trackServerEvent } from "@/src/analytics/server";
 import { copy } from "@/src/config/copy";
 import { readServerEnv } from "@/src/config/env";
 import { limits, validationLimits } from "@/src/config/limits";
@@ -8,13 +10,16 @@ import { redact } from "@/src/config/redact";
 import { generateRun } from "@/src/generate/run";
 import { GeminiProvider } from "@/src/llm/gemini-client";
 import { isModelTimeoutError } from "@/src/llm/timeout-error";
+import { beginApiRoute, finishApiRoute } from "@/src/logging/api-route";
 import { rateLimitHeaders } from "@/src/middleware/rate-limit-headers";
 import { createSlidingWindowLimiter } from "@/src/middleware/rate-limit";
+import { captureError } from "@/src/monitoring/sentry";
 import { createSupabaseAdmin } from "@/src/auth/admin-client";
 import type { RunLease } from "@/src/quota/inflight";
 import { createRunGate } from "@/src/quota/run-gate";
 import { runsLeft } from "@/src/quota/dhaka";
 import { getUserQuota } from "@/src/quota/user-quota";
+import { parseSchema } from "@/src/schema/parse";
 import { verifyTurnstile } from "@/src/turnstile/verify";
 import { findSavedRun } from "@/src/ui/history";
 
@@ -72,14 +77,24 @@ async function sessionUserId(): Promise<string | null> {
   return data.user?.id ?? null;
 }
 
+function tableCount(source: string): number {
+  try {
+    return parseSchema(source).tables.length;
+  } catch {
+    return 0;
+  }
+}
+
 export async function POST(request: Request) {
   let source = "";
   let userId: string | null = null;
   let lease: RunLease | null = null;
+  const routeCtx = beginApiRoute("/api/generate");
 
   const rate = generateRateLimit.check(`generate:${clientIp(request)}`);
   const rateHeaders = rateLimitHeaders(rate);
   if (!rate.allowed) {
+    finishApiRoute(routeCtx, "warn", "rate limited");
     return Response.json(
       { message: copy.runFailure },
       { status: 429, headers: rateHeaders },
@@ -92,6 +107,7 @@ export async function POST(request: Request) {
       Number.isFinite(contentLength) &&
       contentLength > validationLimits.maxRequestBodyBytes
     ) {
+      finishApiRoute(routeCtx, "warn", "body too large");
       return Response.json(
         { message: copy.pasteTooLarge },
         { status: 400, headers: rateHeaders },
@@ -109,6 +125,7 @@ export async function POST(request: Request) {
       typeof body.source !== "string" ||
       typeof body.rowsPerTable !== "number"
     ) {
+      finishApiRoute(routeCtx, "warn", "invalid payload");
       return Response.json(
         { message: copy.badRowCount },
         { status: 400, headers: rateHeaders },
@@ -123,6 +140,7 @@ export async function POST(request: Request) {
         token.length === 0 ||
         !(await verifyTurnstile(token, turnstileSecret))
       ) {
+        finishApiRoute(routeCtx, "warn", "turnstile failed");
         return Response.json(
           { message: copy.runFailure },
           { status: 403, headers: rateHeaders },
@@ -133,14 +151,22 @@ export async function POST(request: Request) {
     source = body.source;
     userId = await sessionUserId();
     if (!userId) {
+      finishApiRoute(routeCtx, "warn", "unauthorized");
       return Response.json(
         { message: "Sign in" },
         { status: 401, headers: rateHeaders },
       );
     }
 
+    const tables = tableCount(source);
+    await trackServerEvent(userId, EVENTS.GENERATION_STARTED, {
+      tableCount: tables,
+      rowsPerTable: body.rowsPerTable,
+    });
+
     const supabase = await supabaseServer();
     if (!supabase) {
+      finishApiRoute(routeCtx, "error", "supabase unavailable");
       return Response.json(
         { message: copy.runFailure },
         { status: 502, headers: rateHeaders },
@@ -157,6 +183,9 @@ export async function POST(request: Request) {
         rowsPerTable: body.rowsPerTable,
       });
       if (existing.ok && existing.run) {
+        finishApiRoute(routeCtx, "info", "reused saved run", {
+          tableCount: tables,
+        });
         return Response.json(
           {
             rows: existing.run.rows,
@@ -173,6 +202,7 @@ export async function POST(request: Request) {
     }
 
     if (remainingBefore === 0) {
+      finishApiRoute(routeCtx, "warn", "quota exhausted");
       return Response.json(
         { message: copy.quota(0, quota.limit) },
         { status: 429, headers: rateHeaders },
@@ -181,6 +211,7 @@ export async function POST(request: Request) {
 
     lease = await runGate.tryStart(userId);
     if (!lease) {
+      finishApiRoute(routeCtx, "warn", "inflight run");
       return Response.json(
         { message: copy.oneRun },
         { status: 429, headers: rateHeaders },
@@ -210,6 +241,19 @@ export async function POST(request: Request) {
       maxRows: quota.maxRowsPerTable,
     });
 
+    await trackServerEvent(userId, EVENTS.GENERATION_COMPLETED, {
+      tableCount: tables,
+      rowsPerTable: body.rowsPerTable,
+      durationMs: Math.round(result.durationMs),
+      promptTokens: result.llmUsage.promptTokens,
+      completionTokens: result.llmUsage.completionTokens,
+    });
+
+    finishApiRoute(routeCtx, "info", "generation ok", {
+      tableCount: tables,
+      durationMs: Math.round(result.durationMs),
+    });
+
     return Response.json(
       {
         rows: result.rows,
@@ -217,24 +261,45 @@ export async function POST(request: Request) {
         json: result.json,
         csv: result.csv,
         runsLeft: remainingBefore,
+        llmUsage: result.llmUsage,
+        costUsd: result.costUsd,
       },
       { headers: rateHeaders },
     );
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
     if (validationMessages.has(message)) {
+      finishApiRoute(routeCtx, "warn", "validation failed");
       return Response.json({ message }, { status: 400, headers: rateHeaders });
     }
     if (isModelTimeoutError(error)) {
+      finishApiRoute(routeCtx, "warn", "model timeout");
+      return Response.json(
+        { message: copy.runTimeout },
+        { status: 502, headers: rateHeaders },
+      );
+    }
+    if (message === "Generation timed out") {
+      finishApiRoute(routeCtx, "warn", "generation timeout");
       return Response.json(
         { message: copy.runTimeout },
         { status: 502, headers: rateHeaders },
       );
     }
 
+    if (userId) {
+      await trackServerEvent(userId, EVENTS.GENERATION_FAILED, {
+        tableCount: tableCount(source),
+      });
+    }
+    if (error instanceof Error) {
+      captureError(error, { route: "/api/generate", userId });
+    }
+
     process.stderr.write(
       `${redact(message.length > 0 ? message : copy.runFailure, [source])}\n`,
     );
+    finishApiRoute(routeCtx, "error", "generation failed");
     return Response.json(
       { message: copy.runFailure },
       { status: 502, headers: rateHeaders },

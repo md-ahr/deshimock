@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { SEMANTICS } from "../semantics/types";
 import type { ColumnIr } from "../schema/ir";
 
+import { isDummyPlaceholder } from "./realistic-content";
 import { generateCell } from "./generate-row";
 import { generators, getGenerator } from "./registry";
 
@@ -29,6 +30,31 @@ describe("generators registry", () => {
     };
     expect(generateCell(column, "pk.auto", 0, 42)).toBeNull();
     expect(generateCell(column, "fk.reference", 0, 42)).toBeNull();
+  });
+
+  it("never emits lorem or example.com placeholders from string generators", () => {
+    const column: ColumnIr = {
+      name: "payload",
+      dataType: "text",
+      nullable: false,
+      primaryKey: false,
+      references: null,
+    };
+    const skip = new Set<keyof typeof generators>(["pk.auto", "fk.reference"]);
+
+    for (const semantic of SEMANTICS) {
+      if (skip.has(semantic)) {
+        continue;
+      }
+      getGenerator(semantic);
+      for (let i = 0; i < 40; i++) {
+        const value = generateCell(column, semantic, i, 99);
+        if (value === null || typeof value !== "string") {
+          continue;
+        }
+        expect(isDummyPlaceholder(value)).toBe(false);
+      }
+    }
   });
 
   it("nulls nullable columns about ten percent of the time", () => {

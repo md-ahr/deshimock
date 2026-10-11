@@ -17,6 +17,8 @@ import {
   resolveAppOrigin,
   signUpEmailRedirect,
 } from "@/src/auth/recovery";
+import { EVENTS } from "@/src/analytics/events";
+import { trackEvent } from "@/src/analytics/posthog";
 import { copy } from "@/src/config/copy";
 import { routes } from "@/src/config/routes";
 import {
@@ -243,6 +245,9 @@ function AuthFormFields({
       return;
     }
 
+    if (mode === "sign-up") {
+      trackEvent(EVENTS.SIGNUP_COMPLETED);
+    }
     notifyAction(
       "success",
       mode === "sign-up" ? copy.signedUpSuccess : copy.signedInSuccess,

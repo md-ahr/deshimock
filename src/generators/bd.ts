@@ -1,4 +1,5 @@
 import { DISTRICTS } from "../locale/districts";
+import { INSTITUTION_NAMES } from "./domain-data";
 import {
   BD_COMPANIES,
   BD_DIVISIONS,
@@ -8,6 +9,7 @@ import {
   BD_SURNAMES_BN,
   BD_THANAS,
 } from "./bd-data";
+import { generateRealisticEmail } from "./realistic-content";
 import { seededChoice, seededNumber } from "./seeded";
 
 const MOBILE_PREFIXES = ["017", "018", "019"] as const;
@@ -71,10 +73,11 @@ export function generateBdPostcode(index: number, seed: number): string {
 }
 
 export function generateBdEmail(index: number, seed: number): string {
-  const name = generateBdName(index, seed).toLowerCase().replace(/\s+/g, ".");
-  return `${name}@example.com`;
+  return generateRealisticEmail(index, seed);
 }
 
+const ORGANIZATION_NAMES = [...BD_COMPANIES, ...INSTITUTION_NAMES] as const;
+
 export function generateBdCompany(index: number, seed: number): string {
-  return seededChoice(BD_COMPANIES, index, seed);
+  return seededChoice(ORGANIZATION_NAMES, index, seed);
 }

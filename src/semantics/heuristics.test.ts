@@ -29,6 +29,23 @@ describe("classifyByHeuristic", () => {
 
   describe("BD columns", () => {
     it.each([
+      ["department_name", "generic.department"],
+      ["dept_name", "generic.department"],
+      ["department", "generic.department"],
+      ["dept", "generic.department"],
+      ["department_title", "generic.department"],
+      ["location", "generic.location"],
+      ["office_location", "generic.location"],
+      ["work_location", "generic.location"],
+    ])("org pattern %s → %s", (column, semantic) => {
+      expect(classifyByHeuristic(column)).toBe(semantic);
+    });
+
+    it("keeps department_id as fk.reference, not department name", () => {
+      expect(classifyByHeuristic("department_id")).toBe("fk.reference");
+    });
+
+    it.each([
       ["full_name", "bd.name"],
       ["employee_name", "bd.name"],
       ["name", "bd.name"],
@@ -88,8 +105,13 @@ describe("classifyByHeuristic", () => {
 
   describe("generic", () => {
     it.each([
-      ["email", "generic.email"],
-      ["e_mail", "generic.email"],
+      ["email", "bd.email"],
+      ["e_mail", "bd.email"],
+      ["status", "generic.status"],
+      ["order_state", "generic.status"],
+      ["sku", "generic.code"],
+      ["product_code", "generic.code"],
+      ["city", "bd.district"],
       ["website", "generic.url"],
       ["profile_url", "generic.url"],
       ["created_at", "generic.timestamp"],
@@ -108,8 +130,8 @@ describe("classifyByHeuristic", () => {
   });
 
   it("returns null for unrecognized columns", () => {
-    expect(classifyByHeuristic("sku")).toBeNull();
     expect(classifyByHeuristic("metadata")).toBeNull();
+    expect(classifyByHeuristic("payload")).toBeNull();
   });
 });
 
@@ -183,13 +205,13 @@ describe("classifyWithHeuristics", () => {
     expect(mappings[columnKey("employees", "department_id")]).toBe(
       "fk.reference",
     );
-    expect(mappings[columnKey("employees", "notes")]).toBe("generic.text");
+    expect(mappings[columnKey("employees", "notes")]).toBe("generic.paragraph");
     expect(needsLlm).toEqual([]);
   });
 
   it("queues columns with no name or type heuristic for LLM", () => {
-    const sku: ColumnIr = {
-      name: "sku",
+    const metadata: ColumnIr = {
+      name: "metadata",
       dataType: "jsonb" as ColumnIr["dataType"],
       nullable: true,
       primaryKey: false,
@@ -197,12 +219,12 @@ describe("classifyWithHeuristics", () => {
     };
 
     const schema: SchemaIr = {
-      tables: [{ name: "products", columns: [sku] }],
+      tables: [{ name: "products", columns: [metadata] }],
     };
 
-    expect(classifyColumnHeuristic(sku)).toBeNull();
+    expect(classifyColumnHeuristic(metadata)).toBeNull();
     expect(classifyWithHeuristics(schema).needsLlm).toEqual([
-      { table: "products", column: sku },
+      { table: "products", column: metadata },
     ]);
   });
 
@@ -218,7 +240,7 @@ describe("classifyWithHeuristics", () => {
 
     expect(
       classifyWithHeuristics(schema).mappings[columnKey("users", "email")],
-    ).toBe("generic.email");
+    ).toBe("bd.email");
   });
 
   it("falls back to type when name is unrecognized", () => {
@@ -234,6 +256,29 @@ describe("classifyWithHeuristics", () => {
     expect(
       classifyWithHeuristics(schema).mappings[columnKey("items", "payload")],
     ).toBe("generic.bool");
+  });
+
+  it("classifies departments.name as department, not person name", () => {
+    const schema: SchemaIr = {
+      tables: [
+        {
+          name: "departments",
+          columns: [
+            column("id", "int", { primaryKey: true }),
+            column("name", "text"),
+            column("location", "text"),
+          ],
+        },
+      ],
+    };
+
+    const { mappings } = classifyWithHeuristics(schema);
+    expect(mappings[columnKey("departments", "name")]).toBe(
+      "generic.department",
+    );
+    expect(mappings[columnKey("departments", "location")]).toBe(
+      "generic.location",
+    );
   });
 
   it("uses FK reference when name does not match *_id", () => {
