@@ -59,6 +59,16 @@ pnpm deploy
 
 Or set the same keys in the Cloudflare dashboard: **Workers & Pages → deshimock → Settings → Variables**.
 
+### GitHub Actions (`.github/workflows/deploy.yml`)
+
+Production deploy on push to `main` needs a repository secret:
+
+| Secret | Value |
+| --- | --- |
+| `CF_API_TOKEN` | Cloudflare API token with **Workers Scripts** edit (and Account read) for this account |
+
+Create at [Cloudflare API tokens](https://dash.cloudflare.com/profile/api-tokens). Local `pnpm deploy` can use `wrangler login`; CI cannot — without `CF_API_TOKEN`, Wrangler exits with “set CLOUDFLARE_API_TOKEN”.
+
 ## 4. Deploy with Cloudflare Workers Builds (Git)
 
 1. **Workers & Pages → Create → Connect Git** → select this repo.
