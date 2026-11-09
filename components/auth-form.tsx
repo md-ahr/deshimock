@@ -22,6 +22,10 @@ import { trackEvent } from "@/src/analytics/posthog";
 import { copy } from "@/src/config/copy";
 import { routes } from "@/src/config/routes";
 import {
+  authSuccessRedirect,
+  shouldSignOutAfterAuthSuccess,
+} from "@/src/ui/auth-success-redirect";
+import {
   authFieldError,
   resetCooldownSeconds,
   resetPasswordError,
@@ -213,8 +217,8 @@ function AuthFormFields({
       return;
     }
 
+    const supabase = createSupabaseBrowserClient();
     try {
-      const supabase = createSupabaseBrowserClient();
       const origin = resolveAppOrigin(
         window.location.origin,
         process.env.NEXT_PUBLIC_APP_URL,
@@ -239,6 +243,10 @@ function AuthFormFields({
         notifyAction("error", message.length > 0 ? message : title);
         return;
       }
+
+      if (shouldSignOutAfterAuthSuccess(mode)) {
+        await supabase.auth.signOut();
+      }
     } catch (error) {
       const message = error instanceof Error ? error.message : title;
       notifyAction("error", message.replaceAll(password, "").trim() || title);
@@ -252,7 +260,9 @@ function AuthFormFields({
       "success",
       mode === "sign-up" ? copy.signedUpSuccess : copy.signedInSuccess,
     );
-    router.push(routes.workbench);
+    router.push(
+      authSuccessRedirect(mode === "sign-up" ? "sign-up" : "sign-in"),
+    );
     router.refresh();
   }
 

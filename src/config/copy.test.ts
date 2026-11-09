@@ -65,7 +65,7 @@ it("uses the workbench sentences", () => {
   expect(copy.unreadableSchema).toContain("Could not read a table");
   expect(copy.clearSchema).toBe("Clear schema");
   expect(copy.signedInSuccess).toBe("Signed in.");
-  expect(copy.signedUpSuccess).toBe("Account created.");
+  expect(copy.signedUpSuccess).toBe("Confirm your email, then sign in.");
   expect(copy.signedOutSuccess).toBe("Signed out.");
   expect(copy.historyDeleted).toBe("That run was deleted.");
   expect(copy.historyUnavailable).toBe("This run is not available.");

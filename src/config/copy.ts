@@ -108,7 +108,7 @@ export const copy = {
   badRowCount: `Enter a whole number from 1 to ${limits.maxRows.toLocaleString()}.`,
   signOut: "Sign out",
   signedInSuccess: "Signed in.",
-  signedUpSuccess: "Account created.",
+  signedUpSuccess: "Confirm your email, then sign in.",
   signedOutSuccess: "Signed out.",
   historyDeleted: "That run was deleted.",
   historyUnavailable: "This run is not available.",
