@@ -74,7 +74,7 @@ Verify: `pnpm exec wrangler secret list` (see [deploy-cloudflare.md](./deploy-cl
 
 - [ ] Monitor error rates (&lt;1%)
 - [ ] Track activation funnel (landing → signup → first generate → download)
-- [ ] Respond to support &lt;24h (`hello@deshimock.com`)
+- [ ] Respond to support &lt;24h (`ahr.web.pro@gmail.com`)
 - [ ] Sean Ellis survey at 2 weeks
 
 ---

@@ -6,7 +6,7 @@ For deploy prerequisites and secrets, see [deploy-cloudflare.md](./deploy-cloudf
 
 | Role | Contact |
 |------|---------|
-| Product / support email | hello@deshimock.com |
+| Product / support email | ahr.web.pro@gmail.com |
 | On-call | Operator (you) — set phone/Slack before launch day |
 
 ---
