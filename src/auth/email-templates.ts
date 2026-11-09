@@ -26,7 +26,7 @@ function mailHtml(input: {
   footer: string;
 }): string {
   const action = input.action
-    ? `<tr><td style="padding:8px 24px 16px;"><a href="${input.action.href}" style="display:inline-block;background:#34d399;color:#052e16;font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:600;text-decoration:none;padding:12px 16px;">${input.action.label}</a></td></tr>`
+    ? `<tr><td style="padding:8px 24px 20px;"><a href="${input.action.href}" style="display:inline-block;background:#34d399;color:#052e16;font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:600;text-decoration:none;padding:12px 20px;border-radius:6px;">${input.action.label}</a></td></tr>`
     : "";
   const code = input.code
     ? `<tr><td style="padding:8px 24px 16px;font-family:Arial,Helvetica,sans-serif;font-size:28px;font-weight:600;letter-spacing:4px;color:#34d399;">${input.code}</td></tr>`
@@ -37,12 +37,15 @@ function mailHtml(input: {
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#0a0a0a;">
     <tr>
       <td align="center" style="padding:32px 16px;">
-        <table role="presentation" width="480" cellspacing="0" cellpadding="0" style="max-width:480px;width:100%;background:#111111;border:1px solid #27272a;">
+        <table role="presentation" width="480" cellspacing="0" cellpadding="0" style="max-width:480px;width:100%;background:#111111;border:1px solid #27272a;border-radius:8px;overflow:hidden;">
           <tr>
             <td style="height:4px;line-height:4px;background:#34d399;font-size:0;">&nbsp;</td>
           </tr>
           <tr>
-            <td style="padding:24px 24px 8px;font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:600;color:#fafafa;">${copy.productName}</td>
+            <td style="padding:24px 24px 4px;font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:600;letter-spacing:0.02em;color:#fafafa;">${copy.productName}</td>
+          </tr>
+          <tr>
+            <td style="padding:0 24px 8px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.4;color:#71717a;">Bangladesh mock data from SQL or Prisma</td>
           </tr>
           <tr>
             <td style="padding:8px 24px 0;font-family:Arial,Helvetica,sans-serif;font-size:20px;font-weight:600;color:#fafafa;">${input.title}</td>

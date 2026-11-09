@@ -7,6 +7,10 @@
 3. Include rollback in comments
 4. Test locally first
 
+## Auth email templates
+
+Branded HTML is generated from `src/auth/email-templates.ts`. `supabase/config.toml` points local Auth at `supabase/templates/`. Run `pnpm sync:auth-emails` (with `SUPABASE_ACCESS_TOKEN`) to update the hosted DeshiMock project.
+
 ## Applying Migrations
 
 Migrations are applied by operators, not agents.

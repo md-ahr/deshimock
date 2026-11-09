@@ -22,17 +22,19 @@ Live: https://deshimock.drawtheme.com/
 
 ## Quick reference
 
-| Command                             | Purpose                             |
-| ----------------------------------- | ----------------------------------- |
-| `pnpm dev`                          | Next.js dev server (localhost:3000) |
-| `pnpm test`                         | Vitest (all tests)                  |
-| `pnpm test -- src/foo.test.ts`      | Single test file                    |
-| `pnpm typecheck`                    | TypeScript                          |
-| `pnpm lint` / `pnpm lint:fix`       | ESLint (zero warnings)              |
-| `pnpm format` / `pnpm format:check` | Prettier                            |
-| `pnpm build:cloudflare`             | OpenNext build for Workers          |
-| `pnpm preview`                      | Local Workers preview               |
-| `pnpm deploy`                       | Deploy to Cloudflare Workers        |
+| Command                             | Purpose                                                           |
+| ----------------------------------- | ----------------------------------------------------------------- |
+| `pnpm dev`                          | Next.js dev server (localhost:3000)                               |
+| `pnpm test`                         | Vitest (all tests)                                                |
+| `pnpm test -- src/foo.test.ts`      | Single test file                                                  |
+| `pnpm typecheck`                    | TypeScript                                                        |
+| `pnpm lint` / `pnpm lint:fix`       | ESLint (zero warnings)                                            |
+| `pnpm format` / `pnpm format:check` | Prettier                                                          |
+| `pnpm build:cloudflare`             | OpenNext build for Workers                                        |
+| `pnpm preview`                      | Local Workers preview                                             |
+| `pnpm deploy`                       | Deploy to Cloudflare Workers                                      |
+| `pnpm sync:auth-emails`             | Write `supabase/templates` + hosted PATCH (paid/custom SMTP only) |
+| `POST /api/auth/send-email`         | Production auth mail via Resend when Send Email hook is enabled   |
 
 Node ≥20.9, pnpm ≥11 (`package.json` `engines`).
 
