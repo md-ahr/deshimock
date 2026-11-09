@@ -15,7 +15,7 @@ Dark only. English chrome (`lang="en"`). Data locale is Bangladesh. Marketing on
 | `/forgot-password` | Public | Email, reset-link confirmation, link to login |
 | `/reset-password` | Signed in, from the email link | New password, confirmation, field error |
 | `/` | Public | Sticky header (Sign in + Sign up, or theme + account menu), display `h1`, live schema chassis, caps band, how it works, download snippets, why, limits, footer. |
-| `/generate` | Signed in | Schema, row count, Generate, preview, downloads |
+| `/generate` | Public (guest trial or signed in) | Schema, row count, Generate, preview, downloads. Guests get 5 tries; signed-in users get daily quota and save. |
 | `/history` | Signed in | Newest first: schema name, rows per table, local date and time, View, Delete. Runs older than 7 days are removed automatically. |
 | `/history/[id]` | Signed in | Same preview and downloads as a fresh run |
 | `/profile` | Signed in | Name, email, and the Pacific date the account was created |

@@ -5,7 +5,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { createSupabaseBrowserClient } from "@/src/auth/browser";
 import { copy } from "@/src/config/copy";
-import { quotaTiers } from "@/src/config/limits";
+import { guestQuota, quotaTiers } from "@/src/config/limits";
 import { dhakaDay, runsLeft } from "@/src/quota/dhaka";
 import { getSession, subscribeSession } from "@/src/ui/session";
 
@@ -17,6 +17,7 @@ export function QuotaStatus() {
   );
   const [fetchedLeft, setFetchedLeft] = useState<number | null>(null);
   const [limit, setLimit] = useState<number>(quotaTiers.free.runsPerDay);
+  const [tier, setTier] = useState<"guest" | "signed_in">("guest");
   const left = sessionRunsLeft ?? fetchedLeft;
 
   useEffect(() => {
@@ -31,9 +32,20 @@ export function QuotaStatus() {
         const supabase = createSupabaseBrowserClient();
         const { data: userData } = await supabase.auth.getUser();
         if (!userData.user) {
-          if (active) {
-            setFetchedLeft(quotaTiers.free.runsPerDay);
-            setLimit(quotaTiers.free.runsPerDay);
+          const response = await fetch("/api/quota");
+          const body = (await response.json()) as {
+            tier?: string;
+            left?: number;
+            limit?: number;
+          };
+          if (active && response.ok) {
+            setTier(body.tier === "signed_in" ? "signed_in" : "guest");
+            setLimit(
+              typeof body.limit === "number" ? body.limit : guestQuota.maxRuns,
+            );
+            setFetchedLeft(
+              typeof body.left === "number" ? body.left : guestQuota.maxRuns,
+            );
           }
           return;
         }
@@ -55,13 +67,15 @@ export function QuotaStatus() {
           (row) => dhakaDay(new Date(row.created_at)) === today,
         ).length;
         if (active) {
+          setTier("signed_in");
           setLimit(tier.runsPerDay);
           setFetchedLeft(runsLeft(used, tier.runsPerDay));
         }
       } catch {
         if (active) {
-          setFetchedLeft(quotaTiers.free.runsPerDay);
-          setLimit(quotaTiers.free.runsPerDay);
+          setTier("guest");
+          setFetchedLeft(guestQuota.maxRuns);
+          setLimit(guestQuota.maxRuns);
         }
       }
     })();
@@ -93,9 +107,13 @@ export function QuotaStatus() {
       aria-live="polite"
     >
       <p className="text-sm font-medium tabular-nums">
-        {copy.quota(left, limit)}
+        {tier === "guest"
+          ? copy.guestQuota(left, limit)
+          : copy.quota(left, limit)}
       </p>
-      <p className="text-muted-foreground text-xs">{copy.quotaReset}</p>
+      <p className="text-muted-foreground text-xs">
+        {tier === "guest" ? copy.guestQuotaReset : copy.quotaReset}
+      </p>
     </div>
   );
 }

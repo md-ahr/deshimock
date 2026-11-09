@@ -7,8 +7,6 @@ export function isConcurrencyMigrationMissing(error: PostgrestError): boolean {
   const message = error.message ?? "";
   return (
     message.includes("try_acquire_generation_inflight") ||
-    message.includes("try_acquire_glm_slot") ||
-    message.includes("generation_inflight") ||
-    message.includes("glm_slots")
+    message.includes("generation_inflight")
   );
 }

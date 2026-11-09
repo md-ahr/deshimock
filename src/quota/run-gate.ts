@@ -9,12 +9,17 @@ export type RunGate = {
   finish(userId: string, lease: RunLease): Promise<void>;
 };
 
+/** Anonymous trials are not rows in `users`; DB inflight needs a real user UUID. */
+export function usesDbInflight(userId: string): boolean {
+  return !userId.startsWith("guest:");
+}
+
 export function createRunGate(admin: SupabaseClient | null): RunGate {
   const memory = createInflight();
 
   return {
     async tryStart(userId) {
-      if (!admin) {
+      if (!admin || !usesDbInflight(userId)) {
         return memory.tryStart(userId);
       }
 

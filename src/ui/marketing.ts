@@ -124,7 +124,8 @@ export function marketingCopyright(year = new Date().getFullYear()): string {
   return `© ${year} ${copy.productName}`;
 }
 
-export type MarketingSocialIcon = "facebook" | "linkedin" | "twitter";
+export type MarketingSocialIcon =
+  "github" | "facebook" | "linkedin" | "twitter";
 
 export type MarketingFooterLink = {
   href: string;
@@ -153,19 +154,25 @@ export function marketingFooter(signedIn: boolean): {
         ],
     social: [
       {
-        href: "https://www.facebook.com/deshimock",
+        href: "https://www.github.com/md-ahr",
+        label: copy.github,
+        icon: "github",
+        external: true,
+      },
+      {
+        href: "https://www.facebook.com/ahr.dev",
         label: copy.facebook,
         icon: "facebook",
         external: true,
       },
       {
-        href: "https://www.linkedin.com/company/deshimock",
+        href: "https://www.linkedin.com/in/abdul-halim123",
         label: copy.linkedin,
         icon: "linkedin",
         external: true,
       },
       {
-        href: "https://twitter.com/deshimock",
+        href: "https://x.com/halim69296772",
         label: copy.twitter,
         icon: "twitter",
         external: true,

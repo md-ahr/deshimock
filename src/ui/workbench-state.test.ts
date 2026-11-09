@@ -11,6 +11,18 @@ it("resets the schema field and row count after a successful generate", () => {
   });
 });
 
+it("allows guests to generate without a schema name", () => {
+  expect(
+    workbenchState({
+      schema: "CREATE TABLE employees (id int);",
+      schemaName: "",
+      rows: 20,
+      phase: "idle",
+      signedIn: false,
+    }).generateDisabled,
+  ).toBe(false);
+});
+
 it("disables Generate on an empty schema and hides downloads", () => {
   expect(
     workbenchState({

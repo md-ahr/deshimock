@@ -35,6 +35,7 @@ it("names user-scoped tags and lists write revalidation targets", () => {
 it("opts the app into Cache Components on Node builds", () => {
   const config = readFileSync("next.config.ts", "utf8");
   expect(config).toContain("cacheComponents: !cloudflare");
+  expect(config).toContain("partialPrefetching: !cloudflare");
   expect(config).toContain("isCloudflareDeploy");
 });
 

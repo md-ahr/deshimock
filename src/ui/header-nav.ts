@@ -7,10 +7,13 @@ export type HeaderNavItem = {
   active: boolean;
 };
 
-export function headerNavItems(pathname: string): HeaderNavItem[] {
+export function headerNavItems(
+  pathname: string,
+  signedIn = true,
+): HeaderNavItem[] {
   const onHistory =
     pathname === routes.history || pathname.startsWith(`${routes.history}/`);
-  return [
+  const items: HeaderNavItem[] = [
     {
       href: routes.workbench,
       label: copy.navGenerate,
@@ -22,4 +25,8 @@ export function headerNavItems(pathname: string): HeaderNavItem[] {
       active: onHistory,
     },
   ];
+  if (!signedIn) {
+    return items.filter((item) => item.href === routes.workbench);
+  }
+  return items;
 }

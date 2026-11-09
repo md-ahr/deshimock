@@ -1,4 +1,4 @@
-import { limits, quotaTiers } from "./limits";
+import { guestQuota, limits, quotaTiers } from "./limits";
 
 export const copy = {
   schemaHelper: "SQL CREATE TABLE or Prisma. We parse it. We do not run it.",
@@ -10,10 +10,18 @@ export const copy = {
   savedRun: "Saved run. No new generation.",
   quota: (left: number, limit: number = quotaTiers.free.runsPerDay) =>
     `${left} of ${limit} runs left today`,
+  guestQuota: (left: number, limit: number = guestQuota.maxRuns) =>
+    `${left} of ${limit} free tries left`,
   quotaReset: "Resets at midnight Bangladesh time.",
+  guestQuotaReset: "Sign in for 50 runs per day.",
+  guestSignInRequired:
+    "You used your 5 free tries. Sign in to keep generating.",
+  guestStorage: "Sign in to save runs to your account.",
   rowHint: `Default ${limits.defaultRows} rows, maximum ${quotaTiers.paid.maxRowsPerTable.toLocaleString()}.`,
   tableHint: `Maximum ${limits.maxTables} tables.`,
   oneRun: "One run at a time.",
+  rateLimited:
+    "Too many generate requests. Wait about a minute, then try again.",
   pageTitle: "Generate mock data",
   navGenerate: "Generate",
   historyTitle: "History",
@@ -136,10 +144,11 @@ export const copy = {
   marketingFooterProduct: "Product",
   marketingFooterAccount: "Account",
   marketingFooterSocial: "Social",
+  github: "GitHub",
   facebook: "Facebook",
   linkedin: "LinkedIn",
   twitter: "Twitter",
-  legalContactEmail: "hello@deshimock.com",
+  legalContactEmail: "ahr.web.pro@gmail.com",
   legalPrivacyTitle: "Privacy Policy - DeshiMock",
   legalTermsTitle: "Terms of Service - DeshiMock",
   legalPrivacyMetaDescription:

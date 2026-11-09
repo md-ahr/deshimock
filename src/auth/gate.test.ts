@@ -9,8 +9,7 @@ it("sends an unsigned user to login and a signed-in user away from it", () => {
     type: "next",
   });
   expect(gateDecision({ pathname: "/generate", hasSession: false })).toEqual({
-    type: "redirect",
-    pathname: "/login",
+    type: "next",
   });
   expect(gateDecision({ pathname: "/generate", hasSession: true })).toEqual({
     type: "next",

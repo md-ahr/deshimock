@@ -66,19 +66,25 @@ it("uses Bangladesh fixture rows and account CTAs", () => {
     ],
     social: [
       {
-        href: "https://www.facebook.com/deshimock",
+        href: "https://www.github.com/md-ahr",
+        label: copy.github,
+        icon: "github",
+        external: true,
+      },
+      {
+        href: "https://www.facebook.com/ahr.dev",
         label: copy.facebook,
         icon: "facebook",
         external: true,
       },
       {
-        href: "https://www.linkedin.com/company/deshimock",
+        href: "https://www.linkedin.com/in/abdul-halim123",
         label: copy.linkedin,
         icon: "linkedin",
         external: true,
       },
       {
-        href: "https://twitter.com/deshimock",
+        href: "https://x.com/halim69296772",
         label: copy.twitter,
         icon: "twitter",
         external: true,
@@ -175,7 +181,8 @@ it("keeps session reads off the page and mounts marketing on /", () => {
   expect(footer).toContain("facebook");
   expect(footer).toContain("linkedin");
   expect(footer).toContain("twitter");
-  expect(footer).not.toContain("github");
+  expect(footer).toContain("github");
+  expect(footer).toContain("grid-cols-2");
   expect(auth).toContain("routes.workbench");
   expect(history).toContain("routes.workbench");
 });

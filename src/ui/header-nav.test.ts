@@ -19,4 +19,7 @@ it("marks generate and history links from the pathname", () => {
     { href: "/generate", label: "Generate", active: false },
     { href: "/history", label: "History", active: true },
   ]);
+  expect(headerNavItems("/generate", false)).toEqual([
+    { href: "/generate", label: "Generate", active: true },
+  ]);
 });

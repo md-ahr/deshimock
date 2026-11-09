@@ -9,6 +9,7 @@ const cloudflare = isCloudflareDeploy();
 
 const nextConfig: NextConfig = {
   cacheComponents: !cloudflare,
+  partialPrefetching: !cloudflare,
   ...(cloudflare
     ? { turbopack: { resolveAlias: cloudflareCacheAliases() } }
     : {}),

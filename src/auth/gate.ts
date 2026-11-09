@@ -9,7 +9,6 @@ function isPublicAuthPath(pathname: string): boolean {
 }
 
 const PROTECTED_PREFIXES = [
-  routes.workbench,
   routes.history,
   routes.profile,
   routes.settings,

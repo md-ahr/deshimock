@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 
-import { createRunGate } from "./run-gate";
+import { createRunGate, usesDbInflight } from "./run-gate";
 
 function adminRpc(handlers: Record<string, () => Promise<unknown>>) {
   return {
@@ -13,6 +13,22 @@ function adminRpc(handlers: Record<string, () => Promise<unknown>>) {
     }),
   };
 }
+
+it("keeps anonymous guest keys on the in-memory gate", async () => {
+  expect(usesDbInflight("guest:550e8400-e29b-41d4-a716-446655440000")).toBe(
+    false,
+  );
+  const admin = adminRpc({
+    try_acquire_generation_inflight: async () => {
+      throw new Error("guest runs must not hit Postgres inflight");
+    },
+  });
+  const gate = createRunGate(admin as never);
+  const lease = await gate.tryStart(
+    "guest:550e8400-e29b-41d4-a716-446655440000",
+  );
+  expect(lease?.backend).toBe("memory");
+});
 
 it("uses the database lease when acquisition succeeds", async () => {
   let held = false;

@@ -11,7 +11,7 @@ DeshiMock runs on Cloudflare via [OpenNext](https://opennext.js.org/cloudflare) 
 
 ## 1. Supabase
 
-1. Run migrations on the Supabase project in order (`supabase/migrations/0001` … `0006`). Latest: `0006_cost_tracking.sql` adds `prompt_tokens`, `completion_tokens`, and `cost_usd` on `generation_history`. Use the SQL editor, `supabase db push`, or operator MCP `apply_migration`.
+1. Run migrations on the Supabase project in order (`supabase/migrations/0001` … `0007`). Latest: `0007_supabase_cleanup.sql` drops legacy `generation_history.region` and `glm_slots`. Use the SQL editor, `supabase db push`, or operator MCP `apply_migration`.
 2. In **Authentication → URL configuration**, set:
    - **Site URL**: `https://<your-worker>.<your-subdomain>.workers.dev` (or your custom domain). Do not leave `http://localhost:3000` here in production.
    - **Redirect URLs**: same origin plus `/auth/confirm` (and paths under it, e.g. `https://…/auth/confirm?next=/generate`).

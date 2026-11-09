@@ -27,4 +27,4 @@ CI runs `scripts/check-migrations.sh` on every pull request.
 
 ## Production (deshimock Supabase project)
 
-Applied through `0006_cost_tracking` (LLM token/cost columns on `generation_history`). Re-apply locally with the SQL files in order, or use Supabase MCP `apply_migration` with the same filenames.
+Applied through `0007_supabase_cleanup` (drops legacy `region` and `glm_slots`). Re-apply locally with the SQL files in order, or use Supabase MCP `apply_migration` with the same filenames.

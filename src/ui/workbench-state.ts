@@ -15,6 +15,7 @@ export function workbenchState(input: {
   schemaName: string;
   rows: number;
   phase: "idle" | "running" | "ready" | "error";
+  signedIn?: boolean;
 }): {
   generateDisabled: boolean;
   message: string | null;
@@ -28,10 +29,12 @@ export function workbenchState(input: {
       ? rowCount.message
       : null;
 
+  const signedIn = input.signedIn ?? true;
+
   return {
     generateDisabled:
       input.schema.trim().length === 0 ||
-      input.schemaName.trim().length === 0 ||
+      (signedIn && input.schemaName.trim().length === 0) ||
       message !== null ||
       input.phase === "running",
     message,

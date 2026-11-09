@@ -5,7 +5,7 @@ import { EVENTS } from "@/src/analytics/events";
 import { trackServerEvent } from "@/src/analytics/server";
 import { copy } from "@/src/config/copy";
 import { readServerEnv } from "@/src/config/env";
-import { limits, validationLimits } from "@/src/config/limits";
+import { guestQuota, limits, validationLimits } from "@/src/config/limits";
 import { redact } from "@/src/config/redact";
 import { generateRun } from "@/src/generate/run";
 import { GeminiProvider } from "@/src/llm/gemini-client";
@@ -18,6 +18,15 @@ import { createSupabaseAdmin } from "@/src/auth/admin-client";
 import type { RunLease } from "@/src/quota/inflight";
 import { createRunGate } from "@/src/quota/run-gate";
 import { runsLeft } from "@/src/quota/dhaka";
+import { getGuestCachedRun, setGuestCachedRun } from "@/src/quota/guest-cache";
+import {
+  GUEST_COOKIE_NAME,
+  appendGuestCookie,
+  guestRunsLeft,
+  guestSigningSecret,
+  incrementGuestUses,
+  readGuestTicket,
+} from "@/src/quota/guest";
 import { getUserQuota } from "@/src/quota/user-quota";
 import { parseSchema } from "@/src/schema/parse";
 import { verifyTurnstile } from "@/src/turnstile/verify";
@@ -89,6 +98,7 @@ export async function POST(request: Request) {
   let source = "";
   let userId: string | null = null;
   let lease: RunLease | null = null;
+  let leaseOwner: string | null = null;
   const routeCtx = beginApiRoute("/api/generate");
 
   const rate = generateRateLimit.check(`generate:${clientIp(request)}`);
@@ -96,7 +106,7 @@ export async function POST(request: Request) {
   if (!rate.allowed) {
     finishApiRoute(routeCtx, "warn", "rate limited");
     return Response.json(
-      { message: copy.runFailure },
+      { message: copy.rateLimited },
       { status: 429, headers: rateHeaders },
     );
   }
@@ -150,11 +160,129 @@ export async function POST(request: Request) {
 
     source = body.source;
     userId = await sessionUserId();
+
     if (!userId) {
-      finishApiRoute(routeCtx, "warn", "unauthorized");
+      const serviceRole = (process.env.SUPABASE_SERVICE_ROLE_KEY ?? "").trim();
+      if (serviceRole === "") {
+        finishApiRoute(routeCtx, "error", "config missing");
+        return Response.json(
+          { message: copy.configFailure },
+          { status: 502, headers: rateHeaders },
+        );
+      }
+      const guestSecret = guestSigningSecret(serviceRole);
+      const cookieStore = await cookies();
+      let guestTicket = readGuestTicket(
+        cookieStore.get(GUEST_COOKIE_NAME)?.value,
+        guestSecret,
+      );
+      const guestLimit = guestQuota.maxRuns;
+      const guestRemainingBefore = guestRunsLeft(guestTicket.used, guestLimit);
+      if (guestRemainingBefore === 0) {
+        finishApiRoute(routeCtx, "warn", "guest quota exhausted");
+        return Response.json(
+          { message: copy.guestSignInRequired },
+          { status: 401, headers: rateHeaders },
+        );
+      }
+
+      const force = body.force === true;
+      if (!force) {
+        const cached = getGuestCachedRun(
+          guestTicket.id,
+          source,
+          body.rowsPerTable,
+        );
+        if (cached) {
+          const responseHeaders = new Headers(rateHeaders);
+          appendGuestCookie(
+            responseHeaders,
+            guestTicket,
+            guestSecret,
+            process.env.NODE_ENV === "production",
+          );
+          finishApiRoute(routeCtx, "info", "reused guest run", {
+            tableCount: tableCount(source),
+          });
+          return Response.json(
+            {
+              rows: cached.rows,
+              sql: cached.sql,
+              json: cached.json,
+              csv: cached.csv,
+              runsLeft: guestRemainingBefore,
+              guest: true,
+              reused: true,
+            },
+            { headers: responseHeaders },
+          );
+        }
+      }
+
+      const guestOwner = `guest:${guestTicket.id}`;
+      leaseOwner = guestOwner;
+      lease = await runGate.tryStart(guestOwner);
+      if (!lease) {
+        finishApiRoute(routeCtx, "warn", "inflight run");
+        return Response.json(
+          { message: copy.oneRun },
+          { status: 429, headers: rateHeaders },
+        );
+      }
+      const owned = lease;
+      const ownerId = guestOwner;
+      request.signal.addEventListener(
+        "abort",
+        () => {
+          void runGate.finish(ownerId, owned);
+        },
+        { once: true },
+      );
+
+      const env = readServerEnv(process.env);
+      const seed =
+        typeof body.seed === "number" && Number.isFinite(body.seed)
+          ? body.seed
+          : undefined;
+      const provider = new GeminiProvider({ apiKey: env.GEMINI_API_KEY });
+      const tables = tableCount(source);
+      const result = await generateRun({
+        source,
+        rowsPerTable: body.rowsPerTable,
+        provider,
+        seed,
+        maxRows: guestQuota.maxRowsPerTable,
+      });
+      setGuestCachedRun(guestTicket.id, source, body.rowsPerTable, {
+        rows: result.rows,
+        sql: result.sql,
+        json: result.json,
+        csv: result.csv,
+      });
+      guestTicket = incrementGuestUses(guestTicket);
+      const responseHeaders = new Headers(rateHeaders);
+      appendGuestCookie(
+        responseHeaders,
+        guestTicket,
+        guestSecret,
+        process.env.NODE_ENV === "production",
+      );
+
+      finishApiRoute(routeCtx, "info", "guest generation ok", {
+        tableCount: tables,
+        durationMs: Math.round(result.durationMs),
+      });
+
       return Response.json(
-        { message: "Sign in" },
-        { status: 401, headers: rateHeaders },
+        {
+          rows: result.rows,
+          sql: result.sql,
+          json: result.json,
+          csv: result.csv,
+          runsLeft: guestRunsLeft(guestTicket.used, guestLimit),
+          guest: true,
+        },
+        { headers: responseHeaders },
       );
     }
 
@@ -218,6 +346,7 @@ export async function POST(request: Request) {
       );
     }
     const owned = lease;
+    leaseOwner = userId;
     const ownerId = userId;
     request.signal.addEventListener(
       "abort",
@@ -305,8 +434,8 @@ export async function POST(request: Request) {
       { status: 502, headers: rateHeaders },
     );
   } finally {
-    if (lease && userId) {
-      await runGate.finish(userId, lease);
+    if (lease && leaseOwner) {
+      await runGate.finish(leaseOwner, lease);
     }
   }
 }

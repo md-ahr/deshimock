@@ -12,6 +12,12 @@ export const quotaTiers = {
 
 export type QuotaTier = keyof typeof quotaTiers;
 
+/** Lifetime cap for unsigned workbench trials (tracked via signed cookie). */
+export const guestQuota = {
+  maxRuns: 5,
+  maxRowsPerTable: quotaTiers.free.maxRowsPerTable,
+} as const;
+
 export const validationLimits = {
   maxSchemaBytes: 100 * 1024,
   maxTables: 20,
@@ -41,9 +47,6 @@ export const limits = {
   glmAbortMaxMs: 120_000,
   glmMaxOutputTokens: 8192,
   glmTemperature: 0,
-  glmMaxConcurrent: 4,
-  glmSlotTtlSeconds: 130,
-  glmSlotPollMs: 200,
   generationInflightTtlSeconds: 150,
   rateLimit: {
     generatePerMinute: 10,

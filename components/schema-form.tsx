@@ -22,8 +22,10 @@ import { limits } from "@/src/config/limits";
 import { TurnstileWidget } from "@/src/turnstile/client";
 import type { RowSet } from "@/src/schema/ir";
 import { parseSchema } from "@/src/schema/parse";
+import { createSupabaseBrowserClient } from "@/src/auth/browser";
 import { getSession, subscribeSession, updateSession } from "@/src/ui/session";
 import { savedSchemaLabel, savedSchemaOptions } from "@/src/ui/saved-schemas";
+import { generateFailureMessage } from "@/src/ui/generate-response";
 import {
   defaultWorkbenchInputs,
   workbenchState,
@@ -45,6 +47,7 @@ export function SchemaForm() {
   const [schemaName, setSchemaName] = useState("");
   const [listVersion, setListVersion] = useState(0);
   const [turnstileToken, setTurnstileToken] = useState("");
+  const [signedIn, setSignedIn] = useState(true);
   const schemaRef = useRef<HTMLTextAreaElement>(null);
   const session = useSyncExternalStore(
     subscribeSession,
@@ -57,6 +60,7 @@ export function SchemaForm() {
     schemaName,
     rows: Number.isFinite(parsedRows) ? parsedRows : Number.NaN,
     phase: session.phase,
+    signedIn,
   });
   const schemaMessage =
     state.message === copy.pasteTooLarge ||
@@ -75,6 +79,17 @@ export function SchemaForm() {
     let active = true;
     void (async () => {
       try {
+        const supabase = createSupabaseBrowserClient();
+        const { data: userData } = await supabase.auth.getUser();
+        if (!active) {
+          return;
+        }
+        const isSignedIn = userData.user !== null;
+        setSignedIn(isSignedIn);
+        if (!isSignedIn) {
+          setSavedLoading(false);
+          return;
+        }
         const response = await fetch("/api/history");
         if (!response.ok) {
           return;
@@ -207,13 +222,17 @@ export function SchemaForm() {
         runsLeft?: number;
         historyId?: string;
         reused?: boolean;
+        guest?: boolean;
         llmUsage?: { promptTokens: number; completionTokens: number };
         costUsd?: number;
       };
       if (!response.ok || !body.rows || !body.sql || !body.json || !body.csv) {
         updateSession({ phase: "error" });
         trackEvent(EVENTS.GENERATION_FAILED, { tableCount });
-        notifyAction("error", body.message ?? copy.runFailure);
+        notifyAction(
+          "error",
+          generateFailureMessage(response.status, body.message),
+        );
         return;
       }
       trackEvent(EVENTS.GENERATION_COMPLETED, {
@@ -239,6 +258,16 @@ export function SchemaForm() {
         setListVersion((version) => version + 1);
         notifyAction("success", copy.savedRun);
         clearWorkbenchInputs();
+        return;
+      }
+
+      if (!signedIn || body.guest === true) {
+        if (body.reused) {
+          notifyAction("success", copy.savedRun);
+        }
+        if (typeof body.runsLeft === "number") {
+          updateSession({ runsLeft: body.runsLeft });
+        }
         return;
       }
 
@@ -272,57 +301,63 @@ export function SchemaForm() {
       className="flex flex-col gap-6"
       onSubmit={(event) => void onSubmit(event)}
     >
-      <Card className="flex flex-col gap-3 p-4">
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="saved-schema" className="font-semibold">
-            Saved schemas
-          </Label>
-          <p className="text-muted-foreground text-sm">
-            {copy.savedSchemasHelper}
-          </p>
-          <SavedSchemaSelect
-            id="saved-schema"
-            value={picked}
-            options={options}
-            loading={savedLoading}
-            onPick={(id) => {
-              void loadSaved(id);
-            }}
-          />
-        </div>
-      </Card>
-      <Card className="flex flex-col gap-4 p-4">
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="schema-name" className="font-semibold">
-            {copy.schemaNameLabel}
-          </Label>
-          <Input
-            id="schema-name"
-            name="schemaName"
-            placeholder={copy.placeholderSchemaName}
-            value={schemaName}
-            required
-            aria-invalid={schemaNameMissing}
-            aria-describedby={
-              schemaNameMissing ? "schema-name-error" : "schema-name-hint"
-            }
-            onChange={(event) => {
-              setSchemaName(event.target.value);
-            }}
-          />
-          <p id="schema-name-hint" className="text-muted-foreground text-sm">
-            {copy.storage}
-          </p>
-          {schemaNameMissing ? (
-            <p
-              id="schema-name-error"
-              role="alert"
-              className="text-destructive text-sm"
-            >
-              {copy.schemaNameRequired}
+      {signedIn ? (
+        <Card className="flex flex-col gap-3 p-4">
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="saved-schema" className="font-semibold">
+              Saved schemas
+            </Label>
+            <p className="text-muted-foreground text-sm">
+              {copy.savedSchemasHelper}
             </p>
-          ) : null}
-        </div>
+            <SavedSchemaSelect
+              id="saved-schema"
+              value={picked}
+              options={options}
+              loading={savedLoading}
+              onPick={(id) => {
+                void loadSaved(id);
+              }}
+            />
+          </div>
+        </Card>
+      ) : null}
+      <Card className="flex flex-col gap-4 p-4">
+        {signedIn ? (
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="schema-name" className="font-semibold">
+              {copy.schemaNameLabel}
+            </Label>
+            <Input
+              id="schema-name"
+              name="schemaName"
+              placeholder={copy.placeholderSchemaName}
+              value={schemaName}
+              required
+              aria-invalid={schemaNameMissing}
+              aria-describedby={
+                schemaNameMissing ? "schema-name-error" : "schema-name-hint"
+              }
+              onChange={(event) => {
+                setSchemaName(event.target.value);
+              }}
+            />
+            <p id="schema-name-hint" className="text-muted-foreground text-sm">
+              {copy.storage}
+            </p>
+            {schemaNameMissing ? (
+              <p
+                id="schema-name-error"
+                role="alert"
+                className="text-destructive text-sm"
+              >
+                {copy.schemaNameRequired}
+              </p>
+            ) : null}
+          </div>
+        ) : (
+          <p className="text-muted-foreground text-sm">{copy.guestStorage}</p>
+        )}
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-3">
             <Label htmlFor="schema" className="font-semibold">

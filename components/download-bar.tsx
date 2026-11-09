@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { EVENTS } from "@/src/analytics/events";
 import { trackEvent } from "@/src/analytics/posthog";
 import { copy } from "@/src/config/copy";
+import { generateFailureMessage } from "@/src/ui/generate-response";
 import { downloadName } from "@/src/export/format";
 import { zipCsvs } from "@/src/export/zip";
 import { downloadControls } from "@/src/ui/downloads";
@@ -132,7 +133,10 @@ export function RunAgain(props: {
         runsLeft?: number;
       };
       if (!generated.ok || !body.sql || !body.json || !body.csv) {
-        notifyAction("error", body.message ?? copy.runFailure);
+        notifyAction(
+          "error",
+          generateFailureMessage(generated.status, body.message),
+        );
         return;
       }
 
