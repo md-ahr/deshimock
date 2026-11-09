@@ -70,7 +70,7 @@ function isLocaleFilledLocally(column: ColumnIr): boolean {
   return false;
 }
 
-export function glmColumns(table: TableIr): ColumnIr[] {
+export function modelPayloadColumns(table: TableIr): ColumnIr[] {
   return table.columns.filter((column) => {
     if (column.references) {
       return false;
@@ -89,7 +89,7 @@ export function glmColumns(table: TableIr): ColumnIr[] {
 }
 
 export function modelPayloadJson(table: TableIr, rows: number): string {
-  const columns = glmColumns(table);
+  const columns = modelPayloadColumns(table);
   return JSON.stringify({
     table: table.name,
     locale: SYSTEM_LOCALE,
@@ -226,7 +226,7 @@ export function mergeModelRow(
 ): Row {
   const row: Row = {};
   for (const column of table.columns) {
-    if (glmColumns(table).some((item) => item.name === column.name)) {
+    if (modelPayloadColumns(table).some((item) => item.name === column.name)) {
       const value = partial[column.name];
       if (value !== undefined) {
         row[column.name] = value;
@@ -244,12 +244,12 @@ export function mergeModelRow(
 const TOKENS_PER_FIELD = 48;
 const TOKENS_BASE = 256;
 
-export function glmMaxOutputTokens(
+export function maxModelOutputTokens(
   rows: number,
   modelColumnCount: number,
 ): number {
   const clampedRows = Math.max(1, Math.min(rows, limits.maxRows));
   const fields = Math.max(1, modelColumnCount);
   const estimate = TOKENS_BASE + clampedRows * fields * TOKENS_PER_FIELD;
-  return Math.min(limits.glmMaxOutputTokens, Math.max(512, estimate));
+  return Math.min(limits.maxOutputTokens, Math.max(512, estimate));
 }

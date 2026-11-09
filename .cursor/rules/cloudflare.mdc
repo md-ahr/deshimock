@@ -35,7 +35,7 @@ DeshiMock runs on Cloudflare Workers via OpenNext (`@opennextjs/cloudflare`).
 Set secrets via Wrangler, not in `wrangler.jsonc`:
 
 ```bash
-pnpm exec wrangler secret put GLM_API_KEY
+pnpm exec wrangler secret put GEMINI_API_KEY
 pnpm exec wrangler secret put SUPABASE_SERVICE_ROLE_KEY
 ```
 

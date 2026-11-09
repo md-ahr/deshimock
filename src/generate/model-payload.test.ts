@@ -1,12 +1,12 @@
 import { expect, it } from "vitest";
 
 import {
-  glmColumns,
-  glmMaxOutputTokens,
+  maxModelOutputTokens,
   mergeModelRow,
+  modelPayloadColumns,
   modelPayloadJson,
 } from "./model-payload";
-import { glmRowChunks } from "../config/model-budget";
+import { modelRowChunks } from "../config/model-budget";
 import type { TableIr } from "../schema/ir";
 
 const employees: TableIr = {
@@ -37,7 +37,7 @@ const employees: TableIr = {
 };
 
 it("sends only creative text columns to the model", () => {
-  const cols = glmColumns(employees);
+  const cols = modelPayloadColumns(employees);
   expect(cols.map((c) => c.name)).toEqual(["name"]);
   const payload = JSON.parse(modelPayloadJson(employees, 3));
   expect(payload.columns).toEqual([
@@ -49,13 +49,13 @@ it("sends only creative text columns to the model", () => {
 });
 
 it("uses larger row chunks when the model payload is small", () => {
-  expect(glmRowChunks(52, 1)).toEqual([52]);
-  expect(glmRowChunks(100, 1)).toEqual([100]);
+  expect(modelRowChunks(52, 1)).toEqual([52]);
+  expect(modelRowChunks(100, 1)).toEqual([100]);
 });
 
 it("scales max output tokens with rows and column count", () => {
-  expect(glmMaxOutputTokens(1, 1)).toBeLessThan(8192);
-  expect(glmMaxOutputTokens(100, 8)).toBe(8192);
+  expect(maxModelOutputTokens(1, 1)).toBeLessThan(8192);
+  expect(maxModelOutputTokens(100, 8)).toBe(8192);
 });
 
 const posts: TableIr = {
@@ -93,7 +93,9 @@ const posts: TableIr = {
 };
 
 it("omits long-form text from the model payload and fills it locally", () => {
-  expect(glmColumns(posts).map((column) => column.name)).toEqual(["title"]);
+  expect(modelPayloadColumns(posts).map((column) => column.name)).toEqual([
+    "title",
+  ]);
   const row = mergeModelRow(posts, { title: "Ramadan bazar update" }, 2);
   expect(row.title).toBe("Ramadan bazar update");
   expect(row.status).toBe("Delivered");
@@ -137,7 +139,9 @@ const users: TableIr = {
 };
 
 it("omits email and password hash from the model payload", () => {
-  expect(glmColumns(users).map((column) => column.name)).toEqual(["username"]);
+  expect(modelPayloadColumns(users).map((column) => column.name)).toEqual([
+    "username",
+  ]);
   const row = mergeModelRow(users, { username: "fatema_bd" }, 0);
   expect(row.email).toMatch(/@/);
   expect(row.password_hash).toMatch(/^\$2[aby]\$/);
@@ -178,7 +182,7 @@ const customers: TableIr = {
 };
 
 it("fills customer name parts locally so ecommerce schemas need fewer model calls", () => {
-  expect(glmColumns(customers)).toEqual([]);
+  expect(modelPayloadColumns(customers)).toEqual([]);
   const row = mergeModelRow(customers, {}, 0);
   expect(row.first_name).toBe("Fatema");
   expect(row.last_name).toBe("Akter");
@@ -206,6 +210,6 @@ const orders: TableIr = {
 };
 
 it("fills order status locally", () => {
-  expect(glmColumns(orders)).toEqual([]);
+  expect(modelPayloadColumns(orders)).toEqual([]);
   expect(mergeModelRow(orders, {}, 1).status).toBe("Shipped");
 });

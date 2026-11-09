@@ -1,6 +1,6 @@
 ---
 description: LLM integration rules for DeshiMock. Use when writing model clients, prompts, or response handling.
-globs: src/llm/**/*.ts,src/glm/**/*.ts,src/gemini/**/*.ts,src/semantics/**/*.ts
+globs: src/llm/**/*.ts,src/gemini/**/*.ts,src/semantics/**/*.ts
 alwaysApply: false
 ---
 
@@ -8,7 +8,7 @@ alwaysApply: false
 
 ## Provider Abstraction
 
-Use `src/llm/provider.ts` interface. Currently Z.ai GLM, migrating to Gemini.
+Use `src/llm/provider.ts` interface. Production provider is **Gemini** (`src/gemini/`, `GEMINI_API_KEY`).
 
 ```typescript
 interface LLMProvider {

@@ -22,7 +22,7 @@ Dark only. English chrome (`lang="en"`). Data locale is Bangladesh. Marketing on
 
 Saved schemas are a select above the textarea, not their own route. Ask for a name after a successful run. Default it from the first table name.
 
-`Run again` on a history row is a separate control. It counts against the daily cap (`limits.runsPerPacificDay`, tuned for GLM Legacy V1 Lite).
+`Run again` on a history row is a separate control. It counts against the daily cap (`quotaTiers` in `src/config/limits.ts`).
 
 ## Workbench
 

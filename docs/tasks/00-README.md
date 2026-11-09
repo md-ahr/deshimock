@@ -185,7 +185,7 @@ graph TD
 
 ### Critical Path (must be sequential)
 
-1. **01-gemini-provider** - Replace Z.ai GLM with Gemini API
+1. **01-gemini-provider** - Gemini API provider (done)
 2. **02-privacy-terms** - Add legal pages (can run parallel with 01)
 3. **03-llm-abstraction** - Provider interface
 4. **04-semantic-types** - Define semantic enum

@@ -40,14 +40,14 @@ The public site is **behind `main`**. Evidence (2026-11-09):
 | Marketing quota copy | 50 runs/day, Bangladesh midnight | 30 runs, **Pacific** midnight |
 | `/privacy`, `/terms` | Routes exist | **404** |
 | `/api/health` | `{"status":"ok"}` | **404** |
-| Worker secrets | Expect `GEMINI_API_KEY` | **`GLM_API_KEY`** + Supabase only (no Gemini, Turnstile, Sentry, PostHog, `NEXT_PUBLIC_APP_URL` in `wrangler secret list`) |
+| Worker secrets | Expect `GEMINI_API_KEY` | Stale provider secret + Supabase only (no Gemini, Turnstile, Sentry, PostHog, `NEXT_PUBLIC_APP_URL` in `wrangler secret list`) |
 
 **Implication:** Feature and compliance work is largely **done in git**; **launch = deploy + secrets + Supabase migrations + operator QA**.
 
 ## Launch blockers (operator)
 
 1. **Deploy** latest `main` (Cloudflare Git build or `pnpm deploy`).
-2. **Rotate secrets:** remove `GLM_API_KEY`; set `GEMINI_API_KEY`, `NEXT_PUBLIC_APP_URL`, and recommended monitoring/abuse keys ([checklist](./LAUNCH_CHECKLIST.md)).
+2. **Rotate secrets:** set `GEMINI_API_KEY`, `NEXT_PUBLIC_APP_URL`, and recommended monitoring/abuse keys; remove any legacy provider secrets ([checklist](./LAUNCH_CHECKLIST.md)).
 3. **Supabase:** apply migrations `0001`–`0006` on production project.
 4. **Cloudflare:** confirm **Workers Paid** plan matches `limits.cpu_ms` (30s in `wrangler.jsonc`).
 5. **Smoke / E2E / manual QA** after deploy (`scripts/smoke-test.sh`, Playwright, sign-up → generate → download).

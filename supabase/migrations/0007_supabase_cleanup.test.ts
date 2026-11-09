@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 
-it("drops unused region column and legacy GLM slot artifacts", () => {
+it("drops unused region column and legacy slot concurrency artifacts", () => {
   const sql = readFileSync(
     "supabase/migrations/0007_supabase_cleanup.sql",
     "utf8",

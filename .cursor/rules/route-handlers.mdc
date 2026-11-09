@@ -23,7 +23,7 @@ if (!userId) {
 
 ## Secrets
 
-Server-only: `GLM_API_KEY`, `GEMINI_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
+Server-only: `GEMINI_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
 
 Never expose in responses or logs.
 
@@ -68,7 +68,7 @@ try {
   if (error instanceof ModelQuotaError) {
     return Response.json({ message: error.message }, { status: 429 });
   }
-  process.stderr.write(redact(error.message, [env.GLM_API_KEY]));
+  process.stderr.write(redact(error.message, [env.GEMINI_API_KEY]));
   return Response.json({ message: copy.runFailure }, { status: 502 });
 }
 ```

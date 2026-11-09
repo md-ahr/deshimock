@@ -57,7 +57,7 @@ pnpm exec wrangler secret list
 ```
 
 Required:
-- `GLM_API_KEY` (or `GEMINI_API_KEY`)
+- `GEMINI_API_KEY`
 - `SUPABASE_SERVICE_ROLE_KEY`
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
@@ -81,7 +81,7 @@ If secrets not set:
 
 ```bash
 # Set secrets (one-time)
-pnpm exec wrangler secret put GLM_API_KEY
+pnpm exec wrangler secret put GEMINI_API_KEY
 # Enter value when prompted
 
 pnpm exec wrangler secret put SUPABASE_SERVICE_ROLE_KEY

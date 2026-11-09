@@ -1,5 +1,5 @@
--- Rollback: re-run 0004_generation_concurrency.sql glm_slots section; re-add region if needed manually.
--- Removes remote-only generation_history.region and unused GLM slot concurrency (Gemini path).
+-- Rollback: re-run 0004_generation_concurrency.sql slot section; re-add region if needed manually.
+-- Removes remote-only generation_history.region and unused legacy slot concurrency artifacts.
 
 ALTER TABLE generation_history DROP COLUMN IF EXISTS region;
 

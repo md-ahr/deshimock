@@ -40,15 +40,15 @@ Node ≥20.9, pnpm ≥11 (`package.json` `engines`).
 
 ## Stack
 
-| Layer   | Choice                                                                                                                  |
-| ------- | ----------------------------------------------------------------------------------------------------------------------- |
-| App     | Next.js 16 App Router, Server Components                                                                                |
-| UI      | Tailwind 4, shadcn/ui (Base UI), Geist                                                                                  |
-| Data    | Supabase Postgres + Auth (RLS)                                                                                          |
-| LLM     | Server-side only — **GLM** today (`/api/generate`); **Gemini** migration in progress (classification / hybrid pipeline) |
-| Rows    | Deterministic seeded generators + BD locale (`src/locale/`)                                                             |
-| Deploy  | Cloudflare Workers via OpenNext                                                                                         |
-| Quality | Vitest (67 files, ~146 tests), Lefthook pre-commit                                                                      |
+| Layer   | Choice                                                                             |
+| ------- | ---------------------------------------------------------------------------------- |
+| App     | Next.js 16 App Router, Server Components                                           |
+| UI      | Tailwind 4, shadcn/ui (Base UI), Geist                                             |
+| Data    | Supabase Postgres + Auth (RLS)                                                     |
+| LLM     | Server-side only — **Gemini** (`GEMINI_API_KEY`, classification / hybrid pipeline) |
+| Rows    | Deterministic seeded generators + BD locale (`src/locale/`)                        |
+| Deploy  | Cloudflare Workers via OpenNext                                                    |
+| Quality | Vitest (67 files, ~146 tests), Lefthook pre-commit                                 |
 
 ---
 

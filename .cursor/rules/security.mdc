@@ -24,7 +24,7 @@ const ir = parseSchema(userInput); // Returns AST, not query result
 
 ## Secrets
 
-1. Server-only: `GLM_API_KEY`, `GEMINI_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
+1. Server-only: `GEMINI_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
 2. Never prefix secrets with `NEXT_PUBLIC_`
 3. `src/config/env.ts` blocks exposed secrets at startup
 4. Use `src/config/redact.ts` in all error logging
@@ -60,7 +60,7 @@ const ir = parseSchema(userInput); // Returns AST, not query result
 
 ```typescript
 // CORRECT
-process.stderr.write(redact(error.message, [env.GLM_API_KEY]));
+process.stderr.write(redact(error.message, [env.GEMINI_API_KEY]));
 
 // WRONG - may leak secrets
 console.error(error);

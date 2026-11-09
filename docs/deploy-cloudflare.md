@@ -1,17 +1,17 @@
 # Deploy DeshiMock on Cloudflare Workers
 
-DeshiMock runs on Cloudflare via [OpenNext](https://opennext.js.org/cloudflare) (`@opennextjs/cloudflare`). Supabase stays your database and auth provider; GLM runs from the Worker using server secrets.
+DeshiMock runs on Cloudflare via [OpenNext](https://opennext.js.org/cloudflare) (`@opennextjs/cloudflare`). Supabase stays your database and auth provider; **Gemini** runs from the Worker using server secrets.
 
 ## Prerequisites
 
 - Cloudflare account (Workers **Paid** recommended for longer `/api/generate` runs; see `limits.cpu_ms` in `wrangler.jsonc`).
 - Supabase project with migrations applied (`supabase/migrations/`).
-- GLM Coding Plan API key (`GLM_API_KEY`).
+- Google **Gemini** API key (`GEMINI_API_KEY`).
 - Node.js ≥ 20.9, pnpm ≥ 11.
 
 ## 1. Supabase
 
-1. Run migrations on the Supabase project in order (`supabase/migrations/0001` … `0007`). Latest: `0007_supabase_cleanup.sql` drops legacy `generation_history.region` and `glm_slots`. Use the SQL editor, `supabase db push`, or operator MCP `apply_migration`.
+1. Run migrations on the Supabase project in order (`supabase/migrations/0001` … `0007`). Latest: `0007_supabase_cleanup.sql` drops legacy `generation_history.region` and unused slot-concurrency artifacts. Use the SQL editor, `supabase db push`, or operator MCP `apply_migration`.
 2. In **Authentication → URL configuration**, set:
    - **Site URL**: `https://<your-worker>.<your-subdomain>.workers.dev` (or your custom domain). Do not leave `http://localhost:3000` here in production.
    - **Redirect URLs**: same origin plus `/auth/confirm` (and paths under it, e.g. `https://…/auth/confirm?next=/generate`).
@@ -22,7 +22,7 @@ DeshiMock runs on Cloudflare via [OpenNext](https://opennext.js.org/cloudflare) 
 
 ```bash
 cp .dev.vars.example .dev.vars
-# Fill GLM_API_KEY, NEXT_PUBLIC_SUPABASE_*, SUPABASE_SERVICE_ROLE_KEY
+# Fill GEMINI_API_KEY, NEXT_PUBLIC_SUPABASE_*, SUPABASE_SERVICE_ROLE_KEY
 
 pnpm install
 pnpm preview
@@ -88,11 +88,11 @@ pnpm cf-typegen
 
 PR preview Workers use the preview namespace under `env.preview` in `wrangler.jsonc`.
 
-## 8. Limits and GLM (Legacy V1 Lite)
+## 8. Limits and Gemini quotas
 
-- App caps: `src/config/limits.ts` (100 KB schema, 8 tables, **30** Pacific-day runs per user for a shared **GLM Coding Legacy Plan V1 Lite** key: ~120 prompts per 5-hour window, no weekly cap).
+- App caps: `src/config/limits.ts` (schema size, tables, **50** runs/day free tier in code, row limits, Gemini abort/token budgets).
 - Worker CPU: `wrangler.jsonc` → `limits.cpu_ms` (300000 = 5 minutes on Paid). Free tier ignores high values.
-- Each generate uses one GLM call per table chunk (20 rows). Heavy runs (8 tables × 100 rows) burn the 5-hour window fast; lower `runsPerPacificDay` in `limits.ts` if you see model quota errors. Credits-based Lite (2k/5h, 10k/week) needs a lower cap than Legacy V1.
+- Each generate uses Gemini for **column classification** (one compact call per table, parallel across tables). Tune `quotaTiers` and rate limits if you hit **429** from Google or app quotas.
 
 ## Commands
 

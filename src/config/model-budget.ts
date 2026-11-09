@@ -1,10 +1,10 @@
 import { limits } from "./limits";
 
-export function glmAbortMsForRows(rows: number): number {
+export function classifyAbortMsForRows(rows: number): number {
   const clamped = Math.max(1, Math.min(rows, limits.maxRows));
   return Math.min(
-    limits.glmAbortMaxMs,
-    limits.glmAbortBaseMs + clamped * limits.glmAbortPerRowMs,
+    limits.classifyAbortMaxMs,
+    limits.classifyAbortBaseMs + clamped * limits.classifyAbortPerRowMs,
   );
 }
 
@@ -12,7 +12,7 @@ const OUTPUT_TOKEN_BUDGET = 11_000;
 const TOKENS_PER_ROW_BASE = 64;
 const TOKENS_PER_MODEL_COLUMN = 40;
 
-export function glmRowChunkSize(
+export function modelRowChunkSize(
   totalRows: number,
   modelColumnCount: number,
 ): number {
@@ -26,7 +26,7 @@ export function glmRowChunkSize(
   return Math.min(totalRows, chunkCap);
 }
 
-export function glmRowChunks(
+export function modelRowChunks(
   totalRows: number,
   modelColumnCount = 8,
 ): number[] {
@@ -34,7 +34,7 @@ export function glmRowChunks(
     return [];
   }
 
-  const chunkSize = glmRowChunkSize(totalRows, modelColumnCount);
+  const chunkSize = modelRowChunkSize(totalRows, modelColumnCount);
   const chunks: number[] = [];
   let remaining = totalRows;
   while (remaining > 0) {
