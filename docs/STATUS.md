@@ -27,7 +27,7 @@ DeshiMock helps Bangladesh developers fill staging databases in minutes: paste *
 |--------|--------|
 | Vitest | **96** files, **439** tests passing |
 | Production plan tasks | **01–29, 33** complete ([tasks index](./tasks/00-README.md)) |
-| CI | `ci.yml` + `deploy.yml` on `main` (build + Wrangler deploy + smoke) |
+| CI | `ci.yml` on `main` / PR (verify + `build:cloudflare` only; deploy via Cloudflare Git) |
 
 ## Production vs codebase (critical)
 
@@ -46,7 +46,7 @@ The public site is **behind `main`**. Evidence (2026-11-09):
 
 ## Launch blockers (operator)
 
-1. **Deploy** latest `main` (`pnpm deploy` or merge-triggered `deploy.yml`).
+1. **Deploy** latest `main` (Cloudflare Git build or `pnpm deploy`).
 2. **Rotate secrets:** remove `GLM_API_KEY`; set `GEMINI_API_KEY`, `NEXT_PUBLIC_APP_URL`, and recommended monitoring/abuse keys ([checklist](./LAUNCH_CHECKLIST.md)).
 3. **Supabase:** apply migrations `0001`–`0006` on production project.
 4. **Cloudflare:** confirm **Workers Paid** plan matches `limits.cpu_ms` (30s in `wrangler.jsonc`).

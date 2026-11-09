@@ -32,50 +32,37 @@ Open the URL Wrangler prints. Use this to verify login, generate, history, and d
 
 Day-to-day UI work can still use `pnpm dev` (Node). `next.config.ts` calls `initOpenNextCloudflareForDev()` so bindings behave correctly when you need them.
 
-## 3. Deploy from your machine
+## 3. Production deploy (Cloudflare Git — recommended)
+
+GitHub **CI** (`.github/workflows/ci.yml`) only typechecks, tests, and runs `build:cloudflare`. It does **not** deploy and does **not** need a `CF_API_TOKEN` repository secret.
+
+Wire production deploy in the Cloudflare dashboard:
+
+1. **Workers & Pages** → your Worker (or **Create** → **Connect to Git**) → link the GitHub repo and branch **`main`**.
+2. **Build configuration**
+   - **Root directory:** repository root
+   - **Build command:** `pnpm install --frozen-lockfile && pnpm run deploy`
+   - **Deploy command:** leave empty when the build command already runs `opennextjs-cloudflare deploy` via `pnpm deploy`
+   - **Node.js version:** **22**
+3. **Variables and secrets** — copy everything from `.dev.vars.example` (Supabase, `GEMINI_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_APP_URL`, optional Turnstile/Sentry/PostHog). Use encrypted types for secrets.
+4. Trigger a build from the dashboard or push to `main` (after Git is connected).
+
+The Worker can show **“not connected to Git”** until step 1 is done; that is unrelated to GitHub Actions.
+
+## 4. Manual deploy (your machine)
 
 ```bash
 pnpm exec wrangler login
 
-# Secrets (not committed; set once per Worker)
-pnpm exec wrangler secret put GLM_API_KEY
-pnpm exec wrangler secret put SUPABASE_SERVICE_ROLE_KEY
+# Secrets (once per Worker) — or set in Workers → Settings → Variables
 pnpm exec wrangler secret put GEMINI_API_KEY
-# Optional observability:
-# pnpm exec wrangler secret put POSTHOG_API_KEY
-# NEXT_PUBLIC_POSTHOG_KEY / NEXT_PUBLIC_SENTRY_DSN can be Worker vars (publishable)
-# DESHIMOCK_ADMIN_USER_IDS — comma-separated UUIDs for /api/admin/costs
-# Optional overrides:
-# pnpm exec wrangler secret put GLM_MODEL
-# pnpm exec wrangler secret put GLM_BASE_URL
-
-# Public vars (safe in dashboard or wrangler.jsonc "vars")
-pnpm exec wrangler secret put NEXT_PUBLIC_SUPABASE_URL
-pnpm exec wrangler secret put NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
-pnpm exec wrangler secret put NEXT_PUBLIC_APP_URL
+pnpm exec wrangler secret put SUPABASE_SERVICE_ROLE_KEY
+# …see .dev.vars.example
 
 pnpm deploy
 ```
 
-Or set the same keys in the Cloudflare dashboard: **Workers & Pages → deshimock → Settings → Variables**.
-
-### GitHub Actions (`.github/workflows/deploy.yml`)
-
-Production deploy on push to `main` needs a repository secret:
-
-| Secret | Value |
-| --- | --- |
-| `CF_API_TOKEN` | Cloudflare API token with **Workers Scripts** edit (and Account read) for this account |
-
-Create at [Cloudflare API tokens](https://dash.cloudflare.com/profile/api-tokens). Local `pnpm deploy` can use `wrangler login`; CI cannot — without `CF_API_TOKEN`, Wrangler exits with “set CLOUDFLARE_API_TOKEN”.
-
-## 4. Deploy with Cloudflare Workers Builds (Git)
-
-1. **Workers & Pages → Create → Connect Git** → select this repo.
-2. Build command: `pnpm install && pnpm run deploy`  
-   Or split: build `pnpm run build:cloudflare`, deploy `pnpm exec opennextjs-cloudflare deploy` per [OpenNext CI docs](https://opennext.js.org/cloudflare/get-started).
-3. Add **environment variables** for production (all keys from `.dev.vars.example`). Include secrets as encrypted variables.
-4. Node version: **22** (match CI).
+Use this for hotfixes when you are not waiting on a Cloudflare Git build.
 
 ## 5. Custom domain
 

@@ -62,7 +62,7 @@ Verify: `pnpm exec wrangler secret list` (see [deploy-cloudflare.md](./deploy-cl
 
 ## Launch Day
 
-- [ ] Production deploy verified (`pnpm deploy` or CI `deploy.yml` on `main`)
+- [ ] Production deploy verified (Cloudflare Git build on `main`, or `pnpm deploy`)
 - [ ] Smoke tests passing: `./scripts/smoke-test.sh https://deshimock.drawtheme.com`
 - [ ] Monitoring dashboards open (Sentry, PostHog, Cloudflare Workers analytics)
 - [ ] On-call contact ready (see [RUNBOOK.md](./RUNBOOK.md))

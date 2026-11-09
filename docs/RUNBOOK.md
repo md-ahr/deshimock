@@ -29,7 +29,7 @@ Confirm with smoke tests:
 ### Git-based rollback
 
 1. Revert the bad commit on `main` (or deploy a known-good tag).
-2. `pnpm deploy` from that revision, **or** let GitHub Actions `deploy.yml` run on push.
+2. Re-run the Cloudflare Git build on `main`, **or** `pnpm deploy` from that revision after `wrangler login`.
 3. Re-run smoke tests and watch `pnpm exec wrangler tail` for 10 minutes.
 
 ### Supabase migrations
